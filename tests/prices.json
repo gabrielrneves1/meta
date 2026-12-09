@@ -1,0 +1,65 @@
+{
+  "checked": "2026-11-17",
+  "note": "List prices in US dollars published by each vendor, cheapest paid plan of each kind, academic price where one is offered. Used on www/site/pays-off.html; brand names stay out of the page.",
+  "screening_program_year": {
+    "price": 59.88,
+    "what": "Screening program, cheapest paid plan, $4.99 per seat per month billed annually",
+    "source": "https://www.rayyan.ai/pricing"
+  },
+  "screening_program_one_review": {
+    "price": 339,
+    "what": "Screening and extraction program sold per review, one review for 12 months",
+    "source": "https://www.covidence.org/pricing/"
+  },
+  "statistics_program_year": {
+    "price": 195,
+    "what": "Point-and-click meta-analysis program, cheapest one-year academic licence",
+    "source": "https://meta-analysis.com/pages/academic_rates"
+  },
+  "grade_tool": {
+    "price": 0,
+    "what": "GRADE tool, standard features free",
+    "source": "https://help.gradepro.org/support/solutions/articles/204000075154"
+  },
+  "ponderis": {
+    "basic_year": 120,
+    "basic_projects": 3,
+    "intermediate_year": 300,
+    "intermediate_projects": 10,
+    "source": "www/site/plans.html"
+  },
+  "r_lines": {
+    "forest": 46,
+    "km": 84,
+    "how": "non-empty, non-comment lines the app writes for the example review (build_code; km_build_code prep, analysis and plot)"
+  },
+  "monthly": {
+    "note": "What one review usually costs in paid tools each month. Statistics, data extraction and writing have free options, so they count as $0.",
+    "screening_average": {
+      "price": 16.62,
+      "what": "Average of the cheapest paid plan of two screening programs: $4.99 a month (billed annually) and $339 for one review over 12 months ($28.25 a month)",
+      "sources": [
+        "https://www.rayyan.ai/pricing",
+        "https://www.covidence.org/pricing/"
+      ]
+    },
+    "ai_reading": {
+      "price": 12,
+      "what": "AI research assistant for reading papers, entry paid plan billed monthly (third-party listings give $10 to $12)",
+      "source": "https://elicit.com/pricing"
+    },
+    "statistics": {
+      "price": 0,
+      "what": "R"
+    },
+    "data_extraction": {
+      "price": 0,
+      "what": "A spreadsheet"
+    },
+    "writing": {
+      "price": 0,
+      "what": "A free online editor that saves .docx"
+    },
+    "ponderis_basic": 15
+  }
+}

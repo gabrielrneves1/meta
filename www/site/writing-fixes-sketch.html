@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing fixes sketch</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>  :root { --navy:#0f1b27; --side:#16222f; --ink:#16212c; --sub:#5d6876; --rule:#e1e6eb; --bg:#eef1f4; --red:#b01e32; --rose:#fde8eb; --g:#2f9e63; --gs:#e3f5ec; --amber:#e2a32b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a131c; color: #eef2f6; font: 400 16px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 36px 20px 80px; }
+  h1 { font: 500 38px/1.1 "Literata", serif; margin: 0 0 8px; }
+  .lead { color: #9fb2c5; margin: 0 0 28px; max-width: 80ch; }
+  .fix { background: #111f2d; border: 1px solid #22344a; border-radius: 18px; padding: 24px; margin-bottom: 22px; }
+  .fix h2 { font: 500 24px/1.2 "Literata", serif; margin: 0 0 4px; display: flex; gap: 12px; align-items: baseline; }
+  .fix h2 span { font: 700 13px "Atkinson Hyperlegible"; background: var(--red); color: #fff; border-radius: 99px; padding: 3px 10px; }
+  .why { color: #9fb2c5; margin: 0 0 16px; max-width: 90ch; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .lab { font: 700 12px/1 "Atkinson Hyperlegible"; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 8px; }
+  .lab.b { color: #ff8597; } .lab.a { color: #6fd39d; }
+  /* a small app window */
+  .win { position: relative; height: 250px; border-radius: 12px; overflow: hidden; background: var(--bg); color: var(--ink); display: flex; font-size: 12px; }
+  .win.b { box-shadow: 0 0 0 2px #ff8597; } .win.a { box-shadow: 0 0 0 2px #6fd39d; }
+  .sb { width: 96px; background: var(--side); color: #c9d6e2; padding: 10px 8px; flex: none; display: flex; flex-direction: column; gap: 7px; font-size: 10px; }
+  .sb .lg { display: flex; align-items: center; gap: 5px; color: #fff; font: 500 13px "Literata"; margin-bottom: 6px; }
+  .sb .p { width: 16px; height: 16px; border-radius: 4px; background: var(--amber); color: #1a1a1a; display: grid; place-items: center; font: 700 10px "Literata"; }
+  .sb i { display: block; height: 7px; border-radius: 3px; background: #2a3b4d; }
+  .sb i.on { background: #36506b; }
+  .sb .out { margin-top: auto; display: flex; justify-content: space-between; color: #9fb2c5; }
+  .mn { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .tb { height: 28px; background: #fff; border-bottom: 1px solid var(--rule); display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 10px; font-size: 10px; color: var(--sub); }
+  .tb b { color: var(--ink); } .tb .lo { border: 1px solid #cfd7df; border-radius: 6px; padding: 1px 6px; }
+  .tb .sv { background: var(--navy); color: #fff; border-radius: 6px; padding: 1px 8px; }
+  .bd { flex: 1; padding: 12px 0; overflow: hidden; }
+  .g { padding-left: 24px; padding-right: 24px; }
+  .h { font: 500 17px/1.1 "Literata"; color: var(--navy); margin: 0 0 3px; }
+  .ey { font: 700 8.5px/1 "Atkinson Hyperlegible"; letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin-bottom: 4px; }
+  .s { color: var(--sub); font-size: 10px; margin: 0 0 8px; }
+  .card { background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px var(--rule); padding: 8px; }
+  .row { display: flex; gap: 8px; }
+  .ln { height: 6px; border-radius: 3px; background: #dfe5eb; margin: 5px 0; }
+  .hero { background: var(--navy); color: #fff; border-radius: 8px; padding: 10px; font: 500 14px "Literata"; }
+  .tabs { display: flex; gap: 10px; font-size: 10px; color: var(--sub); border-bottom: 1px solid var(--rule); padding-bottom: 4px; margin: 8px 0; }
+  .tabs b { color: var(--ink); border-bottom: 2px solid var(--ink); }
+  .col { background: #fff; border-radius: 7px; box-shadow: 0 0 0 1px var(--rule); padding: 6px; font-size: 9.5px; flex: none; }
+  .col b { display: block; margin-bottom: 4px; }
+  .col.cur { box-shadow: 0 0 0 1.5px var(--red); }
+  .bar { height: 4px; border-radius: 2px; background: var(--g); margin-bottom: 4px; }
+  .bar.r { background: var(--red); width: 50%; } .bar.e { background: #e3e8ee; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .cut { position: absolute; right: 0; top: 28px; bottom: 0; width: 28px; background: linear-gradient(90deg, transparent, rgba(255,133,151,.45)); }
+  .mark { position: absolute; font: 700 10px "Atkinson Hyperlegible"; background: #ff8597; color: #3a0710; border-radius: 99px; padding: 2px 7px; }
+  .gm { position: absolute; top: 34px; bottom: 6px; background: repeating-linear-gradient(45deg, rgba(111,211,157,.35) 0 4px, transparent 4px 8px); }
+  .doc { background: #fff; border-radius: 6px; padding: 10px 14px; font: 400 11px/1.6 Georgia, serif; color: #222; box-shadow: 0 0 0 1px var(--rule); }
+  .hl { background: #ffd9df; border-radius: 3px; padding: 0 2px; } .ok { background: #d6f2e2; border-radius: 3px; padding: 0 2px; }
+  .chip { display: inline-block; border: 1px solid #cfd7df; border-radius: 99px; padding: 1px 7px; font-size: 9.5px; background: #fff; margin-right: 4px; }
+  .note { color: #c9d6e2; font-size: 14px; margin: 12px 0 0; }
+  @media (max-width: 820px) { .pair { grid-template-columns: 1fr; } }
+
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+  .toc a { color: #c9d6e2; text-decoration: none; border: 1px solid #2a3b4d; border-radius: 99px; padding: 5px 12px; font-size: 13px; }
+  .toc a:hover { border-color: #ff8597; }
+  .grp { font: 700 13px/1 "Atkinson Hyperlegible"; letter-spacing: .14em; text-transform: uppercase; color: #ff8597; margin: 34px 0 14px; }
+  .how { margin: 12px 0 0; padding: 0 0 0 18px; color: #dfe7ee; font-size: 14.5px; }
+  .how li { margin: 3px 0; }
+  .txt { background: #fff; color: var(--ink); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; min-height: 70px; }
+  .txt small { color: var(--sub); }
+  .win.sm { height: 170px; } .win.xs { height: 120px; }
+  .sb .lgimg { height: 18px; width: auto; display: block; margin: 2px 0 8px; }
+  .pill { display: inline-block; border-radius: 99px; padding: 1px 8px; font: 700 10px "Atkinson Hyperlegible"; }
+  .pr { background: #fde8eb; color: #a3122a; } .pg { background: var(--gs); color: #1e7a47; } .pa { background: #fdf1d8; color: #8a5a00; } .px { background: #e9edf1; color: var(--sub); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; } .tbl td, .tbl th { border-bottom: 1px solid var(--rule); padding: 4px 5px; text-align: left; }
+  .phone { width: 150px; height: 250px; border-radius: 18px; background: var(--bg); color: var(--ink); overflow: hidden; position: relative; font-size: 10px; margin: 0 auto; }
+  .phone.b { box-shadow: 0 0 0 2px #ff8597; } .phone.a { box-shadow: 0 0 0 2px #6fd39d; }
+  .pbar { height: 30px; background: var(--side); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; }
+  .fab { position: absolute; right: 8px; bottom: 8px; background: var(--navy); color: #fff; border-radius: 99px; padding: 4px 10px; font-size: 10px; }
+  .stick { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--rule); padding: 6px 10px; font-size: 10px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Writing fixes, sketch</h1><p class="lead">The problems found writing in a review: typing, deleting, the linked texts and the check. Each one shows the app now, the fix, and how it will be done. Nothing here is built yet.</p>
+<nav class="toc"><a href="#f1">1. Writing does not see the analysis until Analysis is opened</a><a href="#f2">2. One Backspace erases a whole linked block</a><a href="#f3">3. Typing gets slow</a><a href="#f4">4. Typing over a placeholder keeps the placeholder</a><a href="#f5">5. The Abstract headings swallow the text</a><a href="#f6">6. Text that no longer applies stays in the manuscript</a><a href="#f7">7. Figure captions never update</a><a href="#f8">8. Word count in the Brazilian format</a><a href="#f9">9. Linked texts that read badly</a><a href="#f10">10. The check asks you to reopen the page</a><a href="#f11">11. Figures and tables never cited in the text</a></nav>
+<p class="grp">Serious: text lost, wrong or slow</p>
+<section class="fix" id="f1"><h2><span>1</span>Writing does not see the analysis until Analysis is opened</h2><p class="why">Right after opening the review, Writing says “Run the analysis in Forest plot first” for Statistical analysis, Main result, the forest plot and the pooled table, and greys them in the manuscript. After a visit to Analysis they come back.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt"><b>Main result</b> <span class="pill px">Insert</span><br><small style="color:#a3122a">Run the analysis in Forest plot first.</small><br><br><b>Forest plot</b> <span class="pill px">Insert</span><br><small style="color:#a3122a">Not available yet. Make it in its own mode first.</small></div></div><div><p class="lab a">Fix</p><div class="txt"><b>Main result</b> <span class="pill pg">Insert</span><br><small>In the random-effects meta-analysis of 10 studies, the risk ratio was 0.97 (95% CI 0.78 to 1.20)…</small><br><br><b>Forest plot</b> <span class="pill pg">Insert</span></div></div></div><ul class="how"><li>When the review opens, the saved analysis of each outcome is computed in the background, so Writing has it at once.</li><li>The same for Study quality: the risk-of-bias text and the check read the saved assessments (today the check says “0 of 10 assessed”).</li></ul></section>
+<section class="fix" id="f2"><h2><span>2</span>One Backspace erases a whole linked block</h2><p class="why">In the empty line under a linked text, one Backspace removed the whole “Search” paragraph, with no warning.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><span style="background:#FFF6DC;border-left:3px solid #E0A21A;padding:4px 7px;display:block;margin:3px 0">We searched PubMed and Embase from inception…</span><span style="color:#a3122a;font-family:Atkinson Hyperlegible;font-size:11px">⌫ one key: the paragraph is gone</span></div></div><div><p class="lab a">Fix</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><span style="background:#FDE8EB;outline:2px solid #B01E32;padding:4px 7px;display:block;margin:3px 0">We searched PubMed and Embase from inception…</span><span style="font-family:Atkinson Hyperlegible;font-size:11px;color:#33424F">Press Backspace again to remove “Search”.</span></div></div></div><ul class="how"><li>Backspace or Delete next to a linked block first selects it, in red, with the line “Press Backspace again to remove …”.</li><li>Each block gets a small × in its label, and Undo (⌘Z) brings a removed block back.</li></ul></section>
+<section class="fix" id="f3"><h2><span>3</span>Typing gets slow</h2><p class="why">Each pause in typing sends the whole manuscript to the server, with the four figures inside it as images (590 KB), and then rewrites the 3.7 MB project file.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt">Every pause → <span class="hl">590 KB</span> sent → project file of <span class="hl">3.7 MB</span> rewritten</div></div><div><p class="lab a">Fix</p><div class="txt">Every pause → only the text sent (a few KB) · figures kept once in the project and drawn from it</div></div></div><ul class="how"><li>Figures in the manuscript are kept by name (forest plot, PRISMA…), not as image data inside the text; they are drawn again when the page opens.</li><li>The text is saved after a short pause, and the project file is written once, not on every key.</li></ul></section>
+<section class="fix" id="f4"><h2><span>4</span>Typing over a placeholder keeps the placeholder</h2><p class="why">Clicking “[Title of the manuscript]” and typing gives “efw[Title of the manuscript]”: the bracket text stays.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><b>efw[Title of the manuscript]</b></div></div><div><p class="lab a">Fix</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><b><span style="background:#CFE3F7">[Title of the manuscript]</span></b> <span style="font-family:Atkinson Hyperlegible;font-size:11px;color:#4A5A6B">← one click selects it all</span><br><b>Statins after stroke: a meta-analysis</b></div></div></div><ul class="how"><li>A click on a placeholder selects it all, and the first key replaces it, as in a Word template.</li></ul></section>
+<section class="fix" id="f5"><h2><span>5</span>The Abstract headings swallow the text</h2><p class="why">Text typed after “Background:” comes out in bold and stuck to the label: “Background:adfasdfaef”.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><b>Background:adfasdfaef</b></div></div><div><p class="lab a">Fix</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><b>Background:</b> Chronic total occlusions are common…</div></div></div><ul class="how"><li>The four labels are fixed; the text starts after a space, in normal weight.</li></ul></section>
+<section class="fix" id="f6"><h2><span>6</span>Text that no longer applies stays in the manuscript</h2><p class="why">“A meta-regression was performed…” is still in the Methods, although there is no meta-regression. It looks like normal text and goes to Word.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><span style="background:#FFF6DC;border-left:3px solid #E0A21A;padding:4px 7px;display:block;margin:3px 0">A meta-regression was performed to explore…</span></div></div><div><p class="lab a">Fix</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><span style="background:#F1F3F6;border:1.5px dashed #AEB8C3;color:#4A5A6B;padding:5px 8px;display:block;margin:3px 0;font-family:Atkinson Hyperlegible;font-size:11.5px">This part needs a meta-regression, and there is none now. It is left out of the Word file. <u>Remove it</u></span></div></div></div><ul class="how"><li>A linked block whose analysis is gone turns into a grey notice in its place, is left out of the Word file and of the word count, and comes back by itself if the analysis returns.</li></ul></section>
+<section class="fix" id="f7"><h2><span>7</span>Figure captions never update</h2><p class="why">The caption of Figure 1 still reads “PRISMA 2020 flow diagram…”, saved with the text; the figure was redrawn but its caption was not.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><small>Figure 1.</small> PRISMA <span class="hl">2020</span> flow diagram of the identification…</div></div><div><p class="lab a">Fix</p><div class="txt" style="font-family:Literata,serif;font-size:12.5px"><small>Figure 1.</small> PRISMA flow chart of the identification…</div></div></div><ul class="how"><li>A caption follows its figure until you edit it; once you edit it, it stays yours.</li></ul></section>
+<p class="grp">Text and details</p>
+<section class="fix" id="f8"><h2><span>8</span>Word count in the Brazilian format</h2><p class="why">The counter reads “Main text 333 / 5.000”.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt">Main text <b>333 / 5.000</b></div></div><div><p class="lab a">Fix</p><div class="txt">Main text <b>333 / 5,000</b></div></div></div><ul class="how"><li>Numbers written in English, whatever the language of the computer.</li></ul></section>
+<section class="fix" id="f9"><h2><span>9</span>Linked texts that read badly</h2><p class="why">Eligibility pastes the question as it was typed: “We included studies of Adult patients (≥18 years old) with a Chronic Total Occlusion…”. Design and registration says “PRISMA 2020 statement”.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt">We included studies of <span class="hl">Adult</span> patients… · …(PRISMA) <span class="hl">2020</span> statement.</div></div><div><p class="lab a">Fix</p><div class="txt">We included studies of adult patients… · …reported according to the PRISMA statement.</div></div></div><ul class="how"><li>The first letter of each part of the question in lower case inside the sentence; “PRISMA statement”, with the citation in the references.</li></ul></section>
+<section class="fix" id="f10"><h2><span>10</span>The check asks you to reopen the page</h2><p class="why">“The linked text ‘Statistical analysis’ is out of date. Open the writing page again to let it update.”</p><div class="pair"><div><p class="lab b">Now</p><div class="txt"><span class="pill pr">FIX</span> …is out of date. Open the writing page again to let it update.</div></div><div><p class="lab a">Fix</p><div class="txt"><small>It updates by itself; the yellow note says what changed.</small></div></div></div><ul class="how"><li>Linked texts update themselves before the check runs, so this line never appears.</li></ul></section>
+<section class="fix" id="f11"><h2><span>11</span>Figures and tables never cited in the text</h2><p class="why">The check lists 8 figures and tables “never mentioned in the text”, although they came from the linked texts.</p><div class="pair"><div><p class="lab b">Now</p><div class="txt"><span class="pill pa">LOOK</span> Figure 2 is in the manuscript but never mentioned… (×8)</div></div><div><p class="lab a">Fix</p><div class="txt">…the risk ratio was 0.97 (95% CI 0.78 to 1.20; <b>Figure 2</b>).</div></div></div><ul class="how"><li>When a figure or table is in the manuscript, the linked text cites its number, and the number follows when they move.</li></ul></section>
+</div>
+</body>
+</html>

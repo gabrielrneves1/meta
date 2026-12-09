@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ponderis: the workflow of a systematic review, step by step</title>
+<meta name="description" content="Screening, data collection, forest plots, time-to-event, risk of bias, evidence review and writing, each shown before and after Ponderis.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ponderis: the workflow of a systematic review, step by step">
+<meta property="og:description" content="Screening, data collection, forest plots, time-to-event, risk of bias, evidence review and writing, each shown before and after Ponderis.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f1b27">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wdth,wght@75..100,400..600&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #0f1b27; --p-surface: #17283a; --p-ink: #eef2f6; --p-muted: #9fb2c5;
+  --p-accent: #e5566b; --p-accent-ink: #0f1b27; --p-action: #b01e32; --p-action-ink: #ffffff;
+  --p-inv-bg: #eef2f6; --p-inv-surface: #dce1e6; --p-inv-ink: #0f1b27; --p-inv-muted: #535e69;
+  --p-inv-accent: #e5566b; --p-inv-accent-ink: #0f1b27; --p-inv-action: #b01e32; --p-inv-action-ink: #ffffff;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.012em;
+  --display-tracking-xl: -0.016em;
+  --ly-scale: 1.12;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/code/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/marquee-row/moment.js">
+<style>
+  /* the client's logo: the horizontal wordmark in the nav and the footer */
+  .nav__logo img { height: 40px; width: auto; display: block; } .closing__links .nav__logo img { height: 56px; }
+  @media (max-width: 639px) { .nav__logo img { height: 30px; } }
+  /* every picture frame: the app's navy surface with one soft blue light */
+  .pj-frame, .hero__art, #code .frame { background: radial-gradient(80% 60% at 50% 0%, rgb(77 143 214 / .22), transparent 70%), #17283a; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); border-radius: var(--r-lg); }
+  #code .frame { background: radial-gradient(80% 60% at 50% 0%, #79ade3, transparent 70%), #3f6fa3; }
+  .pj-card { background: #fff; color: #16181a; border-radius: 12px; box-shadow: 0 24px 60px -28px rgb(0 0 0 / .6); }
+  /* the scene runner (ponderis.js): a step waits until its time; the finished picture shows at rest */
+  .is-playing [data-t] { opacity: 0; transform: translateY(6px); }
+  .is-playing svg [data-t] { transform: none; }
+  [data-t] { transition: opacity .45s cubic-bezier(.22,1,.36,1), transform .45s cubic-bezier(.22,1,.36,1); }
+  .is-playing [data-t].on { opacity: 1; transform: none; }
+  .fp-draw { stroke-dasharray: var(--len); stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1), opacity .3s; }
+  .is-playing .fp-draw { opacity: 1; stroke-dashoffset: var(--len); }
+  .is-playing .fp-draw.on { stroke-dashoffset: 0; }
+  .pj-pause { position: absolute; right: var(--s-4); bottom: var(--s-4); z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .18); background: rgb(15 27 39 / .7); color: #eef2f6; display: grid; place-items: center; cursor: pointer; }
+  .pj-pause svg { width: 14px; height: 14px; }
+  .pj-pause .pl { display: none; } .pj-pause.is-paused .pl { display: block; } .pj-pause.is-paused .pa { display: none; }
+  /* hero: the forest plot drawn row by row, then the pooled diamond, then the result */
+
+  .hero__art > .pj-card { width: 100%; padding: 14px 16px 8px; }
+  .fp { display: block; width: 100%; height: auto; font: 400 12.5px/1 var(--font-text); }
+  .fp text { fill: #2b3440; } .fp .b, .fp__head text { font-weight: 600; fill: #16181a; }
+  .fp__rule { stroke: #cfd6dd; } .fp__one { stroke: #16181a; stroke-width: 1.2; } .fp__pool { stroke: #4d8fd6; stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .fp__row line { stroke: #16181a; stroke-width: 1.4; } .fp__row rect { fill: #1e3a5f; }
+  .fp__dia { fill: #b01e32; } .fp__axis line { stroke: #16181a; } .fp__axis text { fill: #5d6268; font-size: 11.5px; }
+  .is-playing .fp .fp__pool { stroke-dasharray: var(--len); }
+  .r-card { width: 300px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); }
+  .r-card h3 { margin: 0 0 6px; font: 500 14px/1.3 var(--font-text); letter-spacing: 0; color: #16181a; }
+  .r-line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; color: #3d4247; border-top: 1px solid rgb(0 0 0 / .06); }
+  .r-line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e4edf3; color: #22475f; font-style: normal; font-size: 12px; font-weight: 700; }
+  .r-line b { font-weight: 500; color: #16181a; font-variant-numeric: tabular-nums; }
+  .hero__proof { font-size: var(--t-small); color: var(--muted); }
+
+  /* six tools, then one project */
+  .flip { position: relative; margin-top: var(--s-7); }
+  .flip__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-5); }
+  .flip__switch { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: #17283a; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+  .flip__switch button { min-height: 44px; padding: 0 var(--s-5); border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 15px/1 var(--font-text); cursor: pointer; }
+  .flip__switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .flip .pj-pause { position: static; }
+  .flip__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+  .tool { position: relative; min-height: 132px; padding: var(--s-5); border-radius: 12px; background: #e9edf1; color: #16181a; border: 1.5px dashed #8d9aa8; transition: background-color .6s, border-color .6s; }
+  .flip.is-after .tool { background: #1b3048; color: var(--ink); border: 1.5px solid rgb(77 143 214 / .45); }
+  .tool__old, .tool__new { display: grid; gap: 6px; animation: pj-in .45s cubic-bezier(.22,1,.36,1); }
+  .tool__new, .flip.is-after .tool__old { display: none; }
+  .flip.is-after .tool__new { display: grid; }
+  @keyframes pj-in { from { opacity: 0; transform: translateY(6px); } }
+  .tool b { font-weight: 500; font-size: 18px; } .tool span { font-size: 15px; line-height: 1.45; }
+  .tool__old span { color: #3d4652; } .tool__new span { color: var(--ink); }
+  .tool em { justify-self: start; margin-top: 4px; font-style: normal; font-size: 13px; font-weight: 500; color: #8a1b2b; background: #f6dfe2; padding: 3px 9px; border-radius: 999px; }
+  .tool__new b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 2px; background: var(--accent); vertical-align: middle; }
+  .flip__sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); margin: var(--s-6) 0 0; }
+  .flip__sum div { padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .flip__sum dt { font-size: var(--t-small); color: var(--muted); }
+  .flip__sum dd { margin: 4px 0 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
+  .flip__sum dd > span { animation: pj-in .45s cubic-bezier(.22,1,.36,1); }
+  .flip__sum .was { color: #ff8a9a; } .flip__sum .now { color: #8cc3ff; display: none; }
+  .flip.is-after .flip__sum .was { display: none; } .flip.is-after .flip__sum .now { display: inline; }
+  @media (prefers-reduced-motion: reduce) { .tool__old, .tool__new, .flip__sum dd > span { animation: none; } }
+  @media (max-width: 1023px) { .flip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tool { min-height: 0; } }
+  @media (max-width: 639px) { .flip__grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); } .tool { min-height: 0; padding: var(--s-4); } .tool span { font-size: 14px; } .tool em { display: none; } .flip__sum { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); } .flip__sum dd { font-size: 18px; } .flip__sum div { padding-top: var(--s-2); display: flex; justify-content: space-between; align-items: baseline; } .flip__sum dd { margin: 0; } .flip__switch button { padding: 0 var(--s-4); } }
+  :focus-visible { outline-color: #ff8a9a; }
+  .methods-row { margin-top: var(--s-8); } .methods-row [data-moment] { margin-inline: calc(50% - 50vw); } #faq { overflow-x: clip; } .methods-row .mo-mq__track li { font: 400 32px/1.2 var(--font-display); color: var(--ink); }
+  /* hero: the checklist ticks item by item, and the picture beside it shows that item */
+  .hc { list-style: none; margin: var(--s-5) 0 var(--s-5); padding: 0; display: grid; gap: 6px; }
+  .hc li { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 1.25; color: var(--ink); transition: color .3s; }
+  .is-playing .hc li:not(.done):not(.now) { color: #8396aa; }
+  .hc__tick { flex: none; position: relative; width: 24px; height: 24px; display: block; }
+  .hc__tick svg { position: absolute; inset: 0; width: 24px; height: 24px; overflow: visible; }
+  .hc__tick circle { fill: none; stroke: #4a5f75; stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+  .hc li.now .hc__tick circle { stroke: #ff6f84; fill: rgb(229 86 107 / .22); }
+  .hc li.done .hc__tick circle { fill: #b01e32; stroke: #b01e32; }
+  .hc__tick path { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset .45s cubic-bezier(.65,0,.35,1) .1s; }
+  .hc li.done .hc__tick path { stroke-dashoffset: 0; }
+  .hero__art { position: relative; display: block; }
+  .hs-slide { position: absolute; inset: var(--s-7); display: none; align-items: center; justify-content: center; }
+  .hs-slide.show { display: flex; animation: pj-in .5s cubic-bezier(.22,1,.36,1); }
+  .hs-card { width: 100%; max-width: 540px; padding: 16px; display: flex; flex-direction: column; gap: 9px; font: 400 14px/1.45 var(--font-text); }
+  .hs-card p { margin: 0; }
+  .hs-label { font-size: 13px; color: #5d6268; } .hs-label b { color: #b01e32; font-weight: 700; }
+  .hs-res { font-size: 14px; color: #2b3440; } .hs-res b { color: #b01e32; }
+  .hs-card .ui-dec { margin-top: 6px; }
+  .km--hero { width: 100%; height: auto; }
+  @media (max-width: 1023px) { .hs-slide { inset: var(--s-4); } .hc { margin: var(--s-4) 0; gap: 6px; } .hc li { font-size: 16px; } }
+  @media (max-width: 639px) { .hc li:nth-child(n+4) { display: none; } .hc { gap: 4px; margin: var(--s-3) 0; } .hc li { font-size: 15px; } .hs-slide { inset: var(--s-3); } .hs-slide.show { display: none; } .hs-slide.hs-slide--fp { display: flex; animation: none; } .hs-slide--fp .hs-label, .hs-slide--fp .hs-res { display: none; } .hs-card { padding: 8px; } }
+  .repl { display: flex; align-items: baseline; gap: 8px; margin: var(--s-3) 2px 0; font-size: var(--t-small); color: var(--muted); min-height: 20px; }
+  .repl__k { flex: none; } .repl__v { color: var(--ink); min-width: 0; overflow-wrap: break-word; }
+  @media (max-width: 1023px) { .repl { display: block; } .repl__k { display: block; } }
+  .repl.x .repl__v { text-decoration: line-through; text-decoration-color: #ff6f84; text-decoration-thickness: 2px; }
+  /* section heads: the heading left, one short line with its key words on the heading's foot */
+  .shead { max-width: 760px; }
+  .shead__lede { margin: var(--s-4) 0 0; font-size: 21px; line-height: 1.4; color: #c9d4df; max-width: 46ch; }
+  .shead__lede strong { color: #ff9aa8; font-weight: 600; }
+  /* the foot of a scene: what it replaces, struck out, then what Ponderis does */
+  .swap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-6); margin-top: var(--s-7); }
+  .swap p { margin: 0; display: grid; gap: 4px; }
+  .swap__k { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+  .swap__v { font: italic 400 22px/1.3 var(--font-display); color: #c9d4df; }
+  .swap__v.x { text-decoration: line-through; text-decoration-color: #ff6f84; text-decoration-thickness: 2px; color: #8396aa; }
+  .swap__new { text-align: right; }
+  .swap__new .swap__k { color: #ff8a9a; }
+  .swap__n { font: 400 30px/1.15 var(--font-display); color: var(--ink); }
+  .swap__n em { font-style: italic; color: #ff6f84; }
+  /* the new scenes' pieces */
+  .opt.picked { border-color: #b01e32 !important; box-shadow: 0 0 0 3px rgb(176 30 50 / .15); }
+  .ui-card2 { display: grid; gap: 6px; padding-top: 6px; }
+  .ui-big { font: 400 30px/1.1 var(--font-display); color: #16181a; } .ui-big b { color: #b01e32; font-weight: 400; } .ui-big span { font-size: 18px; color: #5d6268; }
+  .gr { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; }
+  .gr > span:nth-child(odd) { color: #2b3440; }
+  .gr__v { justify-self: end; padding: 3px 10px; border-radius: 999px; background: #e3f2e9; color: #1e6b43; font-weight: 600; font-size: 13px; }
+  .gr__v--down { background: #fdecef; color: #8e1a2a; }
+  .sof { display: grid; grid-template-columns: 1.1fr 1fr 1fr; border: 1px solid #e0e5ea; border-radius: 8px; overflow: hidden; }
+  .sof > span { padding: 9px 10px; border-bottom: 1px solid #edf0f3; font-size: 14px; } .sof .th { background: #f3f5f7; color: #5d6268; font-size: 13px; font-weight: 600; }
+  .sof small { color: #5d6268; font-size: 13px; } .sof__c { color: #b01e32; font-weight: 600; letter-spacing: .05em; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: baseline; }
+  .kv > span { color: #5d6268; font-size: 13px; } .kv > b { font-weight: 600; color: #16181a; min-height: 19px; }
+  .kv > b.typing { box-shadow: inset 0 -2px #4d8fd6; }
+  .chk { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: baseline; }
+  .chk > span { color: #1e6b43; font-weight: 600; } .chk > em { font-style: normal; color: #5d6268; font-size: 13px; }
+  .chk--one { grid-template-columns: 1fr; gap: 10px; } .chk .warn { color: #8a5300; }
+  .cmp { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; border: 1px solid #e0e5ea; border-radius: 8px; padding: 12px; }
+  .cmp > span { color: #5d6268; } .cmp > b { font: 400 22px/1 var(--font-display); color: #16181a; } .cmp .ok { color: #1e6b43; }
+  .ui-btn.ui-btn--ghost { background: #fff; color: #b01e32; box-shadow: inset 0 0 0 1.5px #b01e32; }
+  .ui-text mark { background: #fdecef; color: #8e1a2a; padding: 0 3px; border-radius: 3px; }
+  @media (max-width: 1023px) { .shead__lede { font-size: 18px; margin-top: var(--s-3); } .swap { grid-template-columns: 1fr; gap: var(--s-3); } .swap__new { text-align: left; } .swap__v { font-size: 18px; } .swap__n { font-size: 24px; } }
+  /* the six tools turn into the project one after the other */
+  .tool:nth-child(2) { transition-delay: .12s; } .tool:nth-child(3) { transition-delay: .24s; } .tool:nth-child(4) { transition-delay: .36s; } .tool:nth-child(5) { transition-delay: .48s; } .tool:nth-child(6) { transition-delay: .6s; }
+  /* section heads: the heading, then one line: what it replaces, struck out, and what Ponderis does */
+  .bfr { margin: var(--s-4) 0 0; font-size: 20px; line-height: 1.45; color: #c9d4df; max-width: 62ch; }
+  .bfr__k { color: var(--muted); font-size: 15px; font-weight: 500; margin-right: 4px; }
+  .bfr s { text-decoration-color: #ff6f84; text-decoration-thickness: 2px; color: #a5b5c6; }
+  .bfr__arrow { color: #ff9aa8; margin: 0 6px; }
+  .bfr strong { color: #ff9aa8; font-weight: 600; }
+  /* Evidence: the page the AI reads, its highlights and their tags */
+  .ui-pdf { position: relative; font: 400 13.5px/1.75 Georgia, "Instrument Serif", serif; color: #3d4652; gap: 2px; }
+  .pdf__h { font: 600 12.5px/1.4 var(--font-text); color: #5d6268; margin-bottom: 6px !important; }
+  .ui-pdf mark, .pdf mark { position: relative; background: transparent; color: inherit; border-radius: 3px; padding: 1px 2px; transition: background-color .4s, box-shadow .4s; }
+  .ui-pdf mark.lit, .pdf mark.lit { background: #fff1b8; box-shadow: inset 0 -2px #e0a830; color: #16181a; }
+  .ui-pdf mark.lit::after { content: attr(data-tag); position: absolute; right: -2px; top: -15px; padding: 0 6px; border-radius: 999px; background: #b01e32; color: #fff; font: 600 10.5px/15px var(--font-text); white-space: nowrap; }
+  .scan { position: absolute; left: 0; right: 0; top: 0; height: 36px; background: linear-gradient(to bottom, transparent, rgb(77 143 214 / .18), transparent); pointer-events: none; opacity: 0; }
+  .scan.go { animation: pj-scan 2.6s ease-in-out 1 forwards; }
+  @keyframes pj-scan { 0% { opacity: 1; transform: translateY(20px); } 90% { opacity: 1; transform: translateY(260px); } 100% { opacity: 0; transform: translateY(270px); } }
+  .pdf { font: 400 14px/1.7 Georgia, serif; color: #3d4652; display: grid; gap: 4px; }
+  .kv2 { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: baseline; }
+  .kv2 > span { color: #5d6268; font-size: 13px; } .kv2 > b { font-weight: 600; color: #16181a; }
+  .kv2 i { font-style: normal; font-weight: 600; font-size: 12px; color: #8e1a2a; background: #fdecef; padding: 1px 6px; border-radius: 999px; margin-left: 6px; }
+  .cmpfig { width: 100%; height: auto; font: 400 12px/1 var(--font-text); } .cmpfig text { fill: #2b3440; } .cmpfig .ax { fill: #5d6268; font-size: 11px; }
+  /* Writing: two journals, a page whose numbers are linked, the file */
+  .jcards { display: grid; gap: 10px; }
+  .jcard { display: grid; gap: 4px; padding: 14px; border: 1.5px solid #e0e5ea; border-radius: 10px; transition: border-color .3s, box-shadow .3s; }
+  .jcard b { font: 400 26px/1 var(--font-display); color: #16181a; } .jcard span { font-size: 13px; color: #5d6268; }
+  .jcard.picked { border-color: #b01e32; box-shadow: 0 0 0 4px rgb(176 30 50 / .12); }
+  .ui-doc { font: 400 14px/1.65 Georgia, serif; color: #2b3440; }
+  .doc__h { font: 400 22px/1.1 var(--font-display); color: #16181a; }
+  .ui-doc mark, .wtext mark { background: #e8f0fb; color: #1e3a5f; padding: 0 4px; border-radius: 4px; box-shadow: inset 0 -1.5px #4d8fd6; transition: background-color .3s; }
+  .ui-doc mark.pulse { background: #cfe0f6; }
+  .wtext { font: 400 14px/1.65 Georgia, serif; color: #2b3440; }
+  .filedrop { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: #f3f6f9; border: 1px dashed #b9c6d3; }
+  .filedrop b { display: block; font-weight: 600; color: #16181a; } .filedrop small { color: #5d6268; font-size: 12.5px; }
+  /* before Ponderis: three windows of the old programs and the hand-offs between them */
+  .scene { position: relative; }
+  .oldset { position: absolute; inset: 0 0 auto 0; height: 100%; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; align-content: center; gap: var(--s-7); transition: opacity .45s, transform .45s; }
+  .oldset.leave { opacity: 0; transform: scale(.97); }
+  .oldset.gone { display: none; }
+  .oldwin { background: #e9edf1; color: #2b3440; border: 1.5px dashed #8d9aa8; border-radius: 12px; overflow: hidden; }
+  .oldwin__bar { display: flex; align-items: center; gap: 6px; margin: 0; height: 32px; padding: 0 12px; background: #d9dfe5; font-size: 13px; color: #3d4652; }
+  .oldwin__bar i { width: 9px; height: 9px; border-radius: 50%; background: #b5bfc9; } .oldwin__bar span { margin-left: 6px; font-weight: 600; }
+  .oldwin__body { height: 196px; padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .oldwin { display: flex; flex-direction: column; } .oldwin__body { flex: 1; }
+  .oldwin__pain { margin: 0; padding: 10px 14px; background: #fdecef; color: #8e1a2a; font-size: 14px; font-weight: 600; border-top: 1px solid #f2c9cf; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .oldwin__next { color: #b01e32; font-weight: 700; transition: opacity .35s; } .is-playing .oldwin__next:not(.pop) { opacity: .2; }
+  .handoff { display: grid; justify-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #ff9aa8; white-space: nowrap; }
+  .is-playing .handoff:not(.pop) { opacity: .25; } .handoff { transition: opacity .35s; }
+  .handoff::after { content: ""; width: 44px; height: 2px; background: repeating-linear-gradient(90deg, #ff9aa8 0 6px, transparent 6px 10px); }
+  .ob-line { display: block; height: 7px; width: var(--w); border-radius: 4px; background: #c9d1d9; }
+  .ob-hl { background: #f6dd7a; }
+  .ob-grid { display: grid; grid-template-columns: repeat(var(--c), 1fr); border: 1px solid #c3ccd5; font: 400 12.5px/1 var(--font-mono); }
+  .ob-grid span { padding: 6px 5px; border: 1px solid #d3dae1; min-height: 25px; background: #fff; overflow: hidden; white-space: nowrap; }
+  .ob-grid .err { background: #fdecef; color: #a3271b; font-weight: 600; }
+  .ob-code { display: grid; gap: 4px; padding: 10px; border-radius: 6px; background: #1f2731; font: 400 12.5px/1.4 var(--font-mono); color: #c9d4df; }
+  .ob-code .err { color: #ff8a9a; }
+  .ob-prisma { display: grid; gap: 14px; justify-items: center; } .ob-prisma span { padding: 6px 14px; border: 1.5px dashed #6f7d8b; border-radius: 3px; font-size: 13px; }
+  .ob-svg { width: 100%; height: auto; }
+  .ob-dots { display: grid; grid-template-columns: repeat(5, 22px); gap: 8px; justify-content: center; margin-top: 10px; } .ob-dots i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #6f7d8b; }
+  .ob-pdfs { position: relative; height: 150px; } .ob-pdfs span { position: absolute; width: 110px; height: 140px; background: #fff; border: 1px solid #c3ccd5; box-shadow: 0 6px 14px -8px rgb(0 0 0 / .4); }
+  .ob-pdfs span:nth-child(1) { left: 20%; top: 0; } .ob-pdfs span:nth-child(2) { left: 28%; top: 6px; } .ob-pdfs span:nth-child(3) { left: 36%; top: 12px; }
+  .ob-marks { display: flex; flex-direction: column; gap: 9px; }
+  .ob-cap { margin: 0; font-size: 13px; font-weight: 600; } .ob-form { display: grid; gap: 10px; font-size: 13px; } .ob-form span { display: flex; justify-content: space-between; border-bottom: 1px solid #c9d1d9; padding-bottom: 6px; }
+  .ob-mail { display: grid; gap: 6px; font-size: 13px; } .ob-mail p { margin: 0; }
+  /* the head line: "Before" struck as the new picture comes, then what Ponderis does */
+  .bfr__old { color: #c9d4df; }
+  .bfr__old.x { text-decoration: line-through; text-decoration-color: #ff6f84; text-decoration-thickness: 2px; color: #8396aa; }
+  .bfr__k2 { color: var(--muted); font-size: 15px; font-weight: 500; margin-right: 4px; }
+  .bfr__new { display: block; margin-top: 4px; } .bfr__new .bfr__arrow { margin: 0 6px 0 0; }
+  @media (max-width: 1023px) { .oldset { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s-2); } .oldwin:not(:first-child) { display: none; } .oldwin__body { height: 170px; } }
+  /* the before phase in order: the window being shown carries the halo; its caption centred and larger */
+  .oldwin { transition: box-shadow .4s, border-color .4s, opacity .45s, transform .45s; }
+  .oldwin.act { border-color: #e5566b; box-shadow: 0 0 0 2px #e5566b, 0 0 0 8px rgb(229 86 107 / .16); }
+  .oldwin__pain { justify-content: center !important; text-align: center; flex-direction: column; align-items: center; gap: 4px !important; font-size: 16px !important; padding: 12px 14px !important; }
+  .oldwin__next { font-size: 15px; }
+  /* a panel or window still waiting for its turn is not on screen at all, so nothing reads it as an empty drawing */
+  .is-playing .step[data-t]:not(.on), .is-playing .oldwin[data-t]:not(.on), .is-playing .steps[data-t]:not(.on) { visibility: hidden; }
+  /* six tools: they come one by one, apart; with Ponderis they close up into one block */
+  .flip__grid { gap: var(--s-8) var(--s-7) !important; transition: gap 1s cubic-bezier(.65,0,.35,1), box-shadow .6s; border-radius: 14px; }
+  .flip.is-after .flip__grid { gap: 4px !important; box-shadow: 0 0 0 2px rgb(77 143 214 / .55), 0 30px 60px -30px rgb(0 0 0 / .6); }
+  .flip.is-after .tool { border-radius: 6px; }
+  .tool { transition: background-color .6s, border-color .6s, border-radius .8s, opacity .45s, transform .45s !important; }
+  .flip.is-dealing .tool:not(.in) { opacity: .14; }
+  @media (max-width: 1023px) { .flip__grid { gap: var(--s-3) !important; } }
+  .tool:nth-child(n) { transition-delay: 0s !important; }
+  /* six tools, slower, joined by the hand-offs between them; with Ponderis the hand-offs go and the tools close up */
+  .flip__grid { display: grid !important; gap: 0 !important; grid-template-columns: minmax(0, 1fr) 132px minmax(0, 1fr) 132px minmax(0, 1fr); grid-template-rows: auto 64px auto;
+                transition: grid-template-columns 1.1s cubic-bezier(.65,0,.35,1), grid-template-rows 1.1s cubic-bezier(.65,0,.35,1), box-shadow .6s !important; }
+  .flip.is-after .flip__grid { grid-template-columns: minmax(0, 1fr) 4px minmax(0, 1fr) 4px minmax(0, 1fr); grid-template-rows: auto 4px auto; }
+  .link { display: grid; place-items: center; align-content: center; gap: 6px; font-size: 13px; font-weight: 600; color: #ff9aa8; text-align: center; transition: opacity .5s; overflow: hidden; }
+  .link--h::after { content: ""; width: 72%; height: 10px; background: #ff9aa8; clip-path: polygon(0 40%, calc(100% - 9px) 40%, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, calc(100% - 9px) 60%, 0 60%); }
+  .link--v { grid-auto-flow: column; gap: 10px; }
+  .link--v::before { content: "↙"; font-size: 16px; }
+  .flip.is-dealing .link:not(.in) { opacity: 0; }
+  .flip.is-after .link { opacity: 0; }
+  @media (max-width: 1023px) {
+    .flip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: none !important; gap: var(--s-3) !important; }
+    .flip__grid > * { grid-row: auto !important; grid-column: auto !important; }
+    .flip__grid .link { display: none; }
+  }
+  @media (max-width: 639px) { .flip__grid { grid-template-columns: minmax(0, 1fr) !important; } }
+  /* page 2: the old home's "six tools" animation, as it was (its positions, angles, colours and timing) */
+  #tools { --ink: #0f1b27; color: #0f1b27; background: #eceff2; }
+  #tools h2 { color: #0f1b27; } #tools h2 em { color: #b01e32; }
+  .o2-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-5); }
+  .o2-sw { flex: none; display: flex; background: #fff; border: 1px solid #dde5ec; border-radius: 99px; padding: 4px; }
+  .o2-btn { min-height: 44px; border: 0; background: transparent; color: #33424f; font: 600 15px/1 var(--font-text); padding: 0 20px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+  .o2-btn[aria-pressed="true"] { background: #0f1b27; color: #fff; }
+  .o2 { position: relative; margin-top: var(--s-6); }
+  .o2-fit { position: relative; width: 100%; aspect-ratio: 1344 / 440; }
+  .o2-stage { position: absolute; left: 0; top: 0; width: 1344px; height: 440px; transform-origin: 0 0; transform: scale(var(--o2s, 1)); font-family: var(--font-text); }
+  .o2-frame { position: absolute; inset: 0; border-radius: 22px; background: #0f1b27; opacity: 0; transition: opacity .6s; box-shadow: 0 30px 60px rgba(15,27,39,.35); }
+  .o2-top { position: absolute; left: 28px; top: 16px; right: 28px; display: flex; justify-content: space-between; align-items: center; color: #fff; opacity: 0; transition: opacity .6s; font-size: 14px; }
+  .o2-top > span:last-child { color: #9fb2c5; } .o2-top__l { display: flex; align-items: center; gap: 10px; } .o2-top__l b { font: 400 22px/1 var(--font-display); }
+  .o2-foot { position: absolute; left: 28px; right: 28px; bottom: 14px; display: flex; justify-content: center; color: #fff; font-size: 16px; opacity: 0; transition: opacity .6s; }
+  .o2-card { position: absolute; box-sizing: border-box; width: 340px; height: 140px; border-radius: 16px; overflow: hidden; background: #fff; border: 1.5px dashed #9aa8b5; box-shadow: 0 6px 16px rgba(15,27,39,.08);
+             transition: left .8s cubic-bezier(.6,0,.2,1), top .8s cubic-bezier(.6,0,.2,1), transform .8s cubic-bezier(.6,0,.2,1), background .5s, border-color .5s, box-shadow .5s; }
+  .o2-face { position: absolute; inset: 0; padding: 18px 20px; box-sizing: border-box; transition: opacity .45s; display: flex; gap: 14px; align-items: center; }
+  .o2-face b { font-size: 19px; font-weight: 600; } .o2-face p { margin: 4px 0 0; font-size: 15px; color: #52606d; line-height: 1.4; }
+  .o2-n { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #eceff2; color: #52606d; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+  .o2-face--b { opacity: 0; color: #fff; padding: 14px; }
+  .o2-face--b img { flex: none; width: 118px; height: 100%; object-fit: cover; border-radius: 10px; border: 1px solid #2a3b4d; }
+  .o2-face--b b { font-size: 18px; } .o2-face--b p { font-size: 14px; color: #c9d6e2; }
+  .o2-ho { position: absolute; background: #fff; border: 1.5px solid #b01e32; color: #b01e32; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 99px; white-space: nowrap; transition: opacity .4s, transform .4s; }
+  .o2.w .o2-frame, .o2.w .o2-top, .o2.w .o2-foot { opacity: 1; }
+  .o2.w .o2-card { background: #14263a; border: 1px solid #2a3b4d; box-shadow: none; }
+  .o2.w .o2-face--a { opacity: 0; } .o2.w .o2-face--b { opacity: 1; }
+  .o2.w .o2-ho { opacity: 0; transform: scale(.6); }
+  .o2 .pj-pause { right: 8px; top: auto; bottom: 8px; border-color: rgb(255 255 255 / .2); background: #0f1b27; color: #fff; }
+  .o2-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: var(--s-6); }
+  .o2-tile { height: 112px; box-sizing: border-box; border-radius: 16px; background: #fff; border: 1px solid #dde5ec; border-top: 4px solid #b01e32; padding: 12px 20px; display: flex; flex-direction: column; justify-content: center; gap: 4px; transition: border-color .5s; }
+  .o2-tile p { margin: 0; } .o2-tile__l { font-size: 13px; font-weight: 600; color: #52606d; }
+  .o2-tile__big { font: 400 30px/1.1 var(--font-display); color: #b01e32; transition: color .5s; } .o2-tile__t { font-size: 14px; color: #33424f; line-height: 1.35; }
+  .o2-tile .now { display: none; }
+  .o2-tiles.w .o2-tile { border-top-color: #1e7a47; } .o2-tiles.w .o2-tile__big { color: #1e7a47; }
+  .o2-tiles.w .was { display: none; } .o2-tiles.w .now { display: inline; }
+  @media (max-width: 1023px) { .o2-head { flex-direction: column; align-items: flex-start; } .o2-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .o2-tile { height: auto; } }
+  @media (max-width: 639px) { .o2 { display: none; } .o2-tile__big { font-size: 24px; } .o2-tiles { grid-template-columns: minmax(0, 1fr); } .o2-tile { padding: 16px 20px; } }
+  #tools :focus-visible { outline-color: #b01e32; }
+  @media (max-width: 639px) { .hero__text .btn--secondary { display: none; } }
+  /* header: the logo nearer the edge, the four words centred, Log in as an outlined button */
+  @media (min-width: 1024px) { :root { --gut: 64px; } }
+  /* the header runs nearly edge to edge (the client's choice): the logo 24px from the left, the buttons 24px from the right */
+  header.nav > .wrap { width: calc(100% - 48px); max-width: none; }
+  @media (min-width: 1180px) { .nav__bar { position: relative; } .nav__links { position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%); flex: none; } .nav__actions { margin-left: auto; } }
+  .nav__login { gap: 8px; height: 44px; padding: 0 18px !important; border-radius: var(--r-btn, 10px); background: #fff; color: #0f1b27 !important; font-weight: 600; display: inline-flex; align-items: center; transition: background-color .2s; }
+  .nav__login:hover { background: #dfe6ee; }
+  .nav__login svg { flex: none; }
+  /* file formats, drawn as plain file marks */
+  .exports .ftile { width: auto; height: auto; background: none !important; box-shadow: none !important; display: block; } .exports .fic { width: 34px; height: 34px; display: block; }
+  .ftile { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: rgb(238 242 246 / .08); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(238 242 246 / .14); }
+  .ftile--sm { width: 40px; height: 40px; background: #e8eef5; color: #1e3a5f; box-shadow: none; }
+  .o2-ho--c { translate: -50% 0; }
+  /* the light pages: the old page 2's grey, with the ink, the red and the lines set for it */
+  .g-light { --bg: #eceff2; --ink: #0f1b27; --muted: #52606d; --line: rgb(15 27 39 / .12); background: #eceff2 !important; color: #0f1b27; }
+  .g-light h2 { color: #0f1b27; } .g-light h2 em { color: #b01e32; }
+  .g-light .t-lead, .g-light p { color: inherit; }
+  .g-light .bfr, .g-light .bfr__old { color: #33424f; } .g-light .bfr__old.x { color: #8a96a3; }
+  .g-light .bfr strong, .g-light .bfr__arrow { color: #b01e32; } .g-light .bfr__k, .g-light .bfr__k2 { color: #52606d; }
+  .g-light .shead__lede { color: #33424f; } .g-light .shead__lede strong { color: #b01e32; }
+  .g-light .oldwin { background: #fff; border-color: #9aa8b5; } .g-light .oldwin__bar { background: #e4e9ee; }
+  .g-light .step__head { color: #eef2f6; }
+  .g-light .pj-pause { background: #fff; color: #0f1b27; border-color: rgb(15 27 39 / .2); }
+  .g-light :focus-visible { outline-color: #b01e32; }
+  .g-light .facts li { border-top-color: rgb(15 27 39 / .14); }
+  .g-light .ftile { background: #fff; color: #0f1b27; box-shadow: inset 0 0 0 1px #dde5ec; }
+  .g-light .footer__col a, .g-light .footer__legal, .g-light .footer__col h3 { color: #33424f; }
+  /* page 2 with eight tools: four a row, they come one by one with the hand-off to the next; the fonts of the other pages */
+  .o2-card { width: 270px !important; height: 150px !important; }
+  .o2-face { padding: 16px; gap: 12px; }
+  .o2-face b { font: 500 17px/1.25 var(--font-text) !important; color: inherit; }
+  .o2-face p { font-size: 14px !important; margin-top: 4px; }
+  .o2-n { width: 36px; height: 36px; border-radius: 10px; font-size: 15px; font-weight: 600; }
+  .o2-face--b { padding: 12px; } .o2-face--b img, .o2-thumb { flex: none; width: 84px !important; height: 100%; border-radius: 8px; }
+  .o2-thumb { display: grid; place-content: center; gap: 4px; background: #fff; border: 1px solid #2a3b4d; }
+  .o2-thumb--grade b { color: #b01e32; font-size: 14px; letter-spacing: .04em; } .o2-thumb--grade i { font-style: normal; font-size: 12px; color: #33424f; text-align: center; }
+  .o2-thumb--ev { place-content: center stretch; padding: 10px; gap: 6px; } .o2-thumb--ev i { display: block; height: 5px; border-radius: 3px; background: #cfd6dd; } .o2-thumb--ev i.hl { background: #f6dd7a; }
+  .o2-ho { translate: -50% -50%; font: 600 13px/1 var(--font-text) !important; padding: 7px 12px; }
+  .o2.dealing .o2-card:not(.in) { opacity: .12; }
+  .o2.dealing .o2-ho:not(.in) { opacity: 0; }
+  .o2-card { transition: left .8s cubic-bezier(.6,0,.2,1), top .8s cubic-bezier(.6,0,.2,1), transform .8s cubic-bezier(.6,0,.2,1), background .5s, border-color .5s, box-shadow .5s, opacity .5s !important; }
+  .o2-tile { height: auto !important; padding: 16px 20px !important; }
+  .o2-tile__l { font: 500 14px/1.3 var(--font-text) !important; color: #52606d !important; }
+  .o2-tile__big { font: 600 26px/1.15 var(--font-text) !important; letter-spacing: -0.01em; }
+  .o2-top__l b { font: 600 18px/1 var(--font-text) !important; }
+  /* page 2 in the type of page 1: regular text, titles at 500, the big figures in the display face */
+  .o2-face p, .o2-foot, .o2-tile__l { font-weight: 400 !important; }
+  .o2-ho, .o2-btn, .o2-top__l b { font-weight: 500 !important; }
+  .o2-tile__big { font: 400 36px/1.05 var(--font-display) !important; letter-spacing: -0.01em; }
+  /* the summaries on the home page and the pages they lead to */
+  .more { display: inline-flex; align-items: center; gap: 8px; margin-top: var(--s-6); font-weight: 500; color: #ff9aa8; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+  .g-light .more { color: #b01e32; }
+  .more:hover { gap: 12px; }
+  .ptlist { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; gap: var(--s-4); }
+  .ptlist li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; font-size: 18px; line-height: 1.4; }
+  .ptlist li b { display: block; font-weight: 500; }
+  .ptlist li span { color: var(--muted); font-size: 16px; }
+  .ptlist .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #b01e32; color: #fff; font-size: 14px; font-weight: 600; }
+  .cmp2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+  .cmp2__col { border-radius: var(--r-lg); padding: var(--s-6); }
+  .cmp2__col h3 { margin: 0 0 var(--s-4); font: 500 15px/1.3 var(--font-text); letter-spacing: .02em; }
+  .cmp2__col--old { background: #e9edf1; color: #2b3440; border: 1.5px dashed #8d9aa8; }
+  .cmp2__col--old h3 { color: #52606d; }
+  .cmp2__col--new { background: #17283a; color: #eef2f6; box-shadow: inset 0 0 0 1.5px rgb(77 143 214 / .5); }
+  .cmp2__col--new h3 { color: #9fb2c5; }
+  .cmp2 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .cmp2__col--old li { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #d3dae1; font-size: 15px; }
+  .cmp2__col--old li i { font-style: normal; color: #8e1a2a; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .cmp2__col--new .one { display: grid; gap: 8px; }
+  .cmp2__col--new .one b { font: 400 40px/1.05 var(--font-display); color: #fff; }
+  .cmp2__col--new .one b em { font-style: italic; color: #ff6f84; }
+  .cmp2__col--new li { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+  .cmp2__col--new li::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #e5566b; flex: none; }
+  .g-light .cmp2__col--old { background: #fff; }
+  .steplinks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: st; }
+  .steplinks a { display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; padding: 14px 18px; border-radius: 12px; background: #17283a; color: #eef2f6; text-decoration: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); transition: box-shadow .2s, transform .2s; }
+  .steplinks a:hover { box-shadow: inset 0 0 0 1.5px #e5566b; transform: translateY(-2px); }
+  .steplinks a::before { counter-increment: st; content: counter(st); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #b01e32; color: #fff; font-weight: 600; }
+  .steplinks b { font-weight: 500; font-size: 17px; } .steplinks span { color: #9fb2c5; font-size: 14px; }
+  .steplinks a > i { font-style: normal; color: #ff9aa8; }
+  .mtable { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .mtable th, .mtable td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .mtable th { font: 500 14px/1.3 var(--font-text); color: var(--muted); }
+  .mtable td:first-child { font-weight: 500; width: 30%; }
+  .mtable code { font-family: var(--font-mono); font-size: 14px; color: #b01e32; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chips span { padding: 10px 16px; border-radius: 999px; background: #17283a; color: #eef2f6; font-size: 15px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+  .chips span b { font-weight: 500; color: #ff9aa8; margin-right: 6px; }
+  .bigfig { font: 400 120px/1 var(--font-display); color: #b01e32; }
+  .bigfig small { font: 400 22px/1.3 var(--font-text); color: var(--ink); display: block; margin-top: 8px; }
+  .faqgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s-8); margin-top: var(--s-7); }
+  .faqgrid .faq__item { padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .faqgrid h3 { margin: 0 0 6px; font: 500 18px/1.35 var(--font-text); }
+  .faqgrid p { margin: 0; color: var(--ink); opacity: .86; font-size: 16px; line-height: 1.55; }
+  .nav__link[aria-current="page"] { color: #fff; }
+  .nav__link[aria-current="page"]::before { transform: scaleX(1) !important; }
+  @media (max-width: 1023px) { .cmp2, .faqgrid { grid-template-columns: 1fr; } .bigfig { font-size: 80px; } }
+  .more { min-height: 44px; margin-bottom: var(--s-4); }
+  @media (max-width: 639px) { .o2-tile__big { font-size: 26px !important; } }
+  #pays .cmp2__col { padding: var(--s-7) var(--s-6); } #pays .cmp2__col--old li { padding-bottom: 14px; } #pays .cmp2 ul { gap: 14px; }
+  #pays .ptlist { gap: var(--s-5); }
+  /* the words that matter: the display face's italic in the logo's red */
+  h1 em, h2 em { font-style: italic; color: #ff6f84; }
+  /* the step scenes: three numbered panels, the pointer, the old way struck out */
+  .scene { position: relative; margin-top: var(--s-7); }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-7); }
+  .step { position: relative; padding: var(--s-4); border-radius: var(--r-lg); background: #17283a; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); transition: box-shadow .4s; }
+  .step + .step::before { content: ""; position: absolute; left: calc(-1 * var(--s-7) + 14px); top: 50%; width: 20px; height: 2px; background: #5f7389; }
+  .step + .step::after { content: ""; position: absolute; left: calc(-1 * var(--s-7) + 26px); top: calc(50% - 5px); border: 6px solid transparent; border-left-color: #5f7389; border-right: 0; }
+  .step.act { box-shadow: inset 0 0 0 2px #e5566b, 0 0 0 6px rgb(229 86 107 / .14); }
+  .step__head { display: flex; align-items: center; gap: 10px; margin: 0 0 var(--s-4); font-size: 17px; font-weight: 500; color: var(--ink); }
+  .badge { position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #b01e32; color: #fff; font-size: 14px; font-weight: 600; transition: background-color .35s; }
+  .badge i { font-style: normal; } .badge b { display: none; font-weight: 600; }
+  .badge.done { background: #2e8b57; } .badge.done i { display: none; } .badge.done b { display: block; }
+  .step__ui { position: relative; height: 312px; overflow: hidden; border-radius: 10px; background: #fff; color: #16181a; padding: 14px; font: 400 13px/1.45 var(--font-text); display: flex; flex-direction: column; gap: 8px; }
+  .step__ui p { margin: 0; }
+  .ui-meta { color: #5d6268; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ui-title { font: 400 17px/1.25 var(--font-display); color: #16181a; }
+  .ui-sub { color: #5d6268; } .ui-sub.b, .b { font-weight: 600; color: #16181a; }
+  .ui-bar { display: block; height: 7px; width: var(--w); border-radius: 4px; background: #e8ecf0; }
+  .ui-dec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; }
+  .dec { height: 34px; display: grid; place-items: center; border-radius: 7px; color: #fff; font-weight: 600; font-size: 13px; transition: transform .15s, box-shadow .3s; }
+  .dec--in { background: #43956a; } .dec--may { background: #e0a830; } .dec--ex { background: #b8323f; }
+  .dec.chosen { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #43956a; }
+  .ui-pill { padding: 2px 9px; border-radius: 999px; background: #e3f2e9; color: #1e6b43; font-weight: 600; font-size: 13px; }
+  .ui-table { display: grid; gap: 0; font-variant-numeric: tabular-nums; }
+  .ui-table > span { padding: 6px 4px; border-bottom: 1px solid #edf0f3; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .ui-table .th { color: #5d6268; font-size: 13px; font-weight: 500; }
+  .ui-table--3 { grid-template-columns: 1.4fr 1fr 1fr; } .ui-table--4 { grid-template-columns: 1.4fr .8fr .8fr 1fr; } .ui-table--5 { grid-template-columns: 1.9fr .7fr .8fr .7fr .8fr; }
+  .ui-table--5 > span { padding: 4px 3px; }
+  .ui-table .ok { color: #1e6b43; font-weight: 600; } .ui-table .no { color: #a3271b; font-weight: 600; }
+  .ui-table .tag { justify-self: start; } .ui-table .tag--warn { color: #8a5300; font-weight: 600; }
+  .hlrow { transition: background-color .3s; } .hlrow.hl { background: #fff1b8; }
+  .ui-foot { color: #5d6268; margin-top: auto !important; } .ui-foot.ok { color: #1e6b43; font-weight: 600; }
+  .ui-flow { justify-content: center; gap: 0; align-items: stretch; }
+  .flow { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border: 1.5px solid #c9d3dd; border-radius: 8px; font-size: 14px; }
+  .flow + .flow { margin-top: 18px; } .flow + .flow::before { content: ""; position: absolute; left: 50%; top: -16px; height: 13px; border-left: 1.5px solid #8d9aa8; }
+  .flow b { font-size: 18px; font-weight: 600; } .flow--end { background: #fdecef; border-color: #e5566b; } .flow--end b { color: #b01e32; }
+  .ui-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .ui-form--one { grid-template-columns: 1fr; }
+  .ui-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: #2b3440; }
+  .ui-form .wide { grid-column: 1 / -1; }
+  .fld { display: block; min-height: 32px; padding: 6px 9px; border: 1px solid #cfd6dd; border-radius: 6px; background: #f7f9fa; font: 400 13px/1.45 var(--font-mono); color: #16181a; font-weight: 400; }
+  .fld.typing { border-color: #4d8fd6; box-shadow: 0 0 0 3px rgb(77 143 214 / .2); }
+  .fld.typing::after { content: "|"; margin-left: 1px; animation: pj-blink .8s steps(1) infinite; }
+  @keyframes pj-blink { 50% { opacity: 0; } }
+  .ui-btn { align-self: flex-start; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 7px; background: #b01e32; color: #fff; font-size: 13px; font-weight: 600; transition: transform .15s; }
+  .ui-btn--red { background: #b01e32; } .ui-btn--sm { height: 30px; padding: 0 12px; }
+  .pressed { transform: scale(.94); }
+  .ui-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ui-opts .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 40px; padding: 0 12px; border: 1px solid #e0e5ea; border-radius: 8px; color: #3d4247; }
+  .opt__v { display: grid; text-align: right; font-weight: 600; color: #16181a; } .opt__v > * { grid-area: 1 / 1; }
+  .opt__v i { font-style: normal; font-weight: 400; color: #8a9099; } .opt__v i.gone { visibility: hidden; }
+  .ui-opts .opt:has(b.on) { border-color: #4d8fd6; }
+  .files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .files span { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid #dfe4e9; font-size: 13px; }
+  .files .r { background: #fdecef; color: #8e1a2a; border-color: #f2b7c0; }
+  .ui-hr { margin-top: auto !important; padding: 8px 12px; border-radius: 8px; background: #fdecef; font-size: 15px; } .ui-hr b { color: #b01e32; }
+  .ui-text p { font-size: 13px; line-height: 1.5; }
+  .rob { display: grid; grid-template-columns: 1.6fr repeat(5, 1fr); gap: 4px; align-items: center; font-size: 13px; }
+  .rob .h { color: #5d6268; text-align: center; font-weight: 500; } .rob .n { white-space: nowrap; }
+  .rob .j { height: 26px; display: grid; place-items: center; border-radius: 5px; font-weight: 600; font-size: 13px; }
+  .rob--fig { grid-template-columns: 1.6fr repeat(6, 1fr); }
+  .rob .dot { width: 24px; height: 24px; border-radius: 50%; justify-self: center; display: grid; place-items: center; font-weight: 700; font-size: 14px; border: 1px solid rgb(0 0 0 / .25); }
+  .L { background: #4cb947; color: #fff; } .S { background: #e6da3a; color: #0f1b27; } .H { background: #b8202a; color: #fff; }
+  .rob .j.L { background: #e2f3e1; color: #1e6b2a; } .rob .j.S { background: #faf5cf; color: #6b5d00; } .rob .j.H { background: #f8dcdd; color: #8e1a22; }
+  .oldway { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: var(--s-6) 0 0; }
+  .oldway__lbl { font-size: var(--t-small); color: var(--muted); margin-right: 4px; }
+  .chip { color: var(--ink); font-size: var(--t-small); transition: color .4s; }
+  .chip + .chip::before { content: "·"; margin-right: 8px; color: var(--muted); text-decoration: none; display: inline-block; }
+  .chip.x { text-decoration: line-through; text-decoration-color: #ff6f84; text-decoration-thickness: 2px; color: var(--muted); }
+  .cur { position: absolute; left: 0; top: 0; z-index: 4; width: 22px; height: 24px; pointer-events: none; opacity: 0; transition: transform .6s cubic-bezier(.45,0,.2,1), opacity .3s; }
+  .cur.show { opacity: 1; }
+  .cur svg { width: 100%; height: 100%; fill: #0f1b27; stroke: #fff; stroke-width: 1.4; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .4)); }
+  .cur::after { content: ""; position: absolute; left: -12px; top: -12px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #e5566b; opacity: 0; transform: scale(.4); }
+  .cur.click::after { animation: pj-ring .4s ease-out; }
+  @keyframes pj-ring { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.5); } }
+  .scene .pj-pause { right: 0; bottom: auto; top: calc(-1 * var(--s-7) - 4px); }
+  .fp--mini { height: 210px; width: auto; max-width: 100%; align-self: center; }
+  .km { display: block; font: 400 11px/1 var(--font-text); }
+  .km__grid line { stroke: #edf0f3; } .km__grid text { fill: #5d6268; } .km .km__axis { stroke: #16181a; }
+  .km__ghost { fill: none; stroke-width: 7; opacity: .16; } .km__ghost--c { stroke: #b01e32; } .km__ghost--t { stroke: #1e3a5f; }
+  .km__pt--c { fill: #b01e32; } .km__pt--t { fill: #1e3a5f; }
+  .km__line { fill: none; stroke-width: 2; } .km__line--c { stroke: #b01e32; } .km__line--t { stroke: #1e3a5f; }
+  .km--trace, .km--pool { width: 100%; height: auto; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .steps { gap: var(--s-6); } .step + .step::before, .step + .step::after { display: none; } .step__ui { height: 300px; padding: 10px; } .ui-table--5 { font-size: 12px; } }
+  /* under 1024: the three step names in a row, then only the last step's picture */
+  @media (max-width: 1023px) {
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+    .step + .step::before, .step + .step::after { display: none; }
+    .step { padding: var(--s-3); } .step__head { margin: 0; font-size: 14px; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .step:not(:last-child) .step__ui { display: none; }
+    .step:last-child { grid-column: 1 / -1; grid-row: 2; }
+    .step:last-child .step__head { flex-direction: row; align-items: center; margin-bottom: var(--s-3); }
+    .step__ui { height: 280px; }
+    .scene .pj-pause { top: auto; bottom: var(--s-3); right: var(--s-3); }
+  }
+  @media (max-width: 639px) { .step__ui { height: 250px; } .oldway { margin-top: var(--s-4); } .oldway .chip:nth-of-type(n+3) { display: none; } .scene { margin-top: var(--s-5); } }
+  /* code */
+  #code .stage > .at-rise { left: 24px; right: 24px; top: 56px; }
+  #code .ui-code { width: 100%; max-width: 440px; margin-inline: auto; }
+  .facts-plain, #code .facts { list-style: none; padding: 0; margin: var(--s-6) 0 0; display: grid; gap: var(--s-3); }
+  .facts-plain li, #code .facts li { padding-top: var(--s-3); border-top: 1px solid var(--line); }
+  #once .mo-la__sub { color: var(--ink); }
+  .exports { list-style: none; padding: 0; margin: var(--s-7) 0 0; display: flex; flex-wrap: wrap; gap: var(--s-5); }
+  .exports li { display: grid; justify-items: start; gap: var(--s-2); font-size: var(--t-small); color: var(--ink); }
+  @media (min-width: 1024px) { #code .frame { min-height: 600px; } }
+  @media (min-width: 640px) and (max-width: 1023px) { #tour .frame--split { --ratio: 52%; } .closing__links .footer__col { grid-column: span 6; } }
+  @media (max-width: 639px) {
+    #tour .frame--split { --ratio: 80%; } #code .frame--split { --ratio: 75%; } #tour .tab-copy { min-height: 0; } #tour .fig-slot { padding: var(--s-4); }
+    .faq__item:nth-child(n+3) { display: none; } .methods-row { margin-top: var(--s-6); } .methods-row .mo-mq__track li { font-size: 22px; } .closing__links .footer__lede { display: none; }
+    .pj-frame { padding: var(--s-4); } .mock__out p { font-size: 13px; }
+  }
+  @media (max-width: 359px) { .closing__cta .btn--xl { white-space: normal; text-align: left; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { .hero__text .btn--secondary { display: none; } }
+
+  /* the closing page: one large invitation, two ways in, and a one-line footer (the same on every page) */
+  #contact { padding-bottom: 20px !important; }
+  #contact > .wrap { display: flex !important; flex-direction: column; gap: 0; }
+  #contact .close2 { flex: none; margin: auto 0; text-align: center; padding-top: 0; }
+  .close2 h2 { margin: 0; font: 400 clamp(40px, min(6vw, 8.6vh), 88px)/1 var(--font-display); color: #fff; letter-spacing: -.01em; }
+  .close2 h2 em { font-style: italic; color: #ff6f84; }
+  .close2__lead { margin: min(18px, 2vh) auto 0; font-size: clamp(16px, min(1.7vw, 2.6vh), 24px); color: #c9d6e2; max-width: none; }
+  .close2__row { margin-top: min(32px, 3.4vh); display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .close2__btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: clamp(46px, 7vh, 66px); padding: 0 clamp(22px, 3.6vh, 34px); border-radius: 14px; font: 600 clamp(16px, 2.2vh, 20px)/1 var(--font-text); text-decoration: none; white-space: nowrap; transition: background .2s, border-color .2s, box-shadow .2s; }
+  .close2__btn span { transition: transform .2s; } .close2__btn:hover span { transform: translateX(4px); }
+  .close2__btn--p { background: #b01e32; color: #fff; } .close2__btn--p:hover { background: #c2253b; box-shadow: 0 12px 26px -10px rgb(229 86 107 / .7); }
+  .close2__btn--s { color: #fff; border: 1px solid rgb(255 255 255 / .3); } .close2__btn--s:hover { border-color: #fff; background: rgb(255 255 255 / .05); }
+  #contact .close2__chips { margin: min(24px, 2.6vh) 0 0; padding: 0; list-style: none; display: flex !important; flex-direction: row !important; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  #contact .close2__chips li { display: inline-flex; align-items: center; gap: 8px; padding: min(11px, 1.2vh) 16px; border-radius: 99px; background: rgb(255 255 255 / .05); border: 1px solid #2a3b4d; color: #c9d6e2; font-size: clamp(13px, 1.9vh, 17px); }
+  #contact .close2__chips li::before { content: ""; width: 14px; height: 8px; border-left: 2px solid #8be0b2; border-bottom: 2px solid #8be0b2; transform: rotate(-45deg) translateY(-2px); }
+  #contact .foot2 { flex: none; display: flex !important; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; margin: 0 !important; padding: 22px 0 0 !important; border-top: 1px solid rgb(255 255 255 / .08); }
+  #contact .foot2__logo img { height: 32px; width: auto; display: block; }
+  #contact .foot2__nav { display: flex; gap: 28px; flex-wrap: wrap; }
+  #contact .foot2__nav a { color: #c9d6e2; text-decoration: none; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; }
+  #contact .foot2__nav a:hover { color: #fff; }
+  #contact .foot2__legal { color: #8396aa; font-size: 14px; }
+  /* on a light closing page the same layout in dark type */
+  #contact.g-light .close2 h2 { color: #0f1b27; } #contact.g-light .close2 h2 em { color: #b01e32; }
+  #contact.g-light .close2__lead { color: #33424f; }
+  #contact.g-light .close2__btn--s { color: #0f1b27; border-color: rgb(15 27 39 / .3); } #contact.g-light .close2__btn--s:hover { border-color: #0f1b27; background: rgb(15 27 39 / .04); }
+  #contact.g-light .close2__chips li { background: #fff; border-color: #d6dde4; color: #33424f; }
+  #contact.g-light .close2__chips li::before { border-color: #1e7a47; }
+  #contact.g-light .foot2 { border-top-color: rgb(15 27 39 / .12); }
+  #contact.g-light .foot2__nav a { color: #33424f; } #contact.g-light .foot2__nav a:hover { color: #0f1b27; }
+  #contact.g-light .foot2__legal { color: #52606d; }
+  @media (max-width: 639px) { .close2__btn { width: 100%; } #contact .foot2 { flex-direction: column; align-items: flex-start; gap: 12px; } #contact .foot2__nav { gap: 4px 20px; } }
+  /* the standard opening (same as trust.html) */
+  .ts.ts--light { background: #eceff2 !important; color: #0f1b27; }
+  .ts.ts--light h2 { color: #0f1b27; } .ts.ts--light .t-lead { color: #33424f !important; }
+  .ts h1 em, .ts h2 em { font-style: italic; color: #ff6f84; } .ts.ts--light h2 em { color: #b01e32; }
+  .ts .t-lead { margin-top: 14px; color: #c9d6e2; }
+  .ts-hero { margin: auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .ts-hero h1 .nw { white-space: nowrap; }
+  .ts-hero h1 { margin: 0; max-width: none; font-size: clamp(48px, min(6vw, 9vh), 92px); line-height: 1; }
+  .ts-hero .t-lead { max-width: 60ch; font-size: clamp(17px, 1.6vw, 22px); }
+  .pc { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: 18px; justify-content: center; }
+  .pc-card { text-align: left; padding: 22px 24px 24px; border-radius: 18px; background: #fff; border: 2px solid #b01e32; box-shadow: 0 24px 50px -30px rgb(0 0 0 / .7); }
+  .pc-i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #fbe7ea; color: #b01e32; flex: none; }
+  .pc-i svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pc-card h3 { margin: 16px 0 0; font: 400 clamp(22px, 1.8vw, 27px)/1.15 var(--font-display); color: #0f1b27; }
+  .pc-card p { margin: 10px 0 0; font-size: 15.5px; line-height: 1.45; color: #33424f; }
+  a.pc-card { display: block; text-decoration: none; transition: transform .2s, box-shadow .2s; } a.pc-card:hover { transform: translateY(-2px); box-shadow: 0 28px 54px -28px rgb(0 0 0 / .8); }
+  .ts-more { margin-top: 32px; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 12px; background: #b01e32; color: #fff; text-decoration: none; font: 600 16px/1 var(--font-text); }
+  .ts-more span { transition: transform .2s; } .ts-more:hover { background: #c2253b; } .ts-more:hover span { transform: translateX(4px); }
+  @media (max-width: 1023px) { .pc { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; } }
+  @media (max-width: 639px) { .ts-hero h1 .nw { white-space: normal; } }
+
+  /* before and now: a switch, three points that flip, and the Ponderis steps one by one */
+  .wsw-row { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .wsw { position: relative; display: flex; padding: 5px; border-radius: 99px; background: #fff; box-shadow: 0 10px 30px -16px rgb(15 27 39 / .5); }
+  .wsw span { position: relative; z-index: 1; width: 200px; text-align: center; padding: 11px 0; font: 600 16px/1 var(--font-text); color: #52606d; transition: color .35s; }
+  .wsw i { position: absolute; top: 5px; bottom: 5px; left: 5px; width: 200px; border-radius: 99px; background: #b0353f; transition: transform .6s cubic-bezier(.6,0,.25,1), background .6s; }
+  .wsw .wsw-a { color: #fff; } .wsw.new i { transform: translateX(200px); background: #2f9e63; } .wsw.new .wsw-a { color: #52606d; } .wsw.new .wsw-b { color: #fff; }
+  .wq { display: flex; gap: 12px; justify-content: center; }
+  .qf { position: relative; width: 290px; height: 46px; perspective: 800px; opacity: 0; transition: opacity .35s; } .qf.show { opacity: 1; }
+  .qf > div { position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; font: 600 15px/1.2 var(--font-text); backface-visibility: hidden; transition: transform .6s cubic-bezier(.6,0,.25,1); }
+  .qf .o { background: #fde8eb; color: #a3122a; } .qf .n { background: #e3f5ec; color: #1e7a47; transform: rotateX(180deg); }
+  
+  .qf b { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; } .qf .o b { background: #c4485a; } .qf .n b { background: #2f9e63; }
+  #screening .scene, #data .scene, #nocode .scene, #tte .scene, #rob .scene, #evidence .scene, #writing .scene { margin-top: 26px; }
+  .steps { gap: 28px; }
+  .step__ui { zoom: 1.14; }
+  .step { transition: box-shadow .4s, opacity .45s, transform .45s cubic-bezier(.34,1.3,.64,1); }
+  .steps:has(.step.act) .step.on:not(.act) { opacity: .4; transform: scale(.97); }
+  .step.act { transform: translateY(-4px) scale(1.015); }
+  .step + .step::before, .step + .step::after { display: none; }
+  @media (max-width: 1023px) { .wq { flex-direction: column; align-items: center; } .step__ui { zoom: 1; } }
+  @media (max-width: 639px) { .wsw span, .wsw i { width: 150px; } .wsw.new i { transform: translateX(150px); } .qf { width: 100%; max-width: 320px; } }
+
+  /* before and now, as in the B1 sketch: titles on one line; the old programs small, in a row; the steps inside one Ponderis window */
+  .shead { max-width: none; }
+  @media (min-width: 1024px) {
+    .oldset { grid-template-columns: repeat(3, 330px) !important; justify-content: center; align-content: center; gap: 64px !important; }
+    .oldwin { position: relative; background: #fff; border: 1px solid #d6dde4; border-radius: 14px; box-shadow: 0 16px 34px -20px rgb(15 27 39 / .5); }
+    .oldwin__bar { background: #f3f5f8; border-bottom: 1px solid #e3e8ee; }
+    .oldwin__body { height: 230px; }
+    .oldwin__pain { display: none !important; }
+    .oldwin + .oldwin::before { content: "→"; position: absolute; left: -46px; top: 50%; transform: translateY(-50%); font: 600 26px/1 var(--font-text); color: #c4485a; }
+    .steps { position: relative; gap: 16px !important; padding: 58px 16px 16px; border-radius: 18px; background: #fff; border: 2px solid #b01e32; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .55); }
+    .steps::before { content: attr(data-app); position: absolute; left: 0; right: 0; top: 0; height: 42px; display: flex; align-items: center; padding: 0 18px; border-radius: 16px 16px 0 0; background: #0f1b27; color: #fff; font: 400 19px/1 var(--font-display); }
+    .step { background: #f6f8fa; box-shadow: inset 0 0 0 1px #e3e8ee; border-radius: 14px; padding: 12px; }
+    .steps .step .step__head { color: #0f1b27 !important; font-weight: 600; margin-bottom: 10px; }
+    .oldwin { overflow: visible !important; } .oldwin__bar { border-radius: 14px 14px 0 0; } .oldwin__body { border-radius: 0 0 14px 14px; }
+    .step.act { box-shadow: inset 0 0 0 2px #2f9e63, 0 0 0 5px rgb(47 158 99 / .14), 0 18px 34px -20px rgb(15 27 39 / .45); }
+    .step__ui { zoom: 1; height: 330px; box-shadow: 0 0 0 1px #e8ecf0; }
+    .badge { background: #0f1b27; }
+  }
+
+  /* no window behind the steps; the points cross-fade in place, with no movement */
+  @media (min-width: 1024px) {
+    .steps { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+    .steps::before { content: none !important; }
+    .step { background: #fff !important; box-shadow: 0 0 0 1px #dfe5eb, 0 18px 36px -24px rgb(15 27 39 / .5) !important; }
+    .step.act { box-shadow: 0 0 0 2px #2f9e63, 0 0 0 7px rgb(47 158 99 / .16), 0 22px 40px -22px rgb(15 27 39 / .55) !important; }
+  }
+  .qf { perspective: none !important; }
+  .qf > div { transform: none !important; transition: opacity .45s !important; }
+  .qf .n { opacity: 0; } .qf.off .o { opacity: 0; } .qf.turn .o { opacity: 0; } .qf.turn .n { opacity: 1; }
+  .steps .step.act { transform: none !important; } .steps:has(.step.act) .step.on:not(.act) { transform: none !important; }
+
+  /* only the green points: each sits over its card and says what that card shows */
+  .wq { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; width: 100%; }
+  .gp { margin: 0; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 16px; border-radius: 12px; background: #e3f5ec; color: #1e7a47; font: 600 16px/1.25 var(--font-text); }
+  .gp b { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #2f9e63; color: #fff; font-size: 13px; }
+  .gp { transition: opacity .45s; } .is-playing .gp:not(.on) { opacity: 0 !important; transition: none !important; }
+  @media (min-width: 1024px) { .scene > .pj-pause { top: auto !important; bottom: -60px !important; } }
+  @media (min-width: 1024px) { .steps .step .step__head { display: none !important; } }
+  @media (max-width: 1023px) { .wq { grid-template-columns: 1fr; gap: 8px; } }
+
+  /* each old window carries its red caption, each Ponderis card its green caption, both just above it */
+  .cap { margin: 0; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 16px; border-radius: 12px; font: 600 16px/1.25 var(--font-text); }
+  .cap b { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; }
+  .cap--old { background: #fde8eb; color: #a3122a; } .cap--old b { background: #c4485a; }
+  .cap--new { background: #e3f5ec; color: #1e7a47 !important; } .cap--new b { background: #2f9e63; }
+  @media (min-width: 1024px) {
+    .wsw-row { margin-bottom: 70px; }
+    .oldwin > .cap--old { position: absolute; left: 0; right: 0; top: -62px; }
+    .steps .step { position: relative; }
+    .steps .step .step__head.cap--new { display: flex !important; position: absolute; left: 0; right: 0; top: -62px; margin: 0 !important; font-weight: 600; }
+  }
+
+  /* data collection: the old way takes turns between a PDF tab and a spreadsheet tab; Ponderis shows the PDF beside the table */
+  .ob-alt { position: relative; padding: 0 !important; height: 230px !important; min-height: 230px; }
+  .alt-tabs { display: flex; gap: 2px; padding: 8px 10px 0; background: #eef1f4; border-bottom: 1px solid #d6dde4; }
+  .alt-tabs span { padding: 6px 12px; border-radius: 7px 7px 0 0; font: 600 12px/1 var(--font-mono); color: #52606d; background: #e1e6eb; }
+  .alt-t1 { animation: altTabA 2.6s steps(1) infinite; } .alt-t2 { animation: altTabB 2.6s steps(1) infinite; }
+  @keyframes altTabA { 0% { background: #fff; color: #0f1b27; } 50% { background: #e1e6eb; color: #52606d; } }
+  @keyframes altTabB { 0% { background: #e1e6eb; color: #52606d; } 50% { background: #fff; color: #0f1b27; } }
+  .alt-pane { position: absolute; left: 12px; right: 12px; top: 44px; display: grid; gap: 7px; }
+  .alt-pdf { animation: altA 2.6s steps(1) infinite; } .alt-xls { animation: altB 2.6s steps(1) infinite; }
+  @keyframes altA { 0% { opacity: 1; } 50% { opacity: 0; } } @keyframes altB { 0% { opacity: 0; } 50% { opacity: 1; } }
+  .alt-h { margin: 0; font: 600 12.5px/1.3 Georgia, serif; color: #2b3440; }
+  .alt-tb { display: grid; grid-template-columns: 1.3fr 1fr 1fr; font: 400 12px/1 Georgia, serif; color: #3d4652; }
+  .alt-tb span { padding: 5px 3px; border-bottom: 1px solid #e3e8ee; } .alt-tb .th { font-weight: 600; }
+  .alt-pane .hi { background: #fff1b8; } .alt-pane .ask { color: #b01e32; font-weight: 600; }
+  .ui-split { display: grid !important; grid-template-columns: 1.08fr 1fr; gap: 10px; padding: 10px !important; }
+  .sp-pdf { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; background: #fbfaf7; box-shadow: inset 0 0 0 1px #e6e2d8; font-family: Georgia, serif; }
+  .sp-k { margin: 0; font: 500 11px/1.2 var(--font-text) !important; color: #6b7682; }
+  .sp-h { margin: 0; font: 600 12.5px/1.3 Georgia, serif; color: #16181a; }
+  .sp-tb { font: 400 12px/1 Georgia, serif; } .sp-tb > span { padding: 5px 3px !important; }
+  .sp-form { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #e0e5ea; }
+  .sp-form label { display: grid; gap: 3px; font-size: 11.5px; font-weight: 600; color: #2b3440; }
+  .sp-f { display: flex; align-items: center; height: 28px; padding: 0 9px; border-radius: 6px; border: 1px solid #cfd7df; background: #f8fafb; font: 500 13px/1 var(--font-mono); color: #0f1b27; }
+  .sp-f i { font-style: normal; } .is-playing .sp-f i:not(.on) { opacity: 0; }
+  .sp-ok { margin: auto 0 0 !important; font-size: 11.5px; font-weight: 600; color: #1e6b43; } .is-playing .sp-ok:not(.on) { opacity: 0; }
+  /* once the second window arrives, the first stops switching and rests on the PDF tab */
+  .ob-alt.stop .alt-pdf, .ob-alt.stop .alt-xls, .ob-alt.stop .alt-t1, .ob-alt.stop .alt-t2 { animation: none; }
+  .ob-alt.stop .alt-xls { opacity: 0; } .ob-alt.stop .alt-t1 { background: #fff; color: #0f1b27; }
+
+  /* the switch is clickable once a step has played: it shows the end of either side, still */
+  .wsw button { position: relative; z-index: 1; width: 200px; text-align: center; padding: 11px 0; border: 0; background: none; font: 600 16px/1 var(--font-text); color: #52606d; cursor: pointer; transition: color .35s; border-radius: 99px; }
+  .wsw .wsw-a { color: #fff; } .wsw.new .wsw-a { color: #52606d; } .wsw.new .wsw-b { color: #fff; }
+  .wsw button:focus-visible { outline: 2px solid #4d8fd6; outline-offset: 2px; }
+  .is-playing .wsw button { cursor: default; }
+  .is-final .wsw button:not([aria-pressed="true"]):hover { color: #0f1b27; }
+  .is-final.show-before .oldset, .is-final.show-before .oldset.gone, .is-final.show-before .oldset.leave { display: grid !important; opacity: 1 !important; transform: none !important; }
+  .is-final.show-before .oldwin { opacity: 1 !important; transform: none !important; }
+  .is-final.show-before .steps { visibility: hidden; }
+  .is-final:not(.show-before) .oldset { display: none !important; }
+  @media (max-width: 639px) { .wsw button { width: 150px; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="index.html?v=1196#top" aria-label="Ponderis, home"><img src="logo.svg" alt="Ponderis" width="186" height="40"></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="workflow.html?v=1196" aria-current="page">The workflow</a></div>
+      <div class="nav__item"><a class="nav__link" href="pays-off.html?v=1196">Why it pays off</a></div>
+      <div class="nav__item"><a class="nav__link" href="trust.html?v=1196">Why trust it</a></div>
+      <div class="nav__item"><a class="nav__link" href="questions.html?v=1196">Questions</a></div>
+      <div class="nav__item"><a class="nav__link" href="plans.html?v=1196">Plans</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link nav__login" href="login.html" data-act="login"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Log in</a>
+      <a class="btn btn--primary" href="example.html" data-act="example">See an example</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="section ts" id="steps" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="ts-hero">
+        <h1 id="steps-h"><span class="nw">The whole review, step by step.</span><br><em>All in one project.</em></h1>
+        <p class="t-lead">Seven steps from the first record to the manuscript. Each one shows how it was done before, and how it works in Ponderis.</p>
+        <div class="pc"><div class="pc-card"><span class="pc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></span><h3>Find and screen</h3><p>Search results in, duplicates out, every record screened with a colleague.</p></div><div class="pc-card"><span class="pc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h5M14 11h5M7 15h4"/><path d="M9 20l3-2 3 2"/></svg></span><h3>Collect and analyse</h3><p>Data typed once, then forest plots and survival curves with no code.</p></div><div class="pc-card"><span class="pc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/></svg></span><h3>Judge and write</h3><p>Risk of bias, the evidence read by AI, and the text from your results.</p></div></div>
+        <a class="ts-more" href="#screening">See the workflow <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g-light" id="screening" aria-labelledby="screening-h">
+    <div class="wrap" data-speed="0.42" data-play="19540" data-hold="3500" data-cursor='[[8740, "#scr-inc"]]'>
+      <div class="shead">
+        <h2 id="screening-h">Screen with a colleague, <em>the flow chart follows on its own</em></h2>
+        <p class="sr-only">Before a screening program, a spreadsheet of conflicts, PRISMA drawn by hand → With Ponderis one screen with the PRISMA flow chart</p>
+      </div>
+      <div class="wsw-row"><div class="wsw" role="group" aria-label="Show the old way or Ponderis" data-add="7250:new"><i></i><button type="button" class="wsw-a" aria-pressed="false">Before</button><button type="button" class="wsw-b" aria-pressed="true">With Ponderis</button></div></div>
+      <div class="scene" role="img" aria-label="Three steps: a record is included, two reviewers' decisions are compared with one conflict, and the PRISMA counts fill in">
+        <div class="oldset" data-add="7000:leave;7400:gone" aria-hidden="true"><div class="oldwin" data-add="0:act;2400:-act"><p class="cap cap--old"><b>✕</b>Decisions exported as CSV</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Screening program</span></p><div class="oldwin__body"><span class="ob-line" style="--w:92%"></span><span class="ob-line" style="--w:78%"></span><span class="ob-line" style="--w:86%"></span><span class="ob-line" style="--w:64%"></span><span class="ob-line" style="--w:90%"></span></div><p class="oldwin__pain">Decisions in one file<span class="oldwin__next" data-add="1700:pop">then export CSV →</span></p></div><div class="oldwin" data-add="2400:act;4800:-act" data-t="2400"><p class="cap cap--old"><b>✕</b>Conflicts sorted by hand</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Spreadsheet</span></p><div class="oldwin__body"><div class="ob-grid" style="--c:4"><span>Record</span><span>You</span><span>Bruno</span><span></span><span>10</span><span>In</span><span>In</span><span></span><span>12</span><span>In</span><span>Out</span><span class="err">Conflict?</span><span>13</span><span>In</span><span>In</span><span></span></div></div><p class="oldwin__pain">Conflicts sorted by hand<span class="oldwin__next" data-add="4100:pop">then copy the counts →</span></p></div><div class="oldwin" data-add="4800:act;7000:-act" data-t="4800"><p class="cap cap--old"><b>✕</b>PRISMA drawn by hand</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Slides</span></p><div class="oldwin__body"><div class="ob-prisma"><span>Identified n = ?</span><span>Screened n = ?</span><span>Included n = ?</span></div></div><p class="oldwin__pain">PRISMA drawn by hand</p></div></div>
+        <div class="steps" data-app="Ponderis · Screening" aria-hidden="true" data-t="7500">
+          <div class="step" data-t="7900" data-add="7900:act;11620:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Include or exclude in one click</p>
+            <div class="step__ui">
+              <p class="ui-meta">Record 13 of 40 <span class="ui-pill" data-t="9700">Included</span></p>
+              <p class="ui-title">Cerebral perfusion and renal failure: a case series</p>
+              <p class="ui-sub">Author13 · 2008 · Example Journal</p>
+              <span class="ui-bar" style="--w:96%"></span><span class="ui-bar" style="--w:88%"></span><span class="ui-bar" style="--w:92%"></span><span class="ui-bar" style="--w:60%"></span>
+              <div class="ui-dec"><span class="dec dec--in" id="scr-inc" data-add="9580:chosen">Include</span><span class="dec dec--may">Maybe</span><span class="dec dec--ex">Exclude</span></div>
+            </div>
+          </div>
+          <div class="step" data-t="11620" data-add="11620:act;15100:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Conflicts with your colleague found for you</p>
+            <div class="step__ui">
+              <div class="ui-table ui-table--4"><span class="th">Record</span><span class="th">You</span><span class="th">Bruno</span><span class="th"></span>
+                <span data-t="11860">Record 10</span><span data-t="11860" class="ok">In</span><span data-t="11860" class="ok">In</span><span data-t="11860" class="tag">Agree</span>
+                <span data-t="12340">Record 11</span><span data-t="12340" class="no">Out</span><span data-t="12340" class="no">Out</span><span data-t="12340" class="tag">Agree</span>
+                <span data-t="12820">Record 12</span><span data-t="12820" class="ok">In</span><span data-t="12820" class="no">Out</span><span data-t="12820" class="tag tag--warn">Conflict</span>
+                <span data-t="13300">Record 13</span><span data-t="13300" class="ok">In</span><span data-t="13300" class="ok">In</span><span data-t="13300" class="tag">Agree</span>
+              </div>
+              <p class="ui-foot" data-t="14020">1 conflict to settle · kappa shown for the pair</p>
+            </div>
+          </div>
+          <div class="step" data-t="15100" data-add="15100:act;18460:-act">
+            <p class="step__head cap cap--new"><b>✓</b>The PRISMA flow chart fills itself</p>
+            <div class="step__ui ui-flow">
+              <span class="flow" data-t="15340">Records identified <b>40</b></span>
+              <span class="flow" data-t="15940">Screened <b>40</b></span>
+              <span class="flow" data-t="16540">Full texts assessed <b>40</b></span>
+              <span class="flow flow--end" data-t="17140">In the meta-analysis <b>3</b></span>
+            </div>
+          </div>
+        </div>
+        <span class="cur" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1l15 11-7 1.2L13.5 21 10.6 22 7 14.4 2 19z"/></svg></span>
+        <button class="pj-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg class="pa" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="pl" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l8 5-8 5z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="data" aria-labelledby="data-h">
+    <div class="wrap" data-speed="0.42" data-play="19780" data-hold="3500" data-cursor='[[13540, "#d-save"], [16660, "#d-send"]]'>
+      <div class="shead">
+        <h2 id="data-h">Type each number once, <em>right beside the PDF</em></h2>
+        <p class="sr-only">Before the PDF in one window, a spreadsheet in another → With Ponderis each number typed once, next to its PDF</p>
+      </div>
+      <div class="wsw-row"><div class="wsw" role="group" aria-label="Show the old way or Ponderis" data-add="7250:new"><i></i><button type="button" class="wsw-a" aria-pressed="false">Before</button><button type="button" class="wsw-b" aria-pressed="true">With Ponderis</button></div></div>
+      <div class="scene" role="img" aria-label="Three steps: a table is read in the paper, its numbers are typed into the form, and the four studies form one table sent to the forest plot">
+        <div class="oldset" data-add="7000:leave;7400:gone" aria-hidden="true"><div class="oldwin" data-add="0:act;2400:-act"><p class="cap cap--old"><b>✕</b>The PDF and the sheet in two tabs</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Two tabs, one table</span></p><div class="oldwin__body ob-alt" data-add="2400:stop"><div class="alt-tabs"><span class="alt-t1">paper.pdf</span><span class="alt-t2">data.xlsx</span></div><div class="alt-pane alt-pdf"><p class="alt-h">Table 2. Mortality at 30 days</p><div class="alt-tb"><span class="th">Group</span><span class="th">Events</span><span class="th">Total</span><span>PCI</span><span class="hi">5</span><span class="hi">100</span><span>CABG</span><span>10</span><span>100</span></div><span class="ob-line" style="--w:90%"></span><span class="ob-line" style="--w:72%"></span></div><div class="alt-pane alt-xls"><div class="ob-grid" style="--c:3"><span>Study</span><span>Events</span><span>Total</span><span>Author1</span><span class="hi">5</span><span class="ask">?</span><span>Author2</span><span></span><span></span><span>Author3</span><span></span><span></span></div></div></div></div><div class="oldwin" data-add="2400:act;4800:-act" data-t="2400"><p class="cap cap--old"><b>✕</b>Numbers typed again</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Spreadsheet</span></p><div class="oldwin__body"><div class="ob-grid" style="--c:4"><span>Study</span><span>Ev.</span><span>n</span><span></span><span>Author1</span><span>5</span><span>100</span><span></span><span>Author3</span><span>8</span><span class="err">#VALUE!</span><span></span><span>Author4</span><span>3</span><span>80</span><span></span></div></div><p class="oldwin__pain">The numbers in another<span class="oldwin__next" data-add="4100:pop">then convert →</span></p></div><div class="oldwin" data-add="4800:act;7000:-act" data-t="4800"><p class="cap cap--old"><b>✕</b>Medians converted elsewhere</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Online calculator</span></p><div class="oldwin__body"><p class="ob-cap">Median 4 (IQR 2 to 7)</p><p class="ob-cap">Mean = ?  SD = ?</p><span class="ob-line" style="--w:92%"></span><span class="ob-line" style="--w:78%"></span></div><p class="oldwin__pain">Medians converted elsewhere</p></div></div>
+        <div class="steps" data-app="Ponderis · Data collection" aria-hidden="true" data-t="7500">
+          <div class="step" data-t="7900" data-add="7900:act;11500:-act">
+            <p class="step__head cap cap--new"><b>✓</b>The paper open beside the table</p>
+            <div class="step__ui ui-split">
+              <div class="sp-pdf"><p class="sp-k">paper.pdf · page 5</p><p class="sp-h">Table 2. Mortality at 30 days</p>
+                <div class="ui-table ui-table--3 sp-tb"><span class="th">Group</span><span class="th">Events</span><span class="th">Total</span>
+                  <span class="hlrow" data-add="8500:hl;9940:-hl">PCI</span><span class="hlrow" data-add="8500:hl;9940:-hl">5</span><span class="hlrow" data-add="8500:hl;9940:-hl">100</span>
+                  <span class="hlrow" data-add="9940:hl;11380:-hl">CABG</span><span class="hlrow" data-add="9940:hl;11380:-hl">10</span><span class="hlrow" data-add="9940:hl;11380:-hl">100</span></div>
+                <span class="ui-bar" style="--w:94%"></span><span class="ui-bar" style="--w:80%"></span><span class="ui-bar" style="--w:88%"></span><span class="ui-bar" style="--w:70%"></span></div>
+              <div class="sp-form"><p class="sp-k">Data table · Author1 2015</p>
+                <label>PCI events<span class="sp-f"><i data-t="8800">5</i></span></label><label>PCI total<span class="sp-f"><i data-t="9200">100</i></span></label>
+                <label>CABG events<span class="sp-f"><i data-t="10240">10</i></span></label><label>CABG total<span class="sp-f"><i data-t="10640">100</i></span></label>
+                <p class="sp-ok" data-t="11000">✓ Page 5 saved with each value</p></div>
+            </div>
+          </div>
+          <div class="step" data-t="11500" data-add="11500:act;15220:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Each number typed once</p>
+            <div class="step__ui">
+              <div class="ui-form">
+                <label>PCI events<span class="fld" data-type-at="11740">5</span></label><label>CABG events<span class="fld" data-type-at="12220">10</span></label>
+                <label>PCI total<span class="fld" data-type-at="11980">100</span></label><label>CABG total<span class="fld" data-type-at="12460">100</span></label>
+                <label class="wide">Where in the paper<span class="fld" data-type-at="12700">Table 2, page 5</span></label>
+              </div>
+              <span class="ui-btn" id="d-save">Save this study</span>
+              <p class="ui-foot ok" data-t="14500">✓ Saved, 4 of 4 studies</p>
+            </div>
+          </div>
+          <div class="step" data-t="15220" data-add="15220:act;18700:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Every study in one table</p>
+            <div class="step__ui">
+              <div class="ui-table ui-table--5"><span class="th">Study</span><span class="th">PCI</span><span class="th">n</span><span class="th">CABG</span><span class="th">n</span>
+                <span data-t="15460">Author1 2015</span><span data-t="15460">5</span><span data-t="15460">100</span><span data-t="15460">10</span><span data-t="15460">100</span>
+                <span data-t="15700">Author3 2022</span><span data-t="15700">8</span><span data-t="15700">120</span><span data-t="15700">12</span><span data-t="15700">118</span>
+                <span data-t="15940">Author4 2013</span><span data-t="15940">3</span><span data-t="15940">80</span><span data-t="15940">9</span><span data-t="15940">82</span>
+                <span data-t="16180">Author5 2021</span><span data-t="16180">11</span><span data-t="16180">210</span><span data-t="16180">20</span><span data-t="16180">205</span>
+              </div>
+              <span class="ui-btn ui-btn--red" id="d-send">Use it in the forest plot</span>
+              <p class="ui-foot ok" data-t="17620">✓ Sent. Nothing to retype.</p>
+            </div>
+          </div>
+        </div>
+        <span class="cur" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1l15 11-7 1.2L13.5 21 10.6 22 7 14.4 2 19z"/></svg></span>
+        <button class="pj-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg class="pa" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="pl" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l8 5-8 5z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="section g-light" id="nocode" aria-labelledby="nocode-h">
+    <div class="wrap" data-speed="0.42" data-play="19060" data-hold="3500" data-cursor='[[10300, "#o-1"], [11260, "#o-2"], [12220, "#o-3"], [13060, "#o-go"]]'>
+      <div class="shead">
+        <h2 id="nocode-h">A forest plot ready to publish, <em>from three menus</em></h2>
+        <p class="sr-only">Before R syntax, error messages, export settings → With Ponderis three menus and the plot</p>
+      </div>
+      <div class="wsw-row"><div class="wsw" role="group" aria-label="Show the old way or Ponderis" data-add="7250:new"><i></i><button type="button" class="wsw-a" aria-pressed="false">Before</button><button type="button" class="wsw-b" aria-pressed="true">With Ponderis</button></div></div>
+      <div class="scene" role="img" aria-label="Three steps: a table of eight trials, the analysis chosen from menus, and the forest plot drawn with its files">
+        <div class="oldset" data-add="7000:leave;7400:gone" aria-hidden="true"><div class="oldwin" data-add="0:act;2400:-act"><p class="cap cap--old"><b>✕</b>Syntax to learn</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Script</span></p><div class="oldwin__body"><div class="ob-code"><span class="">forest(m, layout =</span><span class="">  "JAMA", xlim = c(</span><span class="">  0.1, 10), fontsize</span><span class="">  = 9, spacing = 1.1)</span><span class=""># try again?</span></div></div><p class="oldwin__pain">Learn the syntax<span class="oldwin__next" data-add="1700:pop">then fix, run again →</span></p></div><div class="oldwin" data-add="2400:act;4800:-act" data-t="2400"><p class="cap cap--old"><b>✕</b>Lines to change and rerun</p><p class="oldwin__bar"><i></i><i></i><i></i><span>R console</span></p><div class="oldwin__body"><div class="ob-code"><span class="">> library(meta)</span><span class="">> m <- metabin(ev.e, n.e,</span><span class="">+  ev.c, n.c, sm = RR)</span><span class="err">Error in metabin: object</span><span class="">  'RR' not found</span></div></div><p class="oldwin__pain">Change a line, rerun<span class="oldwin__next" data-add="4100:pop">then export →</span></p></div><div class="oldwin" data-add="4800:act;7000:-act" data-t="4800"><p class="cap cap--old"><b>✕</b>Export settings per journal</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Export settings</span></p><div class="oldwin__body"><div class="ob-form"><span>Width <b>7 in</b></span><span>Resolution <b>300 dpi</b></span><span>Font <b>?</b></span><span>Format <b>TIFF</b></span></div></div><p class="oldwin__pain">Each journal, again</p></div></div>
+        <div class="steps" data-app="Ponderis · Forest plots" aria-hidden="true" data-t="7500">
+          <div class="step" data-t="7900" data-add="7900:act;10180:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Your table, already checked</p>
+            <div class="step__ui">
+              <div class="ui-table ui-table--5"><span class="th">Trial</span><span class="th">Ev.</span><span class="th">n</span><span class="th">Ev.</span><span class="th">n</span>
+                <span data-t="8020">Trial A 2009</span><span data-t="8020">8</span><span data-t="8020">150</span><span data-t="8020">18</span><span data-t="8020">148</span>
+                <span data-t="8200">Trial B 2011</span><span data-t="8200">25</span><span data-t="8200">310</span><span data-t="8200">33</span><span data-t="8200">305</span>
+                <span data-t="8380">Trial C 2012</span><span data-t="8380">9</span><span data-t="8380">120</span><span data-t="8380">14</span><span data-t="8380">118</span>
+                <span data-t="8560">Trial D 2014</span><span data-t="8560">22</span><span data-t="8560">400</span><span data-t="8560">40</span><span data-t="8560">405</span>
+                <span data-t="8740">Trial E 2015</span><span data-t="8740">18</span><span data-t="8740">210</span><span data-t="8740">27</span><span data-t="8740">215</span>
+                <span data-t="8920">Trial F 2017</span><span data-t="8920">40</span><span data-t="8920">520</span><span data-t="8920">52</span><span data-t="8920">515</span>
+                <span data-t="9100">Trial G 2018</span><span data-t="9100">15</span><span data-t="9100">180</span><span data-t="9100">19</span><span data-t="9100">182</span>
+                <span data-t="9280">Trial H 2020</span><span data-t="9280">12</span><span data-t="9280">260</span><span data-t="9280">40</span><span data-t="9280">255</span>
+              </div>
+              <p class="ui-foot ok" data-t="9700">✓ Checked as you type</p>
+            </div>
+          </div>
+          <div class="step" data-t="10180" data-add="10180:act;13900:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Three menus, no code</p>
+            <div class="step__ui ui-opts">
+              <div class="opt" id="o-1"><span>Effect measure</span><span class="opt__v"><i data-add="11020:gone">Choose</i><b data-t="11020">Risk ratio</b></span></div>
+              <div class="opt" id="o-2"><span>Model</span><span class="opt__v"><i data-add="11980:gone">Choose</i><b data-t="11980">Random effects</b></span></div>
+              <div class="opt" id="o-3"><span>Journal style</span><span class="opt__v"><i data-add="12940:gone">Choose</i><b data-t="12940">JAMA</b></span></div>
+              <div class="opt"><span>τ² estimator</span><span class="opt__v"><b>REML</b></span></div>
+              <span class="ui-btn ui-btn--red" id="o-go">Draw the forest plot</span>
+            </div>
+          </div>
+          <div class="step" data-t="13900" data-add="13900:act;17980:-act">
+            <p class="step__head cap cap--new"><b>✓</b>The plot, ready to publish</p>
+            <div class="step__ui">
+              <svg class="fp fp--mini" viewBox="0 0 352 268" aria-hidden="true">
+<line class="fp__one" x1="272.8" y1="6" x2="272.8" y2="236"/>
+<g class="fp__row" data-t="14140"><text x="6" y="22">Trial A</text><line x1="135.6" y1="18" x2="271.1" y2="18"/><rect x="199.2" y="14.4" width="7.1" height="7.1"/></g>
+<g class="fp__row" data-t="14308"><text x="6" y="46">Trial B</text><line x1="204.7" y1="42" x2="289.7" y2="42"/><rect x="242.7" y="36.5" width="11.0" height="11.0"/></g>
+<g class="fp__row" data-t="14476"><text x="6" y="70">Trial C</text><line x1="164.2" y1="66" x2="301.5" y2="66"/><rect x="229.8" y="62.4" width="7.2" height="7.2"/></g>
+<g class="fp__row" data-t="14644"><text x="6" y="94">Trial D</text><line x1="180.8" y1="90" x2="265.7" y2="90"/><rect x="217.9" y="84.6" width="10.9" height="10.9"/></g>
+<g class="fp__row" data-t="14812"><text x="6" y="118">Trial E</text><line x1="192.5" y1="114" x2="288.3" y2="114"/><rect x="235.1" y="109.2" width="9.7" height="9.7"/></g>
+<g class="fp__row" data-t="14980"><text x="6" y="142">Trial F</text><line x1="215.4" y1="138" x2="283.2" y2="138"/><rect x="242.5" y="131.1" width="13.8" height="13.8"/></g>
+<g class="fp__row" data-t="15148"><text x="6" y="166">Trial G</text><line x1="198.8" y1="162" x2="308.5" y2="162"/><rect x="249.5" y="157.7" width="8.5" height="8.5"/></g>
+<g class="fp__row" data-t="15316"><text x="6" y="190">Trial H</text><line x1="116.5" y1="186" x2="221.8" y2="186"/><rect x="162.8" y="181.6" width="8.9" height="8.9"/></g>
+<g class="fp__sum" data-t="15640"><text x="6" y="224" class="b">Pooled</text><polygon class="fp__dia" points="208.4,220 230.6,212 254.8,220 230.6,228"/></g>
+<g class="fp__axis"><line x1="92" y1="242" x2="340" y2="242"/>
+<text x="135.6" y="260" text-anchor="middle">0.2</text>
+<text x="213.7" y="260" text-anchor="middle">0.5</text>
+<text x="272.8" y="260" text-anchor="middle">1</text>
+<text x="331.9" y="260" text-anchor="middle">2</text>
+</g></svg>
+              <div class="files"><span data-t="16300">PNG</span><span data-t="16480">TIFF 300 dpi</span><span data-t="16660">PDF</span><span data-t="16840">SVG</span><span data-t="17080" class="r">R script</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="cur" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1l15 11-7 1.2L13.5 21 10.6 22 7 14.4 2 19z"/></svg></span>
+        <button class="pj-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg class="pa" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="pl" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l8 5-8 5z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="tte" aria-labelledby="tte-h">
+    <div class="wrap" data-speed="0.42" data-play="19780" data-hold="3500" data-cursor='[[8140, "#k-trace"], [14260, "#k-save"]]'>
+      <div class="shead">
+        <h2 id="tte-h">Survival data from a published curve, <em>in two clicks</em></h2>
+        <p class="sr-only">Before a plot digitizer, points copied into R, reconstruction code → With Ponderis the curve traced and rebuilt here</p>
+      </div>
+      <div class="wsw-row"><div class="wsw" role="group" aria-label="Show the old way or Ponderis" data-add="7250:new"><i></i><button type="button" class="wsw-a" aria-pressed="false">Before</button><button type="button" class="wsw-b" aria-pressed="true">With Ponderis</button></div></div>
+      <div class="scene" role="img" aria-label="Three steps: the published curve is traced point by point, the numbers at risk are typed, and the rebuilt curves give a hazard ratio of 0.81">
+        <div class="oldset" data-add="7000:leave;7400:gone" aria-hidden="true"><div class="oldwin" data-add="0:act;2400:-act"><p class="cap cap--old"><b>✕</b>Every point clicked by hand</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Plot digitizer</span></p><div class="oldwin__body"><svg class="ob-svg" viewBox="0 0 160 90" aria-hidden="true"><path d="M8 10H30V22H52V34H80V48H110V60H150" fill="none" stroke="#9aa6b2" stroke-width="2"/><circle cx="30" cy="22" r="3" fill="#b01e32"/><circle cx="52" cy="34" r="3" fill="#b01e32"/><circle cx="80" cy="48" r="3" fill="#b01e32"/><circle cx="110" cy="60" r="3" fill="#b01e32"/><path d="M118 70l6 6M124 70l-6 6" stroke="#16181a" stroke-width="1.5"/></svg></div><p class="oldwin__pain">Click every point<span class="oldwin__next" data-add="1700:pop">then export points →</span></p></div><div class="oldwin" data-add="2400:act;4800:-act" data-t="2400"><p class="cap cap--old"><b>✕</b>Points pasted into R</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Text file</span></p><div class="oldwin__body"><div class="ob-code"><span class="">0.0  1.000</span><span class="">2.1  0.987</span><span class="">4.6  0.962</span><span class="">7.0  0.941</span><span class="">9.8  0.915</span></div></div><p class="oldwin__pain">Points copied by hand<span class="oldwin__next" data-add="4100:pop">then paste into R →</span></p></div><div class="oldwin" data-add="4800:act;7000:-act" data-t="4800"><p class="cap cap--old"><b>✕</b>Reconstruction code to write</p><p class="oldwin__bar"><i></i><i></i><i></i><span>R script</span></p><div class="oldwin__body"><div class="ob-code"><span class="">library(IPDfromKM)</span><span class="">pts <- read.table(</span><span class="">  "curve.txt")</span><span class="">ipd <- getIPD(pts,</span><span class="">  trisk, nrisk)</span></div></div><p class="oldwin__pain">Reconstruction code</p></div></div>
+        <div class="steps" data-app="Ponderis · Time-to-event" aria-hidden="true" data-t="7500">
+          <div class="step" data-t="7900" data-add="7900:act;11980:-act">
+            <p class="step__head cap cap--new"><b>✓</b>The curve traced by colour</p>
+            <div class="step__ui">
+              <div class="ui-row"><span class="ui-btn ui-btn--sm" id="k-trace">Trace by colour</span><span class="ui-meta" data-t="11020">228 points traced</span></div>
+              <svg class="km km--trace" viewBox="0 0 352 222" aria-hidden="true"><g class="km__grid">
+<line x1="34" y1="196.0" x2="344" y2="196.0"/><text x="28" y="200.0" text-anchor="end">0</text>
+<line x1="34" y1="149.5" x2="344" y2="149.5"/><text x="28" y="153.5" text-anchor="end">0.25</text>
+<line x1="34" y1="103.0" x2="344" y2="103.0"/><text x="28" y="107.0" text-anchor="end">0.5</text>
+<line x1="34" y1="56.5" x2="344" y2="56.5"/><text x="28" y="60.5" text-anchor="end">0.75</text>
+<line x1="34" y1="10.0" x2="344" y2="10.0"/><text x="28" y="14.0" text-anchor="end">1</text>
+<text x="34.0" y="214" text-anchor="middle">0</text>
+<text x="137.3" y="214" text-anchor="middle">20</text>
+<text x="240.7" y="214" text-anchor="middle">40</text>
+<text x="344.0" y="214" text-anchor="middle">60</text>
+<line class="km__axis" x1="34" y1="196" x2="344" y2="196"/><line class="km__axis" x1="34" y1="10" x2="34" y2="196"/></g>
+<path class="km__ghost km__ghost--c" d="M34.0,10.0H48.0V14.5H50.8V18.8H54.3V23.1H55.7V27.3H57.9V31.3H58.7V35.3H64.2V39.2H72.5V42.9H74.3V46.6H80.6V50.2H82.6V53.7H91.7V57.1H104.6V60.5H124.9V63.7H130.6V66.9H135.3V70.0H148.1V73.1H150.1V76.0H157.5V78.9H166.0V81.7H168.8V84.5H191.3V87.1H199.9V89.8H203.6V92.3H212.5V94.8H213.9V97.3H227.8V99.6H231.3V101.9H235.0V104.2H285.4V106.4H288.6V108.6H298.3V110.7H325.5V112.7H334.2V114.7H344.0"/><path class="km__ghost km__ghost--t" d="M34.0,10.0H48.5V13.6H54.8V17.1H72.6V20.5H82.9V23.9H99.4V27.2H111.0V30.4H124.4V33.6H128.0V36.8H132.2V39.8H132.3V42.8H164.0V45.8H166.9V48.7H174.7V51.5H175.6V54.3H185.6V57.0H196.7V59.7H211.3V62.3H211.7V64.9H213.4V67.4H215.1V69.8H217.8V72.3H240.3V74.6H244.0V77.0H248.5V79.3H249.7V81.5H258.9V83.7H267.4V85.9H269.7V88.0H278.7V90.1H292.6V92.1H303.4V94.1H303.5V96.1H324.6V98.0H335.4V99.9H344.0"/>
+<circle class="km__pt km__pt--c" data-t="8980" cx="48.0" cy="14.5" r="3"/>
+<circle class="km__pt km__pt--c" data-t="9082" cx="55.7" cy="27.3" r="3"/>
+<circle class="km__pt km__pt--c" data-t="9184" cx="64.2" cy="39.2" r="3"/>
+<circle class="km__pt km__pt--c" data-t="9286" cx="80.6" cy="50.2" r="3"/>
+<circle class="km__pt km__pt--c" data-t="9388" cx="104.6" cy="60.5" r="3"/>
+<circle class="km__pt km__pt--c" data-t="9490" cx="135.3" cy="70.0" r="3"/>
+<circle class="km__pt km__pt--c" data-t="9592" cx="157.5" cy="78.9" r="3"/>
+<circle class="km__pt km__pt--c" data-t="9694" cx="191.3" cy="87.1" r="3"/>
+<circle class="km__pt km__pt--c" data-t="9796" cx="212.5" cy="94.8" r="3"/>
+<circle class="km__pt km__pt--c" data-t="9898" cx="231.3" cy="101.9" r="3"/>
+<circle class="km__pt km__pt--c" data-t="10000" cx="288.6" cy="108.6" r="3"/>
+<circle class="km__pt km__pt--c" data-t="10102" cx="334.2" cy="114.7" r="3"/>
+<circle class="km__pt km__pt--t" data-t="10300" cx="48.5" cy="13.6" r="3"/>
+<circle class="km__pt km__pt--t" data-t="10402" cx="82.9" cy="23.9" r="3"/>
+<circle class="km__pt km__pt--t" data-t="10504" cx="124.4" cy="33.6" r="3"/>
+<circle class="km__pt km__pt--t" data-t="10606" cx="132.3" cy="42.8" r="3"/>
+<circle class="km__pt km__pt--t" data-t="10708" cx="174.7" cy="51.5" r="3"/>
+<circle class="km__pt km__pt--t" data-t="10810" cx="196.7" cy="59.7" r="3"/>
+<circle class="km__pt km__pt--t" data-t="10912" cx="213.4" cy="67.4" r="3"/>
+<circle class="km__pt km__pt--t" data-t="11014" cx="240.3" cy="74.6" r="3"/>
+<circle class="km__pt km__pt--t" data-t="11116" cx="249.7" cy="81.5" r="3"/>
+<circle class="km__pt km__pt--t" data-t="11218" cx="269.7" cy="88.0" r="3"/>
+<circle class="km__pt km__pt--t" data-t="11320" cx="303.4" cy="94.1" r="3"/>
+<circle class="km__pt km__pt--t" data-t="11422" cx="335.4" cy="99.9" r="3"/>
+</svg>
+            </div>
+          </div>
+          <div class="step" data-t="11980" data-add="11980:act;15340:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Numbers at risk typed once</p>
+            <div class="step__ui">
+              <div class="ui-form ui-form--one">
+                <label>Patients in the arm<span class="fld" data-type-at="12220">830</span></label>
+                <label>Times under the figure<span class="fld" data-type-at="12580">0, 12, 24, 36, 48, 60</span></label>
+                <label>Numbers at risk<span class="fld" data-type-at="13300">830, 656, 519, 414, 266, 126</span></label>
+              </div>
+              <span class="ui-btn" id="k-save">Save this curve</span>
+            </div>
+          </div>
+          <div class="step" data-t="15340" data-add="15340:act;18700:-act">
+            <p class="step__head cap cap--new"><b>✓</b>The patients rebuilt for you</p>
+            <div class="step__ui">
+              <svg class="km km--pool" viewBox="0 0 352 222" aria-hidden="true"><g class="km__grid">
+<line x1="34" y1="196.0" x2="344" y2="196.0"/><text x="28" y="200.0" text-anchor="end">0</text>
+<line x1="34" y1="149.5" x2="344" y2="149.5"/><text x="28" y="153.5" text-anchor="end">0.25</text>
+<line x1="34" y1="103.0" x2="344" y2="103.0"/><text x="28" y="107.0" text-anchor="end">0.5</text>
+<line x1="34" y1="56.5" x2="344" y2="56.5"/><text x="28" y="60.5" text-anchor="end">0.75</text>
+<line x1="34" y1="10.0" x2="344" y2="10.0"/><text x="28" y="14.0" text-anchor="end">1</text>
+<text x="34.0" y="214" text-anchor="middle">0</text>
+<text x="137.3" y="214" text-anchor="middle">20</text>
+<text x="240.7" y="214" text-anchor="middle">40</text>
+<text x="344.0" y="214" text-anchor="middle">60</text>
+<line class="km__axis" x1="34" y1="196" x2="344" y2="196"/><line class="km__axis" x1="34" y1="10" x2="34" y2="196"/></g>
+<path class="km__line km__line--c fp-draw" style="--len:620" data-t="15820" d="M34.0,10.0H48.0V14.5H50.8V18.8H54.3V23.1H55.7V27.3H57.9V31.3H58.7V35.3H64.2V39.2H72.5V42.9H74.3V46.6H80.6V50.2H82.6V53.7H91.7V57.1H104.6V60.5H124.9V63.7H130.6V66.9H135.3V70.0H148.1V73.1H150.1V76.0H157.5V78.9H166.0V81.7H168.8V84.5H191.3V87.1H199.9V89.8H203.6V92.3H212.5V94.8H213.9V97.3H227.8V99.6H231.3V101.9H235.0V104.2H285.4V106.4H288.6V108.6H298.3V110.7H325.5V112.7H334.2V114.7H344.0"/>
+<path class="km__line km__line--t fp-draw" style="--len:620" data-t="16120" d="M34.0,10.0H48.5V13.6H54.8V17.1H72.6V20.5H82.9V23.9H99.4V27.2H111.0V30.4H124.4V33.6H128.0V36.8H132.2V39.8H132.3V42.8H164.0V45.8H166.9V48.7H174.7V51.5H175.6V54.3H185.6V57.0H196.7V59.7H211.3V62.3H211.7V64.9H213.4V67.4H215.1V69.8H217.8V72.3H240.3V74.6H244.0V77.0H248.5V79.3H249.7V81.5H258.9V83.7H267.4V85.9H269.7V88.0H278.7V90.1H292.6V92.1H303.4V94.1H303.5V96.1H324.6V98.0H335.4V99.9H344.0"/>
+</svg>
+              <p class="ui-hr" data-t="17260">HR <b>0.81</b> (0.69 to 0.95), p = 0.009</p>
+            </div>
+          </div>
+        </div>
+        <span class="cur" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1l15 11-7 1.2L13.5 21 10.6 22 7 14.4 2 19z"/></svg></span>
+        <button class="pj-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg class="pa" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="pl" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l8 5-8 5z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="section g-light" id="rob" aria-labelledby="rob-h">
+    <div class="wrap" data-speed="0.42" data-play="19780" data-hold="3500" data-cursor='[[8260, "#r-tool"]]'>
+      <div class="shead">
+        <h2 id="rob-h">Answer the questions, <em>the algorithm judges the bias</em></h2>
+        <p class="sr-only">Before a bias form in a document, a figure drawn by hand → With Ponderis judged and drawn in one place</p>
+      </div>
+      <div class="wsw-row"><div class="wsw" role="group" aria-label="Show the old way or Ponderis" data-add="7250:new"><i></i><button type="button" class="wsw-a" aria-pressed="false">Before</button><button type="button" class="wsw-b" aria-pressed="true">With Ponderis</button></div></div>
+      <div class="scene" role="img" aria-label="Three steps: RoB 2 is chosen, each study is judged by domain, and the traffic-light figure draws itself">
+        <div class="oldset" data-add="7000:leave;7400:gone" aria-hidden="true"><div class="oldwin" data-add="0:act;2400:-act"><p class="cap cap--old"><b>✕</b>One form per study</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Bias form</span></p><div class="oldwin__body"><div class="ob-grid" style="--c:4"><span></span><span>D1</span><span>D2</span><span>D3</span><span>St 1</span><span>Low</span><span>Low</span><span>Low</span><span>St 2</span><span>Low</span><span>Some</span><span>Low</span><span>St 3</span><span>Some</span><span>Some</span><span>High</span></div></div><p class="oldwin__pain">One form per study<span class="oldwin__next" data-add="1700:pop">then copy →</span></p></div><div class="oldwin" data-add="2400:act;4800:-act" data-t="2400"><p class="cap cap--old"><b>✕</b>Figure drawn by hand</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Slides</span></p><div class="oldwin__body"><div class="ob-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="oldwin__pain">Figure drawn by hand<span class="oldwin__next" data-add="4100:pop">then paste →</span></p></div><div class="oldwin" data-add="4800:act;7000:-act" data-t="4800"><p class="cap cap--old"><b>✕</b>Summary typed again</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Summary table</span></p><div class="oldwin__body"><span class="ob-line" style="--w:92%"></span><span class="ob-line" style="--w:78%"></span><span class="ob-line" style="--w:86%"></span><span class="ob-line" style="--w:64%"></span><span class="ob-line" style="--w:90%"></span><span class="ob-line" style="--w:70%"></span></div><p class="oldwin__pain">Summary typed again</p></div></div>
+        <div class="steps" data-app="Ponderis · Risk of bias" aria-hidden="true" data-t="7500">
+          <div class="step" data-t="7900" data-add="7900:act;10780:-act">
+            <p class="step__head cap cap--new"><b>✓</b>One tool for every study</p>
+            <div class="step__ui ui-opts">
+              <div class="opt" id="r-tool" data-add="8980:picked"><span>RoB 2</span><span class="opt__v"><b>Randomized trials</b></span></div>
+              <div class="opt"><span>ROBINS-I</span><span class="opt__v"><i>Non-randomized studies</i></span></div>
+              <div class="opt"><span>Newcastle-Ottawa</span><span class="opt__v"><i>Cohort and case-control</i></span></div>
+              <p class="ui-foot" data-t="9700">Study names taken from your forest plot</p>
+            </div>
+          </div>
+          <div class="step" data-t="10780" data-add="10780:act;14620:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Each domain judged by the official algorithm</p>
+            <div class="step__ui"><div class="rob"><span></span><span class="h">D1</span><span class="h">D2</span><span class="h">D3</span><span class="h">D4</span><span class="h">D5</span><span class="n">Author1 2015</span><span class="j L" data-t="11140">Low</span><span class="j L" data-t="11284">Low</span><span class="j L" data-t="11428">Low</span><span class="j S" data-t="11572">Some</span><span class="j L" data-t="11716">Low</span><span class="n">Author2 2015</span><span class="j L" data-t="11860">Low</span><span class="j S" data-t="12004">Some</span><span class="j L" data-t="12148">Low</span><span class="j L" data-t="12292">Low</span><span class="j L" data-t="12436">Low</span><span class="n">Author3 2022</span><span class="j S" data-t="12580">Some</span><span class="j S" data-t="12724">Some</span><span class="j H" data-t="12868">High</span><span class="j S" data-t="13012">Some</span><span class="j S" data-t="13156">Some</span><span class="n">Author4 2019</span><span class="j L" data-t="13300">Low</span><span class="j L" data-t="13444">Low</span><span class="j L" data-t="13588">Low</span><span class="j L" data-t="13732">Low</span><span class="j S" data-t="13876">Some</span></div><p class="ui-foot" data-t="14140">Overall filled in: the worst domain, as RoB 2 asks</p></div>
+          </div>
+          <div class="step" data-t="14620" data-add="14620:act;18700:-act">
+            <p class="step__head cap cap--new"><b>✓</b>The figure draws itself</p>
+            <div class="step__ui"><div class="rob rob--fig"><span></span><span class="h">D1</span><span class="h">D2</span><span class="h">D3</span><span class="h">D4</span><span class="h">D5</span><span class="h">All</span><span class="n">Author1 2015</span><span class="dot L" data-t="14980">+</span><span class="dot L" data-t="15082">+</span><span class="dot L" data-t="15184">+</span><span class="dot S" data-t="15286">−</span><span class="dot L" data-t="15388">+</span><span class="dot S" data-t="15490">−</span><span class="n">Author2 2015</span><span class="dot L" data-t="15592">+</span><span class="dot S" data-t="15694">−</span><span class="dot L" data-t="15796">+</span><span class="dot L" data-t="15898">+</span><span class="dot L" data-t="16000">+</span><span class="dot S" data-t="16102">−</span><span class="n">Author3 2022</span><span class="dot S" data-t="16204">−</span><span class="dot S" data-t="16306">−</span><span class="dot H" data-t="16408">×</span><span class="dot S" data-t="16510">−</span><span class="dot S" data-t="16612">−</span><span class="dot H" data-t="16714">×</span><span class="n">Author4 2019</span><span class="dot L" data-t="16816">+</span><span class="dot L" data-t="16918">+</span><span class="dot L" data-t="17020">+</span><span class="dot L" data-t="17122">+</span><span class="dot S" data-t="17224">−</span><span class="dot S" data-t="17326">−</span></div><p class="ui-foot" data-t="17740">Traffic-light figure and summary bars, ready to export</p></div>
+          </div>
+        </div>
+        <span class="cur" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1l15 11-7 1.2L13.5 21 10.6 22 7 14.4 2 19z"/></svg></span>
+        <button class="pj-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg class="pa" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="pl" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l8 5-8 5z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="evidence" aria-labelledby="evidence-h">
+    <div class="wrap" data-speed="0.42" data-play="19420" data-hold="3500" data-cursor='[[17620, "#e-word"]]'>
+      <div class="shead">
+        <h2 id="evidence-h">Let the AI read the PDF, <em>you keep the final word</em></h2>
+        <p class="sr-only">Before reading every PDF, notes in a spreadsheet → With Ponderis the key points highlighted and traced to their page</p>
+      </div>
+      <div class="wsw-row"><div class="wsw" role="group" aria-label="Show the old way or Ponderis" data-add="7250:new"><i></i><button type="button" class="wsw-a" aria-pressed="false">Before</button><button type="button" class="wsw-b" aria-pressed="true">With Ponderis</button></div></div>
+      <div class="scene" role="img" aria-label="Three steps: the AI reads a study's PDF and highlights its key points, the points fill a study card with the page each came from, and the study is set against the pooled result before export as a .docx file">
+        <div class="oldset" data-add="7000:leave;7400:gone" aria-hidden="true"><div class="oldwin" data-add="0:act;2400:-act"><p class="cap cap--old"><b>✕</b>Every PDF read by hand</p><p class="oldwin__bar"><i></i><i></i><i></i><span>PDF reader</span></p><div class="oldwin__body"><div class="ob-pdfs"><span></span><span></span><span></span></div></div><p class="oldwin__pain">Read every PDF<span class="oldwin__next" data-add="1700:pop">then copy →</span></p></div><div class="oldwin" data-add="2400:act;4800:-act" data-t="2400"><p class="cap cap--old"><b>✕</b>Key points marked by hand</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Highlighter</span></p><div class="oldwin__body"><div class="ob-marks"><span class="ob-line" style="--w:92%"></span><span class="ob-line" style="--w:78%"></span><span class="ob-line ob-hl" style="--w:70%"></span><span class="ob-line" style="--w:92%"></span><span class="ob-line" style="--w:78%"></span><span class="ob-line ob-hl" style="--w:56%"></span><span class="ob-line" style="--w:92%"></span></div></div><p class="oldwin__pain">Key points marked by hand<span class="oldwin__next" data-add="4100:pop">then type →</span></p></div><div class="oldwin" data-add="4800:act;7000:-act" data-t="4800"><p class="cap cap--old"><b>✕</b>Notes nobody can trace</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Spreadsheet</span></p><div class="oldwin__body"><div class="ob-grid" style="--c:4"><span>Study</span><span>Design</span><span>n</span><span class="err">Page?</span><span>Auth1</span><span>RCT</span><span>200</span><span class="err">?</span><span>Auth3</span><span>RCT</span><span>238</span><span class="err">?</span><span>Auth4</span><span>Cohort</span><span>162</span><span class="err">?</span></div></div><p class="oldwin__pain">Notes nobody can trace</p></div></div>
+        <div class="steps" data-app="Ponderis · Evidence" aria-hidden="true" data-t="7500">
+          <div class="step" data-t="7900" data-add="7900:act;11980:-act">
+            <p class="step__head cap cap--new"><b>✓</b>The PDF read by the AI</p>
+            <div class="step__ui ui-pdf">
+              <span class="scan" data-add="8140:go"></span>
+              <p class="pdf__h">Author1 2015 · page 3 of 9</p>
+              <p>Between 2011 and 2013 we enrolled patients at four centres.</p>
+              <p>We randomized <mark data-add="8740:lit" data-tag="Population">200 patients with multivessel disease</mark> to PCI or CABG.</p>
+              <p>Follow-up was complete for all patients.</p>
+              <p>The primary outcome was <mark data-add="9700:lit" data-tag="Outcome">mortality at 30 days</mark>.</p>
+              <p>Five patients after PCI and ten after CABG <mark data-add="10660:lit" data-tag="Result">died within 30 days</mark>.</p>
+            </div>
+          </div>
+          <div class="step" data-t="11980" data-add="11980:act;15580:-act">
+            <p class="step__head cap cap--new"><b>✓</b>The key points on one card</p>
+            <div class="step__ui">
+              <p class="ui-meta">Study card · Author1 2015</p>
+              <div class="kv2">
+                <span data-t="12340">Design</span><b data-t="12340">Randomized trial <i>p. 2</i></b>
+                <span data-t="12940">Population</span><b data-t="12940">200, multivessel disease <i>p. 3</i></b>
+                <span data-t="13540">Outcome</span><b data-t="13540">Mortality at 30 days <i>p. 3</i></b>
+                <span data-t="14140">Result</span><b data-t="14140">5 of 100 against 10 of 100 <i>p. 3</i></b>
+              </div>
+              <p class="ui-foot ok" data-t="14860">✓ Every point traced to its page</p>
+            </div>
+          </div>
+          <div class="step" data-t="15580" data-add="15580:act;19180:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Checked against your result</p>
+            <div class="step__ui">
+              <svg class="cmpfig" viewBox="0 0 340 120" aria-hidden="true">
+<line x1="241.3" y1="6" x2="241.3" y2="92" stroke="#16181a" stroke-width="1.2"/>
+<g data-t="15940"><text x="0" y="30">Author1 2015</text><line x1="102.8" y1="26" x2="269.0" y2="26" stroke="#16181a" stroke-width="1.6"/><rect x="180.3" y="21" width="10" height="10" fill="#1e3a5f"/></g>
+<g data-t="16540"><text x="0" y="66" font-weight="600">Pooled</text><polygon points="161.0,62 190.0,54 219.1,62 190.0,70" fill="#b01e32"/></g>
+<line x1="70" y1="92" x2="330" y2="92" stroke="#16181a"/>
+<text x="111.3" y="110" text-anchor="middle" class="ax">0.2</text><text x="185.3" y="110" text-anchor="middle" class="ax">0.5</text><text x="241.3" y="110" text-anchor="middle" class="ax">1</text><text x="297.2" y="110" text-anchor="middle" class="ax">2</text>
+</svg>
+              <p class="ui-meta" data-t="17020"><span class="ui-pill">Same direction</span> RR 0.50 against 0.53 pooled</p>
+              <div class="ui-row" data-t="17380"><span class="ui-btn" id="e-word">Export .docx</span><span class="ui-btn ui-btn--ghost">.xlsx</span></div>
+              <p class="ui-foot ok" data-t="18460">✓ evidence-cards.docx</p>
+            </div>
+          </div>
+        </div>
+        <span class="cur" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1l15 11-7 1.2L13.5 21 10.6 22 7 14.4 2 19z"/></svg></span>
+        <button class="pj-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg class="pa" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="pl" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l8 5-8 5z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="section g-light" id="writing" aria-labelledby="writing-h">
+    <div class="wrap" data-speed="0.42" data-play="19420" data-hold="3500" data-cursor='[[8260, "#w-jama"], [17140, "#w-export"]]'>
+      <div class="shead">
+        <h2 id="writing-h">Results written from your analysis, <em>in your journal's style</em></h2>
+        <p class="sr-only">Before results typed again, numbers checked against the plot → With Ponderis text linked to the analysis</p>
+      </div>
+      <div class="wsw-row"><div class="wsw" role="group" aria-label="Show the old way or Ponderis" data-add="7250:new"><i></i><button type="button" class="wsw-a" aria-pressed="false">Before</button><button type="button" class="wsw-b" aria-pressed="true">With Ponderis</button></div></div>
+      <div class="scene" role="img" aria-label="Three steps: the JAMA format is picked, the Results paragraph is written with every number linked to the analysis, and the manuscript is checked and exported as a .docx file">
+        <div class="oldset" data-add="7000:leave;7400:gone" aria-hidden="true"><div class="oldwin" data-add="0:act;2400:-act"><p class="cap cap--old"><b>✕</b>Results typed again</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Text editor</span></p><div class="oldwin__body"><p class="ob-cap">Results</p><span class="ob-line" style="--w:92%"></span><span class="ob-line" style="--w:78%"></span><p class="ob-cap">RR 0.63 (0.47 to 0.81)?</p><span class="ob-line" style="--w:92%"></span><span class="ob-line" style="--w:78%"></span></div><p class="oldwin__pain">Results typed again<span class="oldwin__next" data-add="1700:pop">then check →</span></p></div><div class="oldwin" data-add="2400:act;4800:-act" data-t="2400"><p class="cap cap--old"><b>✕</b>Numbers checked against the plot</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Plot image</span></p><div class="oldwin__body"><svg class="ob-svg" viewBox="0 0 160 90" aria-hidden="true"><line x1="96" y1="6" x2="96" y2="80" stroke="#9aa6b2"/><line x1="40" y1="14" x2="100" y2="14" stroke="#9aa6b2" stroke-width="2"/><rect x="67.0" y="11" width="6" height="6" fill="#9aa6b2"/><line x1="60" y1="28" x2="110" y2="28" stroke="#9aa6b2" stroke-width="2"/><rect x="82.0" y="25" width="6" height="6" fill="#9aa6b2"/><line x1="30" y1="42" x2="90" y2="42" stroke="#9aa6b2" stroke-width="2"/><rect x="57.0" y="39" width="6" height="6" fill="#9aa6b2"/><line x1="58" y1="56" x2="104" y2="56" stroke="#9aa6b2" stroke-width="2"/><rect x="78.0" y="53" width="6" height="6" fill="#9aa6b2"/><polygon points="70,70 80,64 90,70 80,76" fill="#9aa6b2"/></svg></div><p class="oldwin__pain">Numbers checked against the plot<span class="oldwin__next" data-add="4100:pop">then send →</span></p></div><div class="oldwin" data-add="4800:act;7000:-act" data-t="4800"><p class="cap cap--old"><b>✕</b>Versions sent back and forth</p><p class="oldwin__bar"><i></i><i></i><i></i><span>Email</span></p><div class="oldwin__body"><div class="ob-mail"><p><b>Re: Re: Table 2</b></p><p>Is this the latest version?</p><p><b>Re: Table 2 FINAL v3</b></p><p>The plot says 0.61, the text says 0.63.</p></div></div><p class="oldwin__pain">Versions back and forth</p></div></div>
+        <div class="steps" data-app="Ponderis · Writing" aria-hidden="true" data-t="7500">
+          <div class="step" data-t="7900" data-add="7900:act;11020:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Your journal style, picked once</p>
+            <div class="step__ui">
+              <div class="jcards">
+                <div class="jcard" id="w-jama" data-add="8980:picked"><b>JAMA</b><span>Structured abstract, Key Points</span></div>
+                <div class="jcard"><b>BMJ</b><span>What is already known, what this study adds</span></div>
+              </div>
+              <p class="ui-foot" data-t="9820">Headings follow the journal you pick</p>
+            </div>
+          </div>
+          <div class="step" data-t="11020" data-add="11020:act;15340:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Written from your analysis</p>
+            <div class="step__ui ui-doc">
+              <p class="doc__h">Results</p>
+              <p data-t="11380"><mark data-add="11860:pulse">8 trials</mark> with <mark data-add="12100:pulse">4,293 participants</mark> were pooled.</p>
+              <p data-t="12580">Mortality was lower with treatment: <mark data-add="13060:pulse">RR 0.61 (95% CI 0.47 to 0.81)</mark>, with <mark data-add="13420:pulse">I² 19.6%</mark>.</p>
+              <p data-t="13900">Certainty of the evidence was <mark data-add="14260:pulse">moderate</mark>.</p>
+              <p class="ui-foot" data-t="14620">Change the analysis and the numbers follow</p>
+            </div>
+          </div>
+          <div class="step" data-t="15340" data-add="15340:act;19180:-act">
+            <p class="step__head cap cap--new"><b>✓</b>Checked, then exported</p>
+            <div class="step__ui">
+              <div class="chk chk--one">
+                <span data-t="15580">✓ Numbers match the forest plot</span>
+                <span data-t="16060">✓ PRISMA counts agree with screening</span>
+                <span data-t="16540">✓ Every figure is cited</span>
+              </div>
+              <span class="ui-btn" id="w-export" data-t="16900">Export the manuscript</span>
+              <div class="filedrop" data-t="17980"><span class="ftile ftile--sm"><svg class="fic" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10 9H8m8 4H8m8 4H8"/></svg></span><span><b>manuscript.docx</b><small>Methods, Results, figures and the supplement</small></span></div>
+            </div>
+          </div>
+        </div>
+        <span class="cur" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1l15 11-7 1.2L13.5 21 10.6 22 7 14.4 2 19z"/></svg></span>
+        <button class="pj-pause" type="button" aria-pressed="false" aria-label="Pause the animation"><svg class="pa" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="pl" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l8 5-8 5z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="close2">
+      <h2 id="close-h">Your next review,<br><em>in one project</em></h2>
+      <p class="close2__lead">Try it first on a sample review made for testing, no account needed. Start a plan when you are ready.</p>
+      <div class="close2__row"><a class="close2__btn close2__btn--p" href="plans.html?v=1196">See plans <span aria-hidden="true">→</span></a><a class="close2__btn close2__btn--s" href="example.html" data-act="example">See an example</a></div>
+      <ul class="close2__chips"><li>No account to try the example</li><li>The R script with every result</li><li>From search results to the final manuscript</li></ul>
+    </div>
+    <div class="closing__links foot2">
+      <a class="foot2__logo" href="index.html?v=1196#top" aria-label="Ponderis, home"><img src="logo.svg" alt="Ponderis" width="186" height="40" loading="lazy"></a>
+      <nav class="foot2__nav" aria-label="Footer"><a href="workflow.html?v=1196">The workflow</a><a href="pays-off.html?v=1196">Why it pays off</a><a href="trust.html?v=1196">Why trust it</a><a href="questions.html?v=1196">Questions</a><a href="plans.html?v=1196">Plans</a><a href="login.html" data-act="login">Log in</a></nav>
+      <span class="foot2__legal">&copy; 2026 Ponderis</span>
+    </div>
+  
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="example.html" data-act="example">See an example</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script src="ponderis.js?v=61" defer></script>
+</body>
+</html>

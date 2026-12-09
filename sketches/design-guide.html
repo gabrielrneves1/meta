@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponderis visual guide</title>
+<style>
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url("../www/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("../www/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Literata"; font-weight: 600; src: url("../www/fonts/literata-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Literata"; font-weight: 400; src: url("../www/fonts/literata-latin-400-normal.woff2") format("woff2"); }
+
+/* ---------- the tokens this guide proposes ---------- */
+:root {
+  --ink: #0F1B27; --text: #33424F; --muted: #52606D; --faint: #7A8896;
+  --line: #D9E0E7; --line-soft: #E6EBF0; --surface: #F3F5F8; --paper: #ECEFF2; --sheet: #FFFFFF;
+  --action: #1E3A5F; --action-hover: #16304F;
+  --brand: #B01E32;
+  --include: #0E7C6B; --include-soft: #E3F4EF;
+  --exclude: #B01E32; --exclude-soft: #FBE7EA;
+  --maybe: #A8680F; --maybe-fill: #F2B84B; --maybe-soft: #FDF4E1;
+  --ai: #2F62A8; --ai-soft: #E8F0FA;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-pill: 999px;
+  --fs-title: 28px; --fs-h: 18px; --fs-body: 15px; --fs-small: 13px; --fs-label: 11.5px;
+  --serif: "Literata", Georgia, serif; --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--fs-body)/1.5 var(--sans); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+.eyebrow { font-size: var(--fs-label); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 600 34px/1.15 var(--serif); margin: 4px 0 8px; }
+.lead { color: var(--text); max-width: 680px; margin: 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.toc a { font-size: var(--fs-small); color: var(--action); text-decoration: none; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 4px 11px; }
+.toc a:hover { border-color: var(--action); }
+section.card { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; margin-bottom: 18px; }
+.sh { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.sh .k { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--action); color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; transform: translateY(-3px); }
+h2 { font: 700 var(--fs-h)/1.3 var(--sans); margin: 0; }
+.why { color: var(--text); margin: 0 0 18px 38px; max-width: 760px; font-size: 14.5px; }
+.ba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 18px; }
+.ba > div { border-radius: var(--r-md); padding: 16px; }
+.before { background: var(--surface); border: 1px dashed #C5CFDA; }
+.after { background: var(--sheet); border: 1.5px solid var(--action); }
+.tag { display: inline-block; font-size: var(--fs-label); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+.before .tag { color: var(--muted); } .after .tag { color: var(--action); }
+.note { font-size: var(--fs-small); color: var(--muted); margin: 10px 0 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+code { font-size: 12px; background: var(--surface); border-radius: 4px; padding: 1px 5px; color: var(--text); }
+
+/* colours */
+.sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sw div { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; font-size: var(--fs-small); }
+.sw i { display: block; height: 46px; }
+.sw b { display: block; padding: 7px 10px 0; font-size: 13.5px; } .sw span { display: block; padding: 0 10px 8px; color: var(--muted); }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; } .dots i { width: 30px; height: 30px; border-radius: 8px; display: inline-block; border: 1px solid rgba(0,0,0,.06); }
+
+/* type */
+.ty { display: grid; gap: 12px; }
+.ty > div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: baseline; border-top: 1px solid var(--line-soft); padding-top: 10px; }
+.ty > div:first-child { border-top: 0; padding-top: 0; }
+.ty small { color: var(--muted); font-size: var(--fs-small); }
+
+/* corners */
+.rad { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+.rad div { width: 96px; height: 64px; border: 2px solid var(--action); background: var(--ai-soft); display: grid; place-items: center; font-size: var(--fs-small); font-weight: 700; color: var(--action); }
+.rad p { margin: 6px 0 0; font-size: 12px; color: var(--muted); text-align: center; width: 96px; }
+
+/* buttons */
+.b { font: 700 14px/1 var(--sans); border-radius: var(--r-md); padding: 10px 16px; border: 1.5px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background .15s, border-color .15s, transform .08s; }
+.b:active { transform: translateY(1px); }
+.b.pri { background: var(--action); color: #fff; } .b.pri:hover { background: var(--action-hover); }
+.b.sec { background: #fff; color: var(--action); border-color: #C5CFDA; } .b.sec:hover { border-color: var(--action); }
+.b.quiet { background: none; color: var(--action); padding-left: 4px; padding-right: 4px; text-decoration: underline; text-underline-offset: 3px; }
+.b.danger { background: #fff; color: var(--exclude); border-color: #EBC2C8; } .b.danger:hover { background: var(--exclude-soft); }
+.b.ai { background: var(--ai-soft); color: var(--ai); border-color: #C5D7EE; } .b.ai:hover { border-color: var(--ai); }
+.b.ai::before { content: "\2726"; font-size: 13px; }
+.b.sm { font-size: 12.5px; padding: 6px 11px; border-radius: 8px; } .b.lg { font-size: 15.5px; padding: 13px 22px; }
+.old { font: 700 13px/1 var(--sans); padding: 8px 13px; border: 0; color: #fff; }
+
+/* tabs */
+.tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); }
+.tabs button { background: none; border: 0; border-bottom: 2.5px solid transparent; padding: 8px 0 9px; font: 700 14px var(--sans); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; margin-bottom: -1px; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--action); }
+.tabs .c { font-size: 11.5px; background: var(--surface); color: var(--text); border-radius: var(--r-pill); padding: 1px 7px; }
+.tabs button.on .c { background: var(--action); color: #fff; }
+.tabs .c.inc { background: var(--include-soft); color: var(--include); } .tabs .c.exc { background: var(--exclude-soft); color: var(--exclude); } .tabs .c.may { background: var(--maybe-soft); color: var(--maybe); }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; font: 700 13px var(--sans); color: var(--muted); padding: 6px 13px; border-radius: 7px; cursor: pointer; }
+.seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,27,39,.12); }
+.oldtabs { display: flex; flex-direction: column; gap: 10px; }
+.oldtabs > div { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+.oldtabs em { font-style: normal; color: var(--muted); width: 98px; flex: none; }
+
+/* decisions */
+.dec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 460px; }
+.dec button { border-radius: var(--r-md); padding: 12px 8px; font: 700 15px var(--sans); color: #fff; border: 0; cursor: pointer; }
+.dec small { display: block; font-weight: 400; font-size: 11.5px; opacity: .85; margin-top: 2px; }
+.d-inc { background: var(--include); } .d-may { background: var(--maybe-fill); color: var(--ink) !important; } .d-exc { background: var(--exclude); }
+.d-inc2 { background: #fff; color: var(--include) !important; border: 2px solid var(--include) !important; }
+.lbl { font-size: var(--fs-label); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+.lbl:first-child { margin-top: 0; }
+
+/* chips and status */
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; border-radius: var(--r-pill); padding: 3px 10px; }
+.chip.n { background: var(--surface); color: var(--text); } .chip.ok { background: var(--include-soft); color: var(--include); }
+.chip.w { background: var(--maybe-soft); color: var(--maybe); } .chip.x { background: var(--exclude-soft); color: var(--exclude); }
+.chip.ai { background: var(--ai-soft); color: var(--ai); } .chip.ai::before { content: "\2726"; }
+
+/* page header */
+.ph { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px; display: flex; justify-content: space-between; gap: 18px; align-items: flex-end; flex-wrap: wrap; background: var(--sheet); }
+.ph h3 { font: 600 var(--fs-title)/1.15 var(--serif); margin: 2px 0 4px; }
+.ph p { margin: 0; color: var(--text); font-size: 14.5px; }
+.ph .r { display: flex; gap: 8px; align-items: center; }
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 14px; }
+.pages div { background: var(--surface); border-radius: var(--r-md); padding: 10px 12px; font-size: 13px; }
+.pages b { display: block; } .pages span { color: var(--muted); }
+
+/* AI */
+.aibox { border: 1px solid #C5D7EE; background: var(--ai-soft); border-radius: var(--r-md); padding: 12px 14px; display: grid; gap: 6px; max-width: 520px; }
+.aibox .h { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.aibox p { margin: 0; font-size: 14px; color: var(--text); }
+.aibox q { display: block; font-size: 13px; color: var(--muted); border-left: 3px solid #C5D7EE; padding-left: 10px; quotes: none; }
+
+/* language */
+table.lang { border-collapse: collapse; width: 100%; font-size: 14px; }
+.lang th, .lang td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-soft); }
+.lang th { font-size: var(--fs-label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lang td:nth-child(2) { color: var(--exclude); text-decoration: line-through; } .lang td:nth-child(3) { color: var(--include); font-weight: 700; }
+
+/* order of work */
+ol.plan { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 8px; }
+ol.plan li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: start; background: var(--surface); border-radius: var(--r-md); padding: 11px 14px; }
+ol.plan li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--action); color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+ol.plan b { display: block; } ol.plan span { color: var(--text); font-size: 13.5px; } ol.plan em { font-style: normal; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 760px) { .ba { grid-template-columns: 1fr; } .ty > div { grid-template-columns: 1fr; gap: 2px; } .why { margin-left: 0; } .dec { grid-template-columns: 1fr; } ol.plan li { grid-template-columns: 30px 1fr; } ol.plan em { grid-column: 2; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Visual guide · applied to the app</div>
+      <h1>Ponderis visual guide</h1>
+      <p class="lead">One rule for each thing that repeats: colour, letters, corners, buttons, tabs, decisions, page titles, the AI and the language. Each block shows what the app does today and what it would do.</p>
+    </div>
+    <nav class="toc"><a href="#c">Colour</a><a href="#t">Letters</a><a href="#r">Corners</a><a href="#b">Buttons</a><a href="#tabs">Tabs</a><a href="#d">Decisions</a><a href="#p">Page titles</a><a href="#ai">AI</a><a href="#l">Language</a><a href="#o">Order</a></nav>
+  </div>
+
+  <section class="card" id="c">
+    <div class="sh"><span class="k">1</span><h2>Colour means something</h2></div>
+    <p class="why">Every colour has one job, so a person learns it once. Red stops being a "go" button: it is the brand and "exclude" only. The style sheet goes from 422 shades to these 16, kept as named variables.</p>
+    <div class="ba">
+      <div class="before"><span class="tag">Before</span>
+        <p class="note" style="margin:0 0 8px">Four greens for the same thing</p>
+        <div class="dots"><i style="background:#2E8B57"></i><i style="background:#0E7C6B"></i><i style="background:#0B6B5C"></i><i style="background:#2E8B6E"></i></div>
+        <p class="note" style="margin:12px 0 8px">Ten greys for text and lines</p>
+        <div class="dots"><i style="background:#4A5A6B"></i><i style="background:#52606D"></i><i style="background:#3C4C5C"></i><i style="background:#33424F"></i><i style="background:#5A6878"></i><i style="background:#5A6B7C"></i><i style="background:#7A8896"></i><i style="background:#8896A3"></i><i style="background:#9FB2C5"></i><i style="background:#9DB0C4"></i></div>
+        <p class="note" style="margin:12px 0 8px">The main button is red in Overview, navy elsewhere</p>
+        <div class="row"><button class="old" style="background:#B01E32;border-radius:8px">Continue</button><button class="old" style="background:#1E3A5F;border-radius:10px">Next record</button></div>
+      </div>
+      <div class="after"><span class="tag">Proposed</span>
+        <div class="sw">
+          <div><i style="background:var(--action)"></i><b>Action</b><span>the main button, links, the open tab</span></div>
+          <div><i style="background:var(--include)"></i><b>Include · done</b><span>include, saved, fits, complete</span></div>
+          <div><i style="background:var(--maybe-fill)"></i><b>Maybe · attention</b><span>maybe, to look at, partly done</span></div>
+          <div><i style="background:var(--exclude)"></i><b>Exclude · brand</b><span>exclude, delete, errors, the logo</span></div>
+          <div><i style="background:var(--ai)"></i><b>AI</b><span>only what the AI suggests or does</span></div>
+          <div><i style="background:var(--ink)"></i><b>Ink</b><span>titles and main text</span></div>
+          <div><i style="background:var(--muted)"></i><b>Muted</b><span>help text and labels</span></div>
+          <div><i style="background:var(--line)"></i><b>Line</b><span>borders and rules</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="t">
+    <div class="sh"><span class="k">2</span><h2>Two fonts, five sizes</h2></div>
+    <p class="why">Literata, with serifs, only for page titles and the manuscript itself, so the paper looks like a paper. Atkinson Hyperlegible for everything you click and read in the app. Plus Jakarta Sans stays on the home site only. 39 font sizes become 5.</p>
+    <div class="ty">
+      <div><small>Page title · 28 · Literata</small><span style="font:600 28px/1.2 var(--serif)">Bring in your records</span></div>
+      <div><small>Block heading · 18 · bold</small><span style="font:700 18px var(--sans)">The parts only you can write</span></div>
+      <div><small>Text · 15</small><span>Each one is drawn from your project and changes when the analysis changes.</span></div>
+      <div><small>Small · 13 · muted</small><span style="font-size:13px;color:var(--muted)">Ready to draft from your project</span></div>
+      <div><small>Label · 11.5 · capitals</small><span class="eyebrow">Next to do</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="r">
+    <div class="sh"><span class="k">3</span><h2>Four corners</h2></div>
+    <p class="why">Today there are about fifteen roundings, from 3 to 18 pixels, often side by side. Four are enough: small things, buttons, cards, and pills for tags and counts.</p>
+    <div class="rad">
+      <div style="border-radius:var(--r-sm)">6</div><div style="border-radius:var(--r-md)">10</div><div style="border-radius:var(--r-lg)">14</div><div style="border-radius:var(--r-pill);width:120px">pill</div>
+    </div>
+    <div class="rad"><p>fields, small badges</p><p>buttons, inner boxes</p><p>cards, panels</p><p style="width:120px">tags, counts, chips</p></div>
+  </section>
+
+  <section class="card" id="b">
+    <div class="sh"><span class="k">4</span><h2>Five buttons, three sizes</h2></div>
+    <p class="why">More than twenty button styles today (<code>.btn</code>, <code>.wr2-pill</code>, <code>.scr-btn</code>, <code>.ev-pill</code>, <code>.ov2-pill</code>, <code>.bc-btn</code>…). One family instead, and one main button per screen, so the eye always knows where to go.</p>
+    <div class="ba">
+      <div class="before"><span class="tag">Today, the same action</span>
+        <div class="row">
+          <button class="old" style="background:#1E3A5F;border-radius:99px;padding:7px 14px">Draft it</button>
+          <button class="old" style="background:#1E3A5F;border-radius:10px">Next record</button>
+          <button class="old" style="background:#0F1B27;border-radius:8px">Chat with the AI</button>
+          <button class="old" style="background:#fff;color:#1E3A5F;border:1px solid #C5CFDA;border-radius:6px">Upload PDFs</button>
+          <button class="old" style="background:#B01E32;border-radius:8px">Continue</button>
+        </div>
+      </div>
+      <div class="after"><span class="tag">Proposed</span>
+        <div class="row">
+          <button class="b pri">Next record</button>
+          <button class="b sec">Upload PDFs</button>
+          <button class="b ai">Suggest with AI</button>
+          <button class="b danger">Delete</button>
+          <button class="b quiet">See the whole plan</button>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="b pri sm">Small</button><button class="b pri">Normal</button><button class="b pri lg">Large, for the one step that matters</button>
+        </div>
+        <p class="note">Main · secondary · AI · danger · quiet link. Hover darkens, a click presses down a pixel.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="tabs">
+    <div class="sh"><span class="k">5</span><h2>Two kinds of tabs</h2></div>
+    <p class="why">Five styles today. Two are enough: <b>underlined tabs</b> for the parts of a page (with a count when it helps), and a <b>switch</b> when there are two or three ways of seeing the same thing.</p>
+    <div class="ba">
+      <div class="before"><span class="tag">Today</span>
+        <div class="oldtabs">
+          <div><em>Overview</em><span style="border-bottom:2px solid #1E3A5F;font-weight:700">Today</span><span>Plan</span><span>Team</span></div>
+          <div><em>Screening</em><span style="background:#E3F4EC;color:#2E8B57;border-radius:6px;padding:2px 7px;font-weight:700">Included 8</span><span style="background:#FBE7EA;color:#B01E32;border-radius:6px;padding:2px 7px;font-weight:700">Excluded 282</span></div>
+          <div><em>Data collection</em><span style="background:#1E3A5F;color:#fff;border-radius:6px;padding:2px 8px">Outcomes</span><span style="border:1px solid #C5CFDA;border-radius:6px;padding:2px 8px">Table 1</span></div>
+          <div><em>Analysis</em><span style="border:1px solid #C5CFDA;border-radius:8px;padding:2px 8px;font-weight:700">Forest plot</span><span>Time-to-event</span></div>
+          <div><em>Evidence</em><span style="font-weight:700">Studies <span style="background:#1E3A5F;color:#fff;border-radius:99px;padding:0 6px">15</span></span><span>Study card</span><span>By outcome</span></div>
+        </div>
+      </div>
+      <div class="after"><span class="tag">Proposed</span>
+        <div class="lbl">Parts of a page: Overview, Screening, Data collection, Evidence, Study quality</div>
+        <div class="tabs"><button class="on">To screen <span class="c">1</span></button><button>Included <span class="c inc">8</span></button><button>Maybe <span class="c may">2</span></button><button>Excluded <span class="c exc">282</span></button></div>
+        <div class="lbl">Two ways of seeing the same thing: Analysis, the Writing side panel, RoB 2 or ROBINS-I</div>
+        <div class="seg"><button class="on">Forest plot</button><button>Time-to-event</button></div>
+        <span style="display:inline-block;width:12px"></span>
+        <div class="seg"><button class="on">Guide</button><button>Figures</button><button>Authors</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="d">
+    <div class="sh"><span class="k">6</span><h2>The same decision looks the same</h2></div>
+    <p class="why">Including a study is green in Title and abstract and teal in Full text today; "review only" is blue. One meaning, one colour, in every step. The same colours on the counts, the tags and the PRISMA flow chart.</p>
+    <div class="ba">
+      <div class="before"><span class="tag">Today</span>
+        <div class="lbl">Title and abstract</div>
+        <div class="row"><button class="old" style="background:#2E8B57;border-radius:12px">Include</button><button class="old" style="background:#E0A21A;border-radius:12px">Maybe</button><button class="old" style="background:#B01E32;border-radius:12px">Exclude</button></div>
+        <div class="lbl">Full text</div>
+        <div class="row"><button class="old" style="background:#0E7C6B;border-radius:10px">In meta-analysis</button><button class="old" style="background:#2F62A8;border-radius:10px">Review only</button><button class="old" style="background:#B01E32;border-radius:10px">Exclude</button></div>
+      </div>
+      <div class="after"><span class="tag">Proposed</span>
+        <div class="lbl">Title and abstract</div>
+        <div class="dec"><button class="d-inc">Include<small>Press I</small></button><button class="d-may">Maybe<small>Press M</small></button><button class="d-exc">Exclude<small>Press E</small></button></div>
+        <div class="lbl">Full text</div>
+        <div class="dec"><button class="d-inc">In the meta-analysis<small>Press I</small></button><button class="d-inc2">Review only<small>Press R</small></button><button class="d-exc">Exclude<small>with the reason</small></button></div>
+        <p class="note">Both "include" choices are green: full for the meta-analysis, outlined for review only.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="p">
+    <div class="sh"><span class="k">7</span><h2>Every page starts the same way</h2></div>
+    <p class="why">Some pages open with a large title (Overview, Import, GRADE), others go straight into the content (Data collection, Evidence, Writing, Study quality). One header everywhere: where you are, what this page is for in one line, and its main action on the right. The project name stays in the top bar, never cut.</p>
+    <div class="ph">
+      <div><div class="eyebrow">Step 4 of 9 · Data collection</div><h3>Collect the numbers of each study</h3><p>Pick a study, fill in each outcome, and point to the page of the PDF the number comes from.</p></div>
+      <div class="r"><span class="chip ok">3 of 9 studies done</span><button class="b sec sm">Outcome settings</button><button class="b pri">Next study</button></div>
+    </div>
+    <p class="note">The counts in the example header are made up to show the layout.</p>
+    <div class="pages">
+      <div><b>Screening</b><span>Screen the records</span></div>
+      <div><b>Data collection</b><span>Collect the numbers of each study</span></div>
+      <div><b>Study quality</b><span>Assess the risk of bias</span></div>
+      <div><b>Analysis</b><span>Pool the results</span></div>
+      <div><b>GRADE</b><span>Rate the certainty of the evidence</span></div>
+      <div><b>Evidence</b><span>Read what the studies say</span></div>
+      <div><b>Writing</b><span>Write the manuscript</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="ai">
+    <div class="sh"><span class="k">8</span><h2>The AI always looks the same</h2></div>
+    <p class="why">Today it is "Ask the AI assistant", a black "Chat with the AI", "Suggest with AI", "Ask the AI to read it"… each in another style. Proposed: anything the AI suggests is blue with ✦, says it is a suggestion, shows where in the article it came from, and waits for you.</p>
+    <div class="ba">
+      <div class="before"><span class="tag">Today</span>
+        <div class="row">
+          <button class="old" style="background:#0F1B27;border-radius:8px">Chat with the AI</button>
+          <button class="old" style="background:#fff;color:#1E3A5F;border:1px solid #C5CFDA;border-radius:99px">Ask the AI to read it</button>
+          <button class="old" style="background:#E6EDF5;color:#1E3A5F;border-radius:8px">Suggest with AI (RoB 2 rules)</button>
+        </div>
+      </div>
+      <div class="after"><span class="tag">Proposed</span>
+        <div class="row" style="margin-bottom:12px"><button class="b ai">Suggest with AI</button><button class="b ai sm">Read it with AI</button><span class="chip ai">AI suggestion</span></div>
+        <div class="aibox">
+          <div class="h"><span class="chip ai">AI suggests: Probably yes</span><span style="font-size:12px;color:var(--muted)">page 3 · quote checked</span></div>
+          <p>Sealed opaque envelopes prepared by a statistician.</p>
+          <q>"Allocation was concealed using sequentially numbered, sealed opaque envelopes."</q>
+          <div class="row"><button class="b pri sm">Use it</button><button class="b quiet sm">Answer myself</button></div>
+        </div>
+        <p class="note">The example is made up to show the layout.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="l">
+    <div class="sh"><span class="k">9</span><h2>American English</h2></div>
+    <p class="why">British and American spelling were mixed ("randomised" 27 times, "randomized" 27). Rule: American English everywhere. Official names stay as their authors write them.</p>
+    <table class="lang">
+      <tr><th>Word</th><th>Remove</th><th>Keep</th></tr>
+      <tr><td>Trials</td><td>randomised, Randomised trials</td><td>randomized, Randomized trials</td></tr>
+      <tr><td>Color</td><td>colour, grey, centre</td><td>color, gray, center</td></tr>
+      <tr><td>Verbs</td><td>analyse, summarise, organise, recognise</td><td>analyze, summarize, organize, recognize</td></tr>
+      <tr><td>Nouns</td><td>judgement, behaviour, favour, catalogue</td><td>judgment, behavior, favor, catalog</td></tr>
+    </table>
+  </section>
+
+  <section class="card" id="o">
+    <div class="sh"><span class="k">10</span><h2>How I would apply it</h2></div>
+    <p class="why">Without moving anything on the screens: the layouts stay, the parts get the same look. One step at a time, each checked on a copy of your review before the next.</p>
+    <ol class="plan">
+      <li><div><b>Colours, letters and corners as variables</b><span>The 16 colours, 5 sizes and 4 corners become named variables; the old values point to them.</span></div><em>the base</em></li>
+      <li><div><b>Buttons</b><span>The twenty classes become the five buttons; one main button per screen.</span></div><em>every page</em></li>
+      <li><div><b>Tabs</b><span>Underlined tabs for parts of a page, the switch for ways of seeing.</span></div><em>every page</em></li>
+      <li><div><b>Page headers</b><span>The same header on the nine pages; the project name never cut.</span></div><em>every page</em></li>
+      <li><div><b>Decisions and AI</b><span>The same colours for include, maybe and exclude; the AI in blue with ✦.</span></div><em>Screening, Study quality, Evidence</em></li>
+      <li><div><b>Language and leftovers</b><span>American English everywhere; CSV upload and example data leave Analysis inside a project.</span></div><em>quick</em></li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>

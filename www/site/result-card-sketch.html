@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Result card sketch</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #F3F5F8; --rule: #D9E0E7; --rule2: #E6EBF0; --ink: #0F1B27; --sub: #4A5A6B; --mut: #7A8896; --navy: #1E3A5F; --dark: #0F1B27; --crim: #B01E32; --green: #0E7C6B; --strip: #E6EDF5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0B141D; color: #E3EAF1; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.wrap { max-width: 1340px; margin: 0 auto; padding: 40px 24px 80px; }
+h1 { font-family: Literata, serif; font-weight: 600; font-size: 36px; margin: 0 0 8px; color: #fff; }
+.lead { color: #9FB2C5; font-size: 16px; max-width: 880px; margin: 0 0 28px; line-height: 1.5; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 22px; }
+.opt h2 { font-family: Literata, serif; font-weight: 600; font-size: 20px; color: #fff; margin: 0 0 4px; }
+.opt h2 span { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #B01E32; color: #fff; font: 700 13px "Atkinson Hyperlegible"; margin-right: 8px; vertical-align: 3px; }
+.opt.now h2 span { background: #4A5A6B; }
+.opt p { color: #9FB2C5; font-size: 13.5px; line-height: 1.45; margin: 0 0 12px; min-height: 58px; }
+.stage { background: var(--bg); border-radius: 14px; padding: 16px; color: var(--ink); font-size: 14px; }
+.pan { width: 100%; max-width: 372px; margin: 0 auto; background: #fff; border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; }
+
+/* the rest of the panel, as it is today */
+.tabs { display: flex; padding: 10px 12px; gap: 6px; border-bottom: 3px solid #E3E8EE; }
+.tabs span { flex: 1; text-align: center; padding: 8px 0; border-radius: 8px; font-weight: 600; color: var(--navy); font-size: 14px; }
+.tabs span.on { background: #E6EDF5; border-bottom: 3px solid var(--navy); }
+.body { padding: 12px 16px 14px; opacity: .55; }
+.h { font-size: 12px; letter-spacing: .1em; font-weight: 700; color: var(--navy); padding-bottom: 8px; border-bottom: 2px solid var(--navy); margin-bottom: 10px; }
+.f b { display: block; font-size: 13px; margin-bottom: 4px; } .sel { border: 1px solid #9FB2C5; border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; }
+
+/* NOW */
+.r0 { background: var(--dark); color: #fff; padding: 14px 16px; }
+.r0 .t { display: flex; justify-content: space-between; font-size: 11.5px; letter-spacing: .08em; color: #9FB2C5; font-weight: 700; } .r0 .t span:last-child { letter-spacing: 0; font-weight: 400; }
+.r0 .v { font-family: Literata, serif; font-size: 40px; font-weight: 700; } .r0 .v small { font-family: "Atkinson Hyperlegible"; font-size: 14px; font-weight: 700; margin-left: 8px; }
+.r0 .c span { background: #1B2E44; border-radius: 99px; padding: 3px 10px; font-size: 12px; margin-right: 6px; }
+
+/* shared pieces */
+.ey { font-size: 11px; letter-spacing: .1em; font-weight: 700; text-transform: uppercase; }
+.pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+.ci { position: relative; height: 30px; }
+.ci .ax { position: absolute; left: 0; right: 0; top: 13px; height: 1px; }
+.ci .nl { position: absolute; top: 3px; bottom: 9px; width: 1.5px; }
+.ci .bar { position: absolute; top: 11px; height: 5px; border-radius: 3px; }
+.ci .dia { position: absolute; top: 7px; width: 12px; height: 12px; transform: rotate(45deg); margin-left: -6px; }
+.ci .tk { position: absolute; top: 19px; font-size: 10px; transform: translateX(-50%); }
+
+/* A: same dark card, cleaner and read in words */
+.rA { background: var(--dark); color: #fff; padding: 14px 16px 12px; }
+.rA .top { display: flex; justify-content: space-between; align-items: center; }
+.rA .oc { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; } .rA .oc i { width: 8px; height: 8px; border-radius: 50%; background: #9CC3F0; }
+.rA .k { font-size: 12px; color: #9FB2C5; }
+.rA .ey { color: #9FB2C5; margin-top: 10px; }
+.rA .v { display: flex; align-items: baseline; gap: 10px; } .rA .v b { font-family: Literata, serif; font-size: 42px; line-height: 1.05; } .rA .v span { font-size: 14px; color: #DCE5EE; }
+.rA .ci .ax { background: #2A3F57; } .rA .ci .nl { background: #9FB2C5; } .rA .ci .bar { background: #9CC3F0; opacity: .5; } .rA .ci .dia { background: #fff; } .rA .ci .tk { color: #8FA3B8; }
+.rA .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.rA .pill.n { background: #1B2E44; color: #DCE5EE; } .rA .pill.am { background: #4A3812; color: #FFD98A; }
+
+/* B: white card, navy number */
+.rB { padding: 14px 16px 12px; border-bottom: 1px solid var(--rule2); }
+.rB .top { display: flex; justify-content: space-between; align-items: center; }
+.rB .oc { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid #C5CFDA; border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 700; } .rB .oc i { width: 8px; height: 8px; border-radius: 50%; background: #9CC3F0; }
+.rB .k { font-size: 12px; color: var(--sub); text-align: right; line-height: 1.3; }
+.rB .ey { color: var(--sub); margin-top: 10px; }
+.rB .v { display: flex; align-items: baseline; gap: 10px; } .rB .v b { font-family: Literata, serif; font-size: 40px; line-height: 1.05; color: var(--navy); } .rB .v span { font-size: 14px; }
+.rB .ci .ax { background: #C5CFDA; } .rB .ci .nl { background: var(--sub); } .rB .ci .bar { background: var(--navy); opacity: .3; } .rB .ci .dia { background: var(--navy); } .rB .ci .tk { color: var(--mut); }
+.rB .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.rB .pill.n { background: #EEF1F5; color: var(--sub); } .rB .pill.am { background: #FDF1D8; color: #8A5A00; }
+
+/* C: a light-blue strip, as the blue strip of the page */
+.rC { background: var(--strip); padding: 12px 16px 12px; border-bottom: 1px solid #D3DEEA; }
+.rC .top { display: flex; justify-content: space-between; font-size: 12.5px; color: #14293F; } .rC .top b { font-weight: 700; }
+.rC .main { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.rC .num { background: #fff; border-radius: 12px; padding: 8px 12px; text-align: center; box-shadow: 0 1px 2px rgba(15,27,39,.08); }
+.rC .num b { display: block; font-family: Literata, serif; font-size: 30px; line-height: 1.1; color: var(--navy); } .rC .num small { font-size: 11px; color: var(--sub); letter-spacing: .06em; font-weight: 700; }
+.rC .side { flex: 1; } .rC .side .l { font-size: 13.5px; } .rC .side .l b { color: var(--navy); }
+.rC .ci .ax { background: #B9C8D8; } .rC .ci .nl { background: var(--sub); } .rC .ci .bar { background: var(--navy); opacity: .3; } .rC .ci .dia { background: var(--navy); } .rC .ci .tk { color: var(--mut); }
+.rC .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.rC .pill.n { background: #fff; color: var(--sub); } .rC .pill.am { background: #FDF1D8; color: #8A5A00; }
+
+/* D: three numbers in a row */
+.rD { padding: 12px 14px; border-bottom: 1px solid var(--rule2); }
+.rD .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.rD .oc { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; } .rD .oc i { width: 8px; height: 8px; border-radius: 50%; background: #9CC3F0; }
+.rD .k { font-size: 12px; color: var(--sub); }
+.rD .tiles { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; }
+.rD .tile { border: 1px solid var(--rule); border-radius: 12px; padding: 8px 10px; }
+.rD .tile.m { background: var(--dark); border-color: var(--dark); color: #fff; }
+.rD .tile small { display: block; font-size: 10.5px; letter-spacing: .08em; font-weight: 700; color: var(--sub); text-transform: uppercase; } .rD .tile.m small { color: #9FB2C5; }
+.rD .tile b { display: block; font-family: Literata, serif; font-size: 26px; line-height: 1.15; } .rD .tile span { font-size: 11.5px; color: var(--sub); } .rD .tile.m span { color: #DCE5EE; }
+.rD .tile.am { background: #FDF6E3; border-color: #F1DFB0; } .rD .tile.am b { color: #8A5A00; }
+.rD .say { font-size: 12.5px; color: var(--sub); margin-top: 8px; }
+
+/* E: dark band, the plot line big */
+.rE { background: var(--dark); color: #fff; padding: 12px 16px 14px; }
+.rE .top { display: flex; justify-content: space-between; font-size: 12px; color: #9FB2C5; } .rE .top b { color: #fff; font-size: 13px; }
+.rE .ci { height: 54px; margin: 6px 0 2px; }
+.rE .ci .ax { top: 24px; background: #2A3F57; } .rE .ci .nl { top: 8px; bottom: 16px; background: #9FB2C5; } .rE .ci .bar { top: 21px; height: 7px; background: #9CC3F0; opacity: .45; } .rE .ci .dia { top: 17px; width: 15px; height: 15px; margin-left: -7px; background: #fff; } .rE .ci .tk { top: 34px; color: #8FA3B8; }
+.rE .ci .lbl { position: absolute; top: -2px; transform: translateX(-50%); font-family: Literata, serif; font-weight: 700; font-size: 20px; }
+.rE .ci .lo, .rE .ci .hi { position: absolute; top: 2px; font-size: 11px; color: #DCE5EE; transform: translateX(-50%); }
+.rE .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.rE .pill.n { background: #1B2E44; color: #DCE5EE; } .rE .pill.am { background: #4A3812; color: #FFD98A; }
+.legend { margin-top: 22px; color: #9FB2C5; font-size: 14px; line-height: 1.5; max-width: 900px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>The result card, options</h1>
+<p class="lead">Only the top of the panel changes; the tabs and the settings under it stay as they are (shown faded). Every option names the outcome, keeps the same numbers, gives p with two decimals as in the text, and reads the result in words. The line under the number places the estimate and its 95% CI against 1, the line of no effect, on the same scale as the forest plot. Nothing here is built yet.</p>
+<div class="grid">
+
+<div class="opt now"><h2><span>0</span>Now</h2><p>A dark block: the measure and the model, the number with its CI, and three chips. The outcome is not named, and nothing says what the result means.</p>
+<div class="stage"><div class="pan">
+  <div class="r0"><div class="t"><span>RR · RANDOM EFFECTS</span><span>10 in the meta-analysis</span></div><div class="v">0.97<small>95% CI 0.78 to 1.20</small></div><div class="c"><span>p = 0.742</span><span>I² 78%</span><span>τ² 0.065</span></div></div>
+  <div class="tabs"><span>Data</span><span class="on">Analysis</span><span>Plot</span></div>
+  <div class="body"><div class="h">MEASURE AND MODEL</div><div class="f"><b>Effect measure</b><div class="sel">Risk ratio (RR) <span>▾</span></div></div></div>
+</div></div></div>
+
+<div class="opt"><h2><span>A</span>Dark, read in words</h2><p>Keeps the dark block you know, cleaner: the outcome on top, the number, a small line of the CI, and pills that say what it means. Heterogeneity in amber when it is considerable.</p>
+<div class="stage"><div class="pan">
+  <div class="rA"><div class="top"><span class="oc"><i></i>Mortality</span><span class="k">10 studies · 1,736 participants</span></div>
+    <div class="ey">Risk ratio · random effects</div>
+    <div class="v"><b>0.97</b><span>95% CI 0.78 to 1.20</span></div>
+    <div class="ci"><div class="ax"></div><div class="bar" style="left:35%;width:26%"></div><div class="nl" style="left:50%"></div><div class="dia" style="left:48%"></div><span class="tk" style="left:8%">0.5</span><span class="tk" style="left:50%">1</span><span class="tk" style="left:92%">2</span></div>
+    <div class="row"><span class="pill n">No clear difference · p = 0.74</span><span class="pill am">I² 78% · considerable</span><span class="pill n">τ² 0.065</span></div></div>
+  <div class="tabs"><span>Data</span><span class="on">Analysis</span><span>Plot</span></div>
+  <div class="body"><div class="h">MEASURE AND MODEL</div><div class="f"><b>Effect measure</b><div class="sel">Risk ratio (RR) <span>▾</span></div></div></div>
+</div></div></div>
+
+<div class="opt"><h2><span>B</span>White card</h2><p>The same content on white, as the other cards of the page; the number in navy. Lighter, and the panel reads as one piece with the plot on the left.</p>
+<div class="stage"><div class="pan">
+  <div class="rB"><div class="top"><span class="oc"><i></i>Mortality ▾</span><span class="k">10 studies<br>1,736 participants</span></div>
+    <div class="ey">Risk ratio · random effects</div>
+    <div class="v"><b>0.97</b><span>95% CI 0.78 to 1.20</span></div>
+    <div class="ci"><div class="ax"></div><div class="bar" style="left:35%;width:26%"></div><div class="nl" style="left:50%"></div><div class="dia" style="left:48%"></div><span class="tk" style="left:8%">0.5</span><span class="tk" style="left:50%">1</span><span class="tk" style="left:92%">2</span></div>
+    <div class="row"><span class="pill n">No clear difference · p = 0.74</span><span class="pill am">I² 78% · considerable</span><span class="pill n">τ² 0.065</span></div></div>
+  <div class="tabs"><span>Data</span><span class="on">Analysis</span><span>Plot</span></div>
+  <div class="body"><div class="h">MEASURE AND MODEL</div><div class="f"><b>Effect measure</b><div class="sel">Risk ratio (RR) <span>▾</span></div></div></div>
+</div></div></div>
+
+<div class="opt"><h2><span>C</span>Light blue, as the page strip</h2><p>The colour of the blue strip above the plot (“10 studies in the meta-analysis…”), so the result and the strip belong together. The number in a small white box, the meaning beside it.</p>
+<div class="stage"><div class="pan">
+  <div class="rC"><div class="top"><span><b>Mortality</b> · risk ratio, random effects</span><span>10 studies</span></div>
+    <div class="main"><div class="num"><b>0.97</b><small>RR</small></div>
+      <div class="side"><div class="l">95% CI <b>0.78 to 1.20</b></div>
+        <div class="ci"><div class="ax"></div><div class="bar" style="left:35%;width:26%"></div><div class="nl" style="left:50%"></div><div class="dia" style="left:48%"></div><span class="tk" style="left:8%">0.5</span><span class="tk" style="left:50%">1</span><span class="tk" style="left:92%">2</span></div></div></div>
+    <div class="row"><span class="pill n">No clear difference · p = 0.74</span><span class="pill am">I² 78% · considerable</span><span class="pill n">τ² 0.065</span></div></div>
+  <div class="tabs"><span>Data</span><span class="on">Analysis</span><span>Plot</span></div>
+  <div class="body"><div class="h">MEASURE AND MODEL</div><div class="f"><b>Effect measure</b><div class="sel">Risk ratio (RR) <span>▾</span></div></div></div>
+</div></div></div>
+
+<div class="opt"><h2><span>D</span>Three tiles</h2><p>The result split in three tiles: the pooled effect (dark), the p value and the heterogeneity (amber when it is considerable). Quick to read, like the numbers on the Overview.</p>
+<div class="stage"><div class="pan">
+  <div class="rD"><div class="top"><span class="oc"><i></i>Mortality · RR, random effects</span><span class="k">10 studies</span></div>
+    <div class="tiles"><div class="tile m"><small>Pooled RR</small><b>0.97</b><span>0.78 to 1.20</span></div><div class="tile"><small>p value</small><b>0.74</b><span>No clear difference</span></div><div class="tile am"><small>I²</small><b>78%</b><span>Considerable</span></div></div>
+    <div class="say">τ² 0.065 · 1,736 participants</div></div>
+  <div class="tabs"><span>Data</span><span class="on">Analysis</span><span>Plot</span></div>
+  <div class="body"><div class="h">MEASURE AND MODEL</div><div class="f"><b>Effect measure</b><div class="sel">Risk ratio (RR) <span>▾</span></div></div></div>
+</div></div></div>
+
+<div class="opt"><h2><span>E</span>The interval as the picture</h2><p>Dark, with the CI drawn large: the diamond and its interval against 1, the numbers written on the line. The result is seen before it is read.</p>
+<div class="stage"><div class="pan">
+  <div class="rE"><div class="top"><span><b>Mortality</b> · RR, random effects</span><span>10 studies · 1,736 participants</span></div>
+    <div class="ci"><div class="ax"></div><div class="bar" style="left:35%;width:26%"></div><div class="nl" style="left:50%"></div><div class="dia" style="left:48%"></div>
+      <span class="lbl" style="left:48%;top:-6px;display:none">0.97</span><span class="lo" style="left:35%">0.78</span><span class="hi" style="left:61%">1.20</span>
+      <span class="tk" style="left:8%">0.5</span><span class="tk" style="left:50%">1</span><span class="tk" style="left:92%">2</span></div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin:2px 0 8px"><b style="font-family:Literata,serif;font-size:30px">0.97</b><span style="font-size:13px;color:#DCE5EE">95% CI 0.78 to 1.20</span></div>
+    <div class="row"><span class="pill n">No clear difference · p = 0.74</span><span class="pill am">I² 78% · considerable</span><span class="pill n">τ² 0.065</span></div></div>
+  <div class="tabs"><span>Data</span><span class="on">Analysis</span><span>Plot</span></div>
+  <div class="body"><div class="h">MEASURE AND MODEL</div><div class="f"><b>Effect measure</b><div class="sel">Risk ratio (RR) <span>▾</span></div></div></div>
+</div></div></div>
+
+</div>
+<p class="legend">In every option the words follow the numbers: “No clear difference” when the 95% CI crosses 1 (or 0 for a mean difference), “Favours PCI” or “Favours CABG” when it does not, using the arm names of the outcome. Heterogeneity is low, moderate, substantial or considerable by I², the same words as the text in Writing.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basecamp sketches</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0f1b27; --ink:#16212c; --sub:#5d6876; --rule:#e1e6eb; --bg:#eef1f4; --red:#b01e32; --rose:#fde8eb; --g:#2f9e63; --g3:#1e7a47; --gs:#e3f5ec; --blue:#1f4f86; --bs:#e6eef8; --amber:#a86a00; --as:#fdf3dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a131c; color: #eef2f6; font: 400 16px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif; }
+  .page { max-width: 1320px; margin: 0 auto; padding: 36px 20px 80px; }
+  h1.t { font: 500 40px/1.1 "Literata", serif; margin: 0 0 6px; } h1.t em { color: #ff8597; }
+  .sub0 { color: #9fb2c5; margin: 0; max-width: 90ch; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 14px; }
+  .tabs button { border: 1px solid #2a3b4d; background: #14263a; color: #c9d6e2; border-radius: 99px; padding: 9px 16px; font: 700 14px "Atkinson Hyperlegible"; cursor: pointer; }
+  .tabs button.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .note { color: #9fb2c5; font-size: 15px; margin: 0 0 12px; min-height: 46px; }
+  .fit { position: relative; width: 100%; aspect-ratio: 1440 / 900; border-radius: 14px; overflow: hidden; background: var(--bg); }
+  .st { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: scale(var(--k, 1)); color: var(--ink); overflow: hidden; }
+  .panel { display: none; } .panel.on { display: block; }
+
+  /* the app chrome */
+  .bar { height: 64px; background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; color: #fff; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 500 24px "Literata"; } .brand svg { width: 22px; height: 28px; }
+  .who { display: flex; align-items: center; gap: 10px; font-weight: 700; } .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; font-size: 12.5px; font-weight: 700; }
+  .av--b { background: #e6edf5; color: #14293f; } .av--g { background: #e8f3ec; color: #1e6b43; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 10px; font: 700 15px "Atkinson Hyperlegible"; border: 0; cursor: pointer; }
+  .btn--p { background: var(--red); color: #fff; } .btn--n { background: var(--navy); color: #fff; } .btn--o { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px #cfd7df; } .btn--sm { height: 34px; padding: 0 14px; font-size: 14px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px var(--rule), 0 14px 30px -24px rgb(15 27 39 / .45); }
+  .eyebrow { font: 700 12.5px/1 "Atkinson Hyperlegible"; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+  h2.h { margin: 6px 0 0; font: 500 36px/1.1 "Literata"; color: var(--navy); }
+  .muted { color: var(--sub); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font: 700 12.5px/1.2 "Atkinson Hyperlegible"; }
+  .p-red { background: var(--rose); color: #a3122a; } .p-green { background: var(--gs); color: var(--g3); } .p-blue { background: var(--bs); color: var(--blue); } .p-amber { background: var(--as); color: var(--amber); } .p-grey { background: #eef1f4; color: var(--sub); }
+  .steps8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .steps8 i { height: 8px; border-radius: 4px; background: #e3e8ee; } .steps8 i.d { background: var(--g); } .steps8 i.c { background: var(--red); }
+  .steplab { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 6px; font-size: 11px; color: var(--sub); text-align: center; } .steplab b { color: var(--red); }
+  .task { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--rule); font-size: 14.5px; }
+  .task i { width: 18px; height: 18px; border-radius: 50%; border: 1.6px solid #c9d2db; } .task.ok i { background: var(--g); border-color: var(--g); } .task.ok span { text-decoration: line-through; color: #8a96a3; }
+  .task small { color: var(--sub); }
+  .ring { --p: 60; width: 92px; height: 92px; border-radius: 50%; background: conic-gradient(var(--g) calc(var(--p) * 1%), #e3e8ee 0); display: grid; place-items: center; }
+  .ring::after { content: attr(data-l); width: 70px; height: 70px; border-radius: 50%; background: #fff; display: grid; place-items: center; font: 600 20px "Literata"; color: var(--navy); }
+
+  /* A · today first */
+  .A .wrap { padding: 30px 48px; display: grid; grid-template-columns: 1fr 360px; gap: 28px; }
+  .A .today { padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 18px; }
+  .A .tlist { display: grid; gap: 8px; margin-top: 14px; }
+  .A .revs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  .A .rev { padding: 18px 20px; display: grid; gap: 12px; }
+  .A .rev h3 { margin: 0; font: 500 21px/1.25 "Literata"; color: var(--navy); }
+  .A .meta { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; }
+  .A .team { display: flex; } .A .team .av { width: 26px; height: 26px; font-size: 10.5px; margin-left: -6px; border: 2px solid #fff; } .A .team .av:first-child { margin-left: 0; }
+  .A .next { padding: 10px 12px; border-radius: 10px; background: #f6f8fa; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .A .side { display: grid; gap: 16px; align-content: start; }
+  .A .new { padding: 22px; background: var(--navy); color: #fff; border-radius: 16px; display: grid; gap: 12px; }
+  .A .new h3 { margin: 0; font: 500 24px/1.2 "Literata"; } .A .new p { margin: 0; color: #c9d6e2; font-size: 14.5px; }
+  .A .new ol { margin: 0; padding-left: 20px; color: #c9d6e2; font-size: 14px; display: grid; gap: 4px; }
+  .A .dl { padding: 18px 20px; display: grid; gap: 10px; } .A .dl b { font: 500 18px "Literata"; color: var(--navy); }
+  .A .dlrow { display: flex; justify-content: space-between; font-size: 14px; border-top: 1px solid var(--rule); padding-top: 8px; }
+
+  /* B · rows with the eight steps */
+  .B .wrap { padding: 30px 64px; }
+  .B .top { display: flex; justify-content: space-between; align-items: flex-end; }
+  .B .kpis { display: flex; gap: 12px; margin: 22px 0 18px; }
+  .B .kpi { padding: 14px 18px; min-width: 200px; } .B .kpi b { display: block; font: 600 28px/1 "Literata"; color: var(--navy); } .B .kpi span { font-size: 13.5px; color: var(--sub); }
+  .B .row { display: grid; grid-template-columns: 330px 1fr 260px; gap: 26px; align-items: center; padding: 20px 24px; margin-bottom: 12px; }
+  .B .row h3 { margin: 0 0 6px; font: 500 20px/1.25 "Literata"; color: var(--navy); }
+  .B .row .q { font-size: 13.5px; color: var(--sub); line-height: 1.4; }
+  .B .todo { display: grid; gap: 8px; justify-items: stretch; }
+  .B .todo p { margin: 0; font-size: 14px; } .B .todo p b { color: var(--red); }
+  .B .row--new { border: 2px dashed #c9d2db; background: transparent; box-shadow: none; grid-template-columns: 1fr auto; }
+
+  /* C · continue where you left off */
+  .C .shell { display: grid; grid-template-columns: 236px 1fr; height: 836px; }
+  .C .nav { background: #fff; border-right: 1px solid var(--rule); padding: 22px 14px; display: grid; gap: 4px; align-content: start; }
+  .C .nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: var(--ink); font-size: 15px; text-decoration: none; }
+  .C .nav a.on { background: var(--rose); color: var(--red); font-weight: 700; }
+  .C .nav .new { margin-top: 12px; }
+  .C .main { padding: 28px 40px; display: grid; gap: 18px; align-content: start; }
+  .C .hero { padding: 24px 26px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; }
+  .C .hero h3 { margin: 6px 0 4px; font: 500 28px/1.2 "Literata"; color: var(--navy); }
+  .C .big { display: flex; gap: 22px; margin: 14px 0; } .C .big div b { display: block; font: 600 26px/1 "Literata"; color: var(--navy); } .C .big div span { font-size: 13px; color: var(--sub); }
+  .C .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .C .mini { padding: 16px 18px; display: grid; gap: 10px; } .C .mini h4 { margin: 0; font: 500 17px/1.25 "Literata"; color: var(--navy); }
+  .C .mini--new { border: 2px dashed #c9d2db; background: transparent; box-shadow: none; place-items: center; text-align: center; color: var(--sub); }
+
+  /* W1 · the setup, step by step */
+  .W .dim { position: absolute; inset: 64px 0 0; background: rgb(15 27 39 / .55); }
+  .W .modal { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); width: 1120px; height: 760px; background: #fff; border-radius: 20px; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .6); display: grid; grid-template-columns: 250px 1fr 330px; overflow: hidden; }
+  .W .rail { background: #f6f8fa; border-right: 1px solid var(--rule); padding: 26px 18px; display: grid; gap: 4px; align-content: start; }
+  .W .rail h4 { margin: 0 0 14px; font: 500 20px "Literata"; color: var(--navy); }
+  .W .rs { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: 10px; font-size: 14.5px; color: var(--sub); cursor: pointer; }
+  .W .rs b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #e3e8ee; color: var(--sub); font-size: 12.5px; }
+  .W .rs.on { background: #fff; color: var(--navy); font-weight: 700; box-shadow: 0 0 0 1px var(--rule); } .W .rs.on b { background: var(--red); color: #fff; }
+  .W .rs.done b { background: var(--g); color: #fff; }
+  .W .body { padding: 28px 30px; overflow: hidden; display: flex; flex-direction: column; }
+  .W .body h3 { margin: 4px 0 4px; font: 500 28px/1.15 "Literata"; color: var(--navy); }
+  .W .body .lead { margin: 0 0 18px; color: var(--sub); font-size: 15px; }
+  .W .fld { display: grid; gap: 5px; margin-bottom: 14px; } .W .fld label { font-size: 13.5px; font-weight: 700; color: #2b3440; } .W .fld label small { font-weight: 400; color: var(--sub); }
+  .W .in { min-height: 40px; padding: 9px 12px; border-radius: 9px; border: 1px solid #cfd7df; font-size: 14.5px; color: var(--ink); background: #fff; }
+  .W .in.ph { color: #8a96a3; }
+  .W .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .W .ch { padding: 8px 12px; border-radius: 10px; border: 1px solid #cfd7df; font-size: 14px; color: var(--ink); background: #fff; }
+  .W .ch.on { border-color: var(--red); background: #fdf1f3; color: var(--red); font-weight: 700; }
+  .W .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .W .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 8px; border-radius: 9px; border: 1px solid #cfd7df; min-height: 40px; }
+  .W .tags span { padding: 3px 9px; border-radius: 99px; background: var(--bs); color: var(--blue); font-size: 13px; font-weight: 700; } .W .tags span.x { background: var(--rose); color: #a3122a; }
+  .W .orow { display: grid; grid-template-columns: 1fr 150px 110px; gap: 8px; margin-bottom: 8px; }
+  .W .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .W .brief { background: var(--navy); color: #fff; padding: 26px 22px; display: grid; gap: 12px; align-content: start; }
+  .W .brief h4 { margin: 0; font: 500 20px "Literata"; } .W .brief p { margin: 0; font-size: 13.5px; color: #c9d6e2; }
+  .W .bl { border-top: 1px solid #2a3b4d; padding-top: 10px; display: grid; gap: 4px; font-size: 13.5px; }
+  .W .bl em { font-style: normal; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: #ff8597; font-weight: 700; }
+  .W .bl span { color: #eef2f6; } .W .bl span.empty { color: #5f7389; }
+  .W .pane { display: none; flex: 1; flex-direction: column; } .W .pane.on { display: flex; }
+
+  /* W2 · one page with a live brief */
+  .V .wrap { padding: 26px 64px; display: grid; grid-template-columns: 200px 1fr 340px; gap: 28px; height: 836px; }
+  .V .toc { display: grid; gap: 4px; align-content: start; position: sticky; top: 0; }
+  .V .toc a { padding: 9px 12px; border-radius: 9px; font-size: 14.5px; color: var(--sub); text-decoration: none; display: flex; justify-content: space-between; }
+  .V .toc a.on { background: #fff; color: var(--navy); font-weight: 700; box-shadow: 0 0 0 1px var(--rule); } .V .toc a i { font-style: normal; color: var(--g); }
+  .V .form { overflow: hidden; display: grid; gap: 14px; align-content: start; }
+  .V .sec { padding: 20px 22px; } .V .sec h3 { margin: 0 0 4px; font: 500 21px "Literata"; color: var(--navy); } .V .sec > p { margin: 0 0 12px; font-size: 14px; color: var(--sub); }
+  .V .ai { padding: 22px; background: #fff; border: 2px solid var(--red); border-radius: 18px; align-self: start; display: grid; gap: 12px; }
+  .V .ai h4 { margin: 0; font: 500 21px "Literata"; color: var(--navy); }
+  .V .meter { height: 8px; border-radius: 99px; background: #e3e8ee; overflow: hidden; } .V .meter i { display: block; height: 100%; width: 72%; background: var(--g); }
+  .V .ail { display: grid; gap: 6px; font-size: 13.5px; } .V .ail div { display: grid; grid-template-columns: 18px 1fr; gap: 8px; } .V .ail .ok { color: var(--g3); } .V .ail .no { color: var(--amber); }
+
+  /* C · the other pages of the side menu */
+  .C .nav a { cursor: pointer; }
+  .C .view { display: none; } .C .view.on { display: grid; }
+  .C .vh { display: flex; justify-content: space-between; align-items: flex-end; }
+  .C .filters { display: flex; gap: 8px; align-items: center; } .C .srch { margin-left: auto; width: 280px; padding: 9px 12px; border-radius: 9px; border: 1px solid #cfd7df; background: #fff; color: #8a96a3; font-size: 14px; }
+  .C .tbl { padding: 6px 18px; }
+  .C .tr { display: grid; grid-template-columns: 2.2fr 1fr 1.6fr .9fr .8fr .8fr; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--rule); font-size: 14px; }
+  .C .tr.th { border-top: 0; font-size: 12.5px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: .06em; padding: 10px 0; }
+  .C .tr b { display: block; font: 500 16px/1.25 "Literata"; color: var(--navy); } .C .tr small { color: var(--sub); font-size: 13px; }
+  .C .tr .pill { justify-self: start; } .C .tr.dim { opacity: .6; }
+  .C .tr4 { grid-template-columns: 1.4fr 2.4fr .6fr .6fr; } .C .pp { display: flex; gap: 10px; align-items: center; } .C .pp b { font: 700 14.5px "Atkinson Hyperlegible"; }
+  .C .team { display: flex; } .C .team .av { width: 26px; height: 26px; font-size: 10.5px; margin-left: -6px; border: 2px solid #fff; } .C .team .av:first-child { margin-left: 0; }
+  .C .seg { display: flex; padding: 4px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px var(--rule); } .C .seg span { padding: 8px 16px; border-radius: 99px; font-size: 14px; font-weight: 700; color: var(--sub); } .C .seg span.on { background: var(--navy); color: #fff; }
+  .C .tcols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: start; }
+  .C .tcols > div { display: grid; gap: 8px; } .C .tg { margin: 0 0 4px; font: 500 18px "Literata"; color: var(--navy); display: flex; gap: 8px; align-items: center; }
+  .C .tcols .task { background: #fff; } .C .addt { padding: 12px; text-align: center; color: var(--sub); border: 2px dashed #c9d2db; background: transparent; box-shadow: none; font-size: 14px; }
+  .C .pgrid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+  .C .pcard { padding: 22px; display: grid; gap: 10px; justify-items: start; } .C .pcard h3 { margin: 0; font: 500 34px "Literata"; color: var(--navy); } .C .pcard p { margin: 0; }
+  .C .ucard { padding: 22px 24px; display: grid; gap: 16px; } .C .ut { font: 500 20px "Literata"; color: var(--navy); }
+  .C .ul { display: flex; justify-content: space-between; font-size: 14.5px; margin-bottom: 6px; } .C .ul span:last-child { font-weight: 700; }
+  .C .meter2 { height: 10px; border-radius: 99px; background: #e3e8ee; overflow: hidden; } .C .meter2 i { display: block; height: 100%; background: var(--g); border-radius: inherit; }
+  .C .meter2.warn i { background: #d4a334; } .C .meter2.full i { background: var(--red); }
+
+  /* C · plans: manage the subscription */
+  .C .psub { display: none !important; } .C .psub.on { display: grid !important; }
+  .C .seg span { cursor: pointer; } .C .seg--sm { display: inline-flex; } .C .seg--sm span { padding: 5px 12px; font-size: 13px; }
+  .C .sgrid { grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+  .C .scard { padding: 20px 22px; display: grid; gap: 4px; }
+  .C .srow { display: grid; grid-template-columns: 150px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule); font-size: 14.5px; } .C .srow > span:first-child { color: var(--sub); }
+  .C .cancel { margin-top: 10px; padding: 14px; border-radius: 12px; background: #fdf6f7; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+  .C .cancel b { display: block; font-size: 14.5px; color: #7a1020; } .C .cancel span:not(.btn) { font-size: 13px; color: var(--sub); } .C .danger { white-space: nowrap; color: var(--red); box-shadow: inset 0 0 0 1.5px #e7b3bb; }
+  .C .inv { display: grid; grid-template-columns: 1.2fr .8fr .8fr .6fr; gap: 10px; align-items: center; padding: 11px 0; border-top: 1px solid var(--rule); font-size: 14px; } .C .inv.th { border-top: 0; font-size: 12.5px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: .06em; }
+  .C .inv .pill { justify-self: start; } .C .dl { color: var(--blue); font-weight: 700; font-size: 13.5px; }
+  /* C · my tasks: each task goes straight to its place in the review */
+  .C .tcols .task { grid-template-columns: 22px 1fr auto auto; }
+  .C .go { padding: 5px 10px; border-radius: 8px; background: var(--navy); color: #fff; font: 700 12.5px/1 "Atkinson Hyperlegible"; cursor: pointer; white-space: nowrap; } .C .go.done { background: var(--gs); color: var(--g3); cursor: default; }
+  .C .crumb { display: flex; gap: 10px; align-items: center; font-size: 14.5px; } .C .back { color: var(--red); font-weight: 700; cursor: pointer; margin-right: 8px; }
+  .C .stabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--rule); } .C .stabs span { flex: 1; text-align: center; padding: 9px 0; border-radius: 9px; font-size: 13.5px; color: var(--sub); } .C .stabs span.on { background: var(--navy); color: #fff; font-weight: 700; }
+  .C .yt { padding: 16px 20px; display: grid; gap: 4px; justify-items: start; border: 2px solid var(--red); box-shadow: none; } .C .yt b { font: 500 20px "Literata"; color: var(--navy); } .C .yt .muted { font-size: 14px; }
+  .C .tr5 { grid-template-columns: 1.6fr 1fr 1.6fr .7fr; } .C .tr.hl { background: #fffaf0; margin: 0 -18px; padding-left: 18px; padding-right: 18px; }
+
+  /* C · my tasks, clearer: the task first, then where it is and when it is due */
+  .C .tcols { gap: 20px; } .C .tcols > div { gap: 12px; }
+  .C .tk { background: #fff; border-radius: 14px; padding: 16px 16px 14px; box-shadow: 0 0 0 1px var(--rule), 0 10px 22px -18px rgb(15 27 39 / .5); display: grid; gap: 10px; }
+  .C .tk-top { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; }
+  .C .tk-c { width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; border: 1.8px solid #c9d2db; }
+  .C .tk-t { font: 600 17.5px/1.3 "Literata"; color: var(--navy); }
+  .C .tk-meta { display: flex; gap: 6px; flex-wrap: wrap; padding-left: 30px; }
+  .C .tk-rev, .C .tk-step { padding: 3px 9px; border-radius: 7px; font: 700 12.5px/1.3 "Atkinson Hyperlegible"; }
+  .C .tk-rev { background: #eef1f4; color: #33424f; } .C .tk-step { background: var(--bs); color: var(--blue); }
+  .C .tk-foot { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px 0 0 30px; border-top: 1px solid var(--rule); }
+  .C .tk-due { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 5px 10px; border-radius: 8px; font: 700 13.5px/1 "Atkinson Hyperlegible"; }
+  .C .tk-due svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .C .d-today { background: var(--as); color: var(--amber); } .C .d-late { background: var(--rose); color: #a3122a; } .C .d-soon { background: #eef1f4; color: #33424f; } .C .d-later { background: #f6f8fa; color: var(--sub); } .C .d-ok { background: var(--gs); color: var(--g3); }
+  .C .tk .av { width: 26px; height: 26px; font-size: 10.5px; }
+  .C .tk .go, .C .tk-done { grid-column: 1 / -1; display: flex; justify-content: center; padding: 10px 12px; border-radius: 9px; font-size: 13.5px; }
+  .C .tk-due { white-space: nowrap; } .C .tk .av { justify-self: end; }
+  .C .tk-done { padding: 8px 12px; border-radius: 9px; background: var(--gs); color: var(--g3); font: 700 13px/1 "Atkinson Hyperlegible"; }
+  .C .tk--done { opacity: .7; padding: 12px 16px; } .C .tk--done .tk-meta, .C .tk--done .tk-foot { display: none; } .C .tk--done .tk-t { text-decoration: line-through; color: #8a96a3; } .C .tk--done .tk-c { background: var(--g); border-color: var(--g); }
+  .C .tg { font-size: 20px !important; }
+
+  /* W2 · every section filled in; the menu scrolls to it */
+  .V .form::after { content: ""; height: 380px; } .V .form { height: 790px; overflow-y: auto; padding-right: 6px; scroll-behavior: smooth; }
+  .V .toc a { cursor: pointer; } .V .toc a i.todo { color: var(--amber); }
+  .V .sec h3 { margin-bottom: 4px; }
+  .V .miss { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--as); color: var(--amber); font-size: 11.5px; }
+  .V .addrow { padding: 9px; border-radius: 9px; border: 1.5px dashed #c9d2db; text-align: center; color: var(--sub); font-size: 13.5px; }
+  .V .trow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; } .V .trow.th { font-size: 12.5px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .V .dgrid { display: grid; grid-template-columns: 180px 1fr 180px 1fr; gap: 8px 12px; align-items: center; font-size: 14px; }
+  .V .fld { display: grid; gap: 5px; margin-bottom: 14px; } .V .fld label { font-size: 13.5px; font-weight: 700; color: #2b3440; } .V .fld label small { font-weight: 400; color: var(--sub); }
+  .V .in { min-height: 40px; padding: 9px 12px; border-radius: 9px; border: 1px solid #cfd7df; font-size: 14.5px; color: var(--ink); background: #fff; }
+  .V .in.ph { color: #8a96a3; }
+  .V .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .V .ch { padding: 8px 12px; border-radius: 10px; border: 1px solid #cfd7df; font-size: 14px; color: var(--ink); background: #fff; }
+  .V .ch.on { border-color: var(--red); background: #fdf1f3; color: var(--red); font-weight: 700; }
+  .V .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .V .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 8px; border-radius: 9px; border: 1px solid #cfd7df; min-height: 40px; }
+  .V .tags span { padding: 3px 9px; border-radius: 99px; background: var(--bs); color: var(--blue); font-size: 13px; font-weight: 700; } .V .tags span.x { background: var(--rose); color: #a3122a; }
+  .V .orow { display: grid; grid-template-columns: 1fr 150px 110px; gap: 8px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 class="t">Basecamp and a new review, <em>sketches</em></h1>
+  <p class="sub0">Each sketch is a full 1440x900 app screen. A and C are two ways to show your reviews, their progress and today's tasks. W1 and W2 are two ways to set up a new review with what the AI needs. C and W1 are clickable: C's side menu opens its other pages; W1 moves through its steps. Names and numbers are made up.</p>
+  <div class="tabs" role="tablist"><button class="on" data-p="A">A · Today first</button><button data-p="C">C · Continue where you left off</button><button data-p="W">W1 · Set up, step by step</button><button data-p="V">W2 · Set up on one page</button></div>
+  <p class="note" data-note></p>
+  <div class="fit"><div class="st">
+
+    <!-- A -->
+    <div class="panel A on" data-panel="A" data-desc="Today's tasks across all your reviews come first, with your daily goal. Below, each review as a card with its eight steps, its next task and its deadline. Starting a new review sits on the right, with what you will be asked.">
+      <div class="bar"><div class="brand"><svg viewBox="0 0 20 26"><path d="M10 1v19M5 6h10M3 11h14M1 16h18" stroke="#eceff2" stroke-width="1.6"/><path d="M10 20l-3 3 3 3 3-3z" fill="#e5566b"/></svg>Ponderis</div><div class="who"><span class="av">AN</span>Ana</div></div>
+      <div class="wrap">
+        <div>
+          <span class="eyebrow">Basecamp</span><h2 class="h">Good morning, Ana</h2>
+          <div class="card today" style="margin-top:18px">
+            <div><b style="font:500 20px Literata;color:#0f1b27">Today</b> <span class="muted" style="font-size:14px"> · 4 tasks in 2 reviews</span>
+              <div class="tlist">
+                <div class="task ok"><i></i><span>Resolve 3 screening conflicts</span><small>PCI versus CABG</small></div>
+                <div class="task"><i></i><span>Fill in the numbers for 3 studies</span><small>PCI versus CABG</small></div>
+                <div class="task"><i></i><span>Screen 120 records <b class="pill p-blue">daily goal</b></span><small>Statins after stroke</small></div>
+                <div class="task"><i></i><span>Read 4 full texts</span><small>Statins after stroke</small></div>
+              </div></div>
+            <div style="display:grid;justify-items:center;gap:6px;align-content:start"><div class="ring" style="--p:45" data-l="54"></div><span class="muted" style="font-size:13px">of 120 records today</span></div>
+          </div>
+          <div class="revs">
+            <div class="card rev"><h3>PCI versus CABG in chronic total occlusion</h3>
+              <div><div class="steps8"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i></div><div class="steplab"><span>Search</span><span>Screen</span><span>Full text</span><b>Data</b><span>Analysis</span><span>Bias</span><span>GRADE</span><span>Write</span></div></div>
+              <div class="next"><span>Next: fill in the numbers for 3 studies</span><span class="btn btn--n btn--sm">Continue</span></div>
+              <div class="meta"><div class="team"><span class="av">AN</span><span class="av av--b">LR</span></div><span class="pill p-amber">Due Dec 12</span></div></div>
+            <div class="card rev"><h3>Statins after ischaemic stroke</h3>
+              <div><div class="steps8"><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="steplab"><span>Search</span><b>Screen</b><span>Full text</span><span>Data</span><span>Analysis</span><span>Bias</span><span>GRADE</span><span>Write</span></div></div>
+              <div class="next"><span>Next: screen 120 records today</span><span class="btn btn--n btn--sm">Continue</span></div>
+              <div class="meta"><div class="team"><span class="av">AN</span><span class="av av--g">MS</span><span class="av av--b">LR</span></div><span class="pill p-grey">No deadline</span></div></div>
+          </div>
+        </div>
+        <div class="side">
+          <div class="new"><h3>Start a new review</h3><p>A few questions so the AI reads your papers the way you would.</p>
+            <ol><li>Your question and its type</li><li>PICOT: who, what, against what, which outcomes</li><li>The studies and the analysis you plan</li><li>What the AI should look for in each paper</li></ol>
+            <span class="btn btn--p">Set up a review →</span></div>
+          <div class="card dl"><b>Coming up</b>
+            <div class="dlrow"><span>Data collection done</span><span class="pill p-amber">Dec 12</span></div>
+            <div class="dlrow"><span>Screening done</span><span class="pill p-grey">Jan 9</span></div>
+            <div class="dlrow"><span>Example review</span><span class="pill p-grey">Practice</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C -->
+    <div class="panel C" data-panel="C" data-desc="An app with a side menu. Basecamp shows the review you worked on last, large, with its progress and today's tasks. Click the menu to see the other pages: All reviews, My tasks, Team and Plans.">
+      <div class="bar"><div class="brand"><svg viewBox="0 0 20 26"><path d="M10 1v19M5 6h10M3 11h14M1 16h18" stroke="#eceff2" stroke-width="1.6"/><path d="M10 20l-3 3 3 3 3-3z" fill="#e5566b"/></svg>Ponderis</div><div class="who"><span class="av">AN</span>Ana</div></div>
+      <div class="shell">
+        <div class="nav"><a class="on" data-v="home">◼ Basecamp</a><a data-v="all">☰ All reviews</a><a data-v="tasks">✓ My tasks <span class="pill p-red" style="margin-left:auto">4</span></a><a data-v="team">◎ Team</a><a data-v="plan">★ Plans</a><span class="btn btn--p new">+ New review</span></div>
+        <div class="main view on" data-view="home">
+          <div><span class="eyebrow">Continue where you left off</span></div>
+          <div class="card hero">
+            <div><span class="pill p-blue">Data collection · step 4 of 8</span><h3>PCI versus CABG in chronic total occlusion</h3><div class="muted" style="font-size:14px">Last edited today at 09:40 by Luis</div>
+              <div class="big"><div><b>24</b><span>studies screened in</span></div><div><b>10</b><span>included</span></div><div><b>7 / 10</b><span>studies with data</span></div></div>
+              <div class="steps8"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i></div>
+              <div style="margin-top:16px;display:flex;gap:10px"><span class="btn btn--n">Continue →</span><span class="btn btn--o">Overview</span></div></div>
+            <div><b style="font:500 18px Literata;color:#0f1b27">Today in this review</b>
+              <div style="display:grid;gap:8px;margin-top:12px">
+                <div class="task ok"><i></i><span>Resolve 3 conflicts</span><small>Ana</small></div>
+                <div class="task"><i></i><span>Fill in the numbers, 3 studies</span><small>Ana</small></div>
+                <div class="task"><i></i><span>Check the AI's values for Trial F</span><small>Luis</small></div></div>
+              <div style="margin-top:12px" class="pill p-amber">Data collection due Dec 12</div></div>
+          </div>
+          <div class="grid3">
+            <div class="card mini"><h4>Statins after ischaemic stroke</h4><div class="steps8"><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="muted" style="font-size:13.5px">Screening · 66 records left today</div><span class="btn btn--o btn--sm">Open</span></div>
+            <div class="card mini"><h4>Example review <span class="pill p-grey">made-up</span></h4><div class="steps8"><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="muted" style="font-size:13.5px">Practice, no deadline</div><span class="btn btn--o btn--sm">Open</span></div>
+            <div class="card mini mini--new"><div style="font:500 30px Literata;color:#b01e32">+</div><b style="color:#0f1b27">Start a new review</b><span style="font-size:13.5px">About 5 minutes of set-up for the AI</span></div>
+          </div>
+        </div>
+        <div class="main view" data-view="all">
+          <div class="vh"><div><span class="eyebrow">All reviews</span><h2 class="h">Every review you are part of</h2></div><span class="btn btn--p">+ New review</span></div>
+          <div class="filters"><span class="pill p-red">In progress · 2</span><span class="pill p-grey">Finished · 1</span><span class="pill p-grey">Archived · 3</span><span class="pill p-grey">Practice · 1</span><span class="srch">Search reviews</span></div>
+          <div class="card tbl">
+            <div class="tr th"><span>Review</span><span>Step</span><span>Progress</span><span>Team</span><span>Deadline</span><span>Edited</span></div>
+            <div class="tr"><span><b>PCI versus CABG in chronic total occlusion</b><small>Intervention · RCTs and cohorts</small></span><span class="pill p-blue">Data collection</span><span><div class="steps8"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i></div></span><span class="team"><span class="av">AN</span><span class="av av--b">LR</span></span><span class="pill p-amber">Dec 12</span><span class="muted">Today</span></div>
+            <div class="tr"><span><b>Statins after ischaemic stroke</b><small>Intervention · RCTs</small></span><span class="pill p-blue">Screening</span><span><div class="steps8"><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i></div></span><span class="team"><span class="av">AN</span><span class="av av--g">MS</span><span class="av av--b">LR</span></span><span class="pill p-grey">Jan 9</span><span class="muted">Yesterday</span></div>
+            <div class="tr"><span><b>Example review</b><small>Practice · made-up data</small></span><span class="pill p-grey">Search</span><span><div class="steps8"><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></span><span class="team"><span class="av">AN</span></span><span class="muted">None</span><span class="muted">6 days ago</span></div>
+            <div class="tr dim"><span><b>Early mobilisation after hip surgery</b><small>Finished · Writing done</small></span><span class="pill p-green">Finished</span><span><div class="steps8"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div></span><span class="team"><span class="av">AN</span><span class="av av--g">MS</span></span><span class="muted">Done</span><span class="muted">Oct 2</span></div>
+          </div>
+        </div>
+        <div class="main view" data-view="tasks">
+          <div class="vh"><div><span class="eyebrow">My tasks</span><h2 class="h">What is on your plate</h2></div><div class="seg"><span class="on">Mine</span><span>Whole team</span></div></div>
+          <div class="tcols"><div><h4 class="tg">Today <span class="pill p-red">4</span></h4><div class="tk tk--done"><div class="tk-top"><i class="tk-c"></i><b class="tk-t">Resolve 3 screening conflicts</b></div><div class="tk-meta"><span class="tk-rev">PCI versus CABG</span><span class="tk-step">Screening</span></div><div class="tk-foot"><span class="tk-due d-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Done today</span><span class="av">AN</span><span class="tk-done">✓ Done</span></div></div><div class="tk"><div class="tk-top"><i class="tk-c"></i><b class="tk-t">Fill in the numbers for 3 studies</b></div><div class="tk-meta"><span class="tk-rev">PCI versus CABG</span><span class="tk-step">Data collection</span></div><div class="tk-foot"><span class="tk-due d-today"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Due today</span><span class="av">AN</span><span class="go" data-go>Go to data collection →</span></div></div><div class="tk"><div class="tk-top"><i class="tk-c"></i><b class="tk-t">Screen 120 records, your daily goal</b></div><div class="tk-meta"><span class="tk-rev">Statins after stroke</span><span class="tk-step">Screening</span></div><div class="tk-foot"><span class="tk-due d-today"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Due today</span><span class="av">AN</span><span class="go" data-go>Go to screening →</span></div></div><div class="tk"><div class="tk-top"><i class="tk-c"></i><b class="tk-t">Read 4 full texts</b></div><div class="tk-meta"><span class="tk-rev">Statins after stroke</span><span class="tk-step">Full text</span></div><div class="tk-foot"><span class="tk-due d-late"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Overdue · was due yesterday</span><span class="av">AN</span><span class="go" data-go>Go to full text →</span></div></div></div><div><h4 class="tg">This week <span class="pill p-grey">3</span></h4><div class="tk"><div class="tk-top"><i class="tk-c"></i><b class="tk-t">Check the AI's values for Trial F</b></div><div class="tk-meta"><span class="tk-rev">PCI versus CABG</span><span class="tk-step">Data collection</span></div><div class="tk-foot"><span class="tk-due d-soon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Due Fri, Nov 20</span><span class="av">AN</span><span class="go" data-go>Go to data collection →</span></div></div><div class="tk"><div class="tk-top"><i class="tk-c"></i><b class="tk-t">Judge risk of bias in 4 studies</b></div><div class="tk-meta"><span class="tk-rev">PCI versus CABG</span><span class="tk-step">Risk of bias</span></div><div class="tk-foot"><span class="tk-due d-soon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Due Fri, Nov 20</span><span class="av">AN</span><span class="go" data-go>Go to risk of bias →</span></div></div><div class="tk"><div class="tk-top"><i class="tk-c"></i><b class="tk-t">Agree on 2 full-text conflicts</b></div><div class="tk-meta"><span class="tk-rev">Statins after stroke</span><span class="tk-step">Full text</span></div><div class="tk-foot"><span class="tk-due d-soon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Due Sat, Nov 21</span><span class="av av--b">LR</span><span class="go" data-go>Go to full text →</span></div></div></div><div><h4 class="tg">Later <span class="pill p-grey">2</span></h4><div class="tk"><div class="tk-top"><i class="tk-c"></i><b class="tk-t">Run the forest plot</b></div><div class="tk-meta"><span class="tk-rev">PCI versus CABG</span><span class="tk-step">Analysis</span></div><div class="tk-foot"><span class="tk-due d-later"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Due Sat, Dec 12</span><span class="av">AN</span><span class="go" data-go>Go to analysis →</span></div></div><div class="tk"><div class="tk-top"><i class="tk-c"></i><b class="tk-t">Rate GRADE for mortality</b></div><div class="tk-meta"><span class="tk-rev">PCI versus CABG</span><span class="tk-step">GRADE</span></div><div class="tk-foot"><span class="tk-due d-later"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Due Sat, Dec 19</span><span class="av">AN</span><span class="go" data-go>Go to grade →</span></div></div><div class="card addt">+ Add a task</div></div></div>
+        </div>
+        <div class="main view" data-view="inrev">
+          <div class="crumb"><span class="back" data-back>← My tasks</span><span class="muted">PCI versus CABG in chronic total occlusion</span><span class="muted">›</span><b>Data collection</b></div>
+          <div class="stabs"><span>Overview</span><span>Screening</span><span>Full text</span><span class="on">Data collection</span><span>Analysis</span><span>Risk of bias</span><span>GRADE</span><span>Writing</span></div>
+          <div class="card yt"><span class="pill p-red">Your task</span><b>Fill in the numbers for 3 studies</b><span class="muted">Opened here from My tasks. The studies still missing numbers are listed first.</span></div>
+          <div class="card tbl">
+            <div class="tr tr5 th"><span>Study</span><span>Status</span><span>AI suggestion</span><span></span></div>
+            <div class="tr tr5 hl"><span><b>Trial F 2017</b><small>page 6 · Table 2</small></span><span class="pill p-amber">Numbers missing</span><span>Events and totals found, check them</span><span class="btn btn--n btn--sm">Fill in →</span></div>
+            <div class="tr tr5 hl"><span><b>Trial G 2018</b><small>page 4 · Figure 2</small></span><span class="pill p-amber">Numbers missing</span><span>Kaplan-Meier curve found</span><span class="btn btn--n btn--sm">Fill in →</span></div>
+            <div class="tr tr5 hl"><span><b>Trial H 2020</b><small>page 5 · Table 3</small></span><span class="pill p-amber">Numbers missing</span><span>Medians found, will convert</span><span class="btn btn--n btn--sm">Fill in →</span></div>
+            <div class="tr tr5 dim"><span><b>Trial A 2009</b><small>7 studies done</small></span><span class="pill p-green">Done</span><span class="muted">—</span><span></span></div>
+          </div>
+        </div>
+        <div class="main view" data-view="team">
+          <div class="vh"><div><span class="eyebrow">Team</span><h2 class="h">People in your reviews</h2></div><span class="btn btn--p">+ Invite a colleague</span></div>
+          <div class="card tbl">
+            <div class="tr tr4 th"><span>Person</span><span>Reviews and roles</span><span>Tasks open</span><span></span></div>
+            <div class="tr tr4"><span class="pp"><span class="av">AN</span><span><b>Ana (you)</b><small>ana@university.edu</small></span></span><span><span class="pill p-blue">PCI vs CABG · owner</span> <span class="pill p-blue">Statins · owner</span></span><span>7</span><span class="muted">—</span></div>
+            <div class="tr tr4"><span class="pp"><span class="av av--b">LR</span><span><b>Luis</b><small>luis@university.edu</small></span></span><span><span class="pill p-grey">PCI vs CABG · screening, 2nd reviewer</span> <span class="pill p-grey">Statins · data</span></span><span>3</span><span class="btn btn--o btn--sm">Manage</span></div>
+            <div class="tr tr4"><span class="pp"><span class="av av--g">MS</span><span><b>Marta</b><small>marta@hospital.org</small></span></span><span><span class="pill p-grey">Statins · risk of bias and GRADE</span></span><span>2</span><span class="btn btn--o btn--sm">Manage</span></div>
+            <div class="tr tr4 dim"><span class="pp"><span class="av av--g">?</span><span><b>Invitation sent</b><small>bruno@university.edu</small></span></span><span><span class="pill p-amber">PCI vs CABG · waiting</span></span><span class="muted">—</span><span class="btn btn--o btn--sm">Resend</span></div>
+          </div>
+        </div>
+        <div class="main view" data-view="plan">
+          <div class="vh"><div><span class="eyebrow">Plans</span><h2 class="h">Your plan</h2></div><div class="seg" data-ptabs><span class="on" data-pt="use">This month</span><span data-pt="sub">Manage my subscription</span></div></div>
+          <div class="pgrid psub on" data-psub="use">
+            <div class="card pcard"><span class="pill p-blue">Current plan</span><h3>Basic</h3><p class="muted">$15 a month · renews on Dec 3</p><span class="btn btn--p">Upgrade to Intermediate</span><p class="muted" style="font-size:13px;margin:0">Adds time-to-event, evidence summaries and the manuscript.</p></div>
+            <div class="card ucard"><b class="ut">This month</b>
+              <div class="um"><div class="ul"><span>Active projects</span><span>2 of 3</span></div><div class="meter2"><i style="width:66%"></i></div></div>
+              <div class="um"><div class="ul"><span>Abstracts screened by the AI</span><span>840 of 2,000</span></div><div class="meter2"><i style="width:42%"></i></div></div>
+              <div class="um"><div class="ul"><span>PDFs read by the AI</span><span>19 of 25</span></div><div class="meter2 warn"><i style="width:76%"></i></div></div>
+              <div class="um"><div class="ul"><span>Colleagues in PCI vs CABG</span><span>1 of 1</span></div><div class="meter2 full"><i style="width:100%"></i></div></div>
+              <p class="muted" style="font-size:13px;margin:4px 0 0">Need more PDFs? A pack of 50 costs $12.</p></div>
+          </div>
+          <div class="sgrid psub" data-psub="sub">
+            <div class="card scard"><b class="ut">Subscription</b>
+              <div class="srow"><span>Plan</span><span><b>Basic</b> · $15 a month</span><span class="btn btn--o btn--sm">Change plan</span></div>
+              <div class="srow"><span>Billing</span><span><span class="seg seg--sm"><span class="on">Monthly</span><span>Yearly, about 30% less</span></span></span><span></span></div>
+              <div class="srow"><span>Next payment</span><span>$15.00 on Dec 3</span><span></span></div>
+              <div class="srow"><span>Payment method</span><span>Card ending 4242 · expires 08/28</span><span class="btn btn--o btn--sm">Update</span></div>
+              <div class="srow"><span>Invoices sent to</span><span>ana@university.edu</span><span class="btn btn--o btn--sm">Change</span></div>
+              <div class="cancel"><div><b>Cancel the subscription</b><span>Your account moves to Free at the end of the month. No project or file is lost.</span></div><span class="btn btn--o btn--sm danger">Cancel subscription</span></div>
+            </div>
+            <div class="card scard"><b class="ut">Invoices</b>
+              <div class="inv th"><span>Date</span><span>Amount</span><span>Status</span><span></span></div>
+              <div class="inv"><span>Nov 3, 2026</span><span>$15.00</span><span class="pill p-green">Paid</span><span class="dl">PDF ↓</span></div>
+              <div class="inv"><span>Oct 3, 2026</span><span>$15.00</span><span class="pill p-green">Paid</span><span class="dl">PDF ↓</span></div>
+              <div class="inv"><span>Sep 18, 2026</span><span>$12.00</span><span class="pill p-green">Paid</span><span class="dl">PDF ↓</span></div>
+              <div class="inv"><span>Sep 3, 2026</span><span>$15.00</span><span class="pill p-green">Paid</span><span class="dl">PDF ↓</span></div>
+              <p class="muted" style="font-size:13px;margin:6px 0 0">Sep 18: extra pack of 50 PDF readings.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- W1 -->
+    <div class="panel W" data-panel="W" data-desc="Pressing Set up a review opens a four-step window. Each step asks one group of things, and on the right a dark card shows the brief the AI will receive, filling in as you answer. Click the steps on the left or Next to move through them.">
+      <div class="bar"><div class="brand"><svg viewBox="0 0 20 26"><path d="M10 1v19M5 6h10M3 11h14M1 16h18" stroke="#eceff2" stroke-width="1.6"/><path d="M10 20l-3 3 3 3 3-3z" fill="#e5566b"/></svg>Ponderis</div><div class="who"><span class="av">AN</span>Ana</div></div>
+      <div class="dim"></div>
+      <div class="modal">
+        <div class="rail"><h4>New review</h4>
+          <div class="rs on" data-s="0"><b>1</b>Your question</div><div class="rs" data-s="1"><b>2</b>PICOT</div><div class="rs" data-s="2"><b>3</b>Studies and analysis</div><div class="rs" data-s="3"><b>4</b>What the AI looks for</div>
+          <p class="muted" style="font-size:13px;margin:14px 0 0">You can change every answer later. The more you fill in, the better the AI reads your papers.</p></div>
+        <div class="body">
+          <div class="pane on" data-pane="0"><span class="eyebrow">Step 1 of 4</span><h3>Your question</h3><p class="lead">A name for the review and the question it answers.</p>
+            <div class="fld"><label>Name</label><div class="in">PCI versus CABG in chronic total occlusion</div></div>
+            <div class="fld"><label>Review question <small>· one sentence</small></label><div class="in">In adults with a coronary chronic total occlusion, does PCI reduce all-cause mortality compared with CABG?</div></div>
+            <div class="fld"><label>Type of review</label><div class="chips"><span class="ch on">Intervention</span><span class="ch">Diagnostic accuracy</span><span class="ch">Prognosis</span><span class="ch">Prevalence</span><span class="ch">Exposure or risk factor</span></div></div>
+            <div class="fld"><label>Protocol <small>· optional</small></label><div class="in ph">PROSPERO number, e.g. CRD42026...</div></div>
+            <div class="foot"><span class="muted" style="font-size:14px">Step 1 of 4</span><span class="btn btn--n" data-next>Next →</span></div></div>
+          <div class="pane" data-pane="1"><span class="eyebrow">Step 2 of 4</span><h3>PICOT</h3><p class="lead">The words that define your question. The AI uses them to screen and to find the right numbers.</p>
+            <div class="g2"><div class="fld"><label>Population</label><div class="tags"><span>adults</span><span>chronic total occlusion</span><span>CTO</span></div></div>
+              <div class="fld"><label>Intervention</label><div class="tags"><span>PCI</span><span>percutaneous coronary intervention</span></div></div>
+              <div class="fld"><label>Comparator</label><div class="tags"><span>CABG</span><span>coronary artery bypass</span></div></div>
+              <div class="fld"><label>Time <small>· follow-up</small></label><div class="in">At least 12 months</div></div></div>
+            <div class="fld"><label>Outcomes</label>
+              <div class="orow"><div class="in">All-cause mortality</div><div class="in">Primary</div><div class="in">Binary</div></div>
+              <div class="orow"><div class="in">MACCE</div><div class="in">Secondary</div><div class="in">Binary</div></div>
+              <div class="orow"><div class="in">Survival over time</div><div class="in">Secondary</div><div class="in">Time to event</div></div></div>
+            <div class="foot"><span class="btn btn--o" data-prev>← Back</span><span class="btn btn--n" data-next>Next →</span></div></div>
+          <div class="pane" data-pane="2"><span class="eyebrow">Step 3 of 4</span><h3>Studies and analysis</h3><p class="lead">Which studies count, and the meta-analysis you plan. It decides which numbers the AI collects.</p>
+            <div class="fld"><label>Study designs to include</label><div class="chips"><span class="ch on">Randomised trials</span><span class="ch on">Cohort studies</span><span class="ch">Case-control</span><span class="ch">Cross-sectional</span><span class="ch">Single-arm</span></div></div>
+            <div class="fld"><label>Leave out</label><div class="tags"><span class="x">case reports</span><span class="x">reviews</span><span class="x">children</span><span class="x">animal studies</span></div></div>
+            <div class="fld"><label>Meta-analysis</label><div class="chips"><span class="ch on">Two groups compared</span><span class="ch">Single proportions</span><span class="ch on">Hazard ratios from curves</span><span class="ch">Diagnostic accuracy</span></div></div>
+            <div class="g2"><div class="fld"><label>Main effect measure</label><div class="chips"><span class="ch on">Risk ratio</span><span class="ch">Odds ratio</span><span class="ch">Mean difference</span></div></div>
+              <div class="fld"><label>Planned subgroups</label><div class="tags"><span>diabetes</span><span>multivessel disease</span></div></div></div>
+            <div class="foot"><span class="btn btn--o" data-prev>← Back</span><span class="btn btn--n" data-next>Next →</span></div></div>
+          <div class="pane" data-pane="3"><span class="eyebrow">Step 4 of 4</span><h3>What the AI looks for</h3><p class="lead">How the AI reads each paper: the values to pull out and the rules it follows.</p>
+            <div class="fld"><label>Values to pull from each study</label><div class="chips"><span class="ch on">Events and totals</span><span class="ch on">Means and SDs</span><span class="ch on">Hazard ratio with CI</span><span class="ch on">Kaplan-Meier figure</span><span class="ch">Medians and IQR</span><span class="ch on">Follow-up length</span><span class="ch on">Baseline characteristics</span></div></div>
+            <div class="fld"><label>When a paper reports several time points</label><div class="chips"><span class="ch on">Use the longest follow-up</span><span class="ch">Use the time closest to 12 months</span><span class="ch">Ask me</span></div></div>
+            <div class="fld"><label>Definitions the AI should follow</label><div class="in">MACCE = death, myocardial infarction, stroke or repeat revascularisation.</div></div>
+            <div class="fld"><label>Languages and years</label><div class="g2"><div class="in">English, Portuguese, Spanish</div><div class="in">2000 to 2026</div></div></div>
+            <div class="foot"><span class="btn btn--o" data-prev>← Back</span><span class="btn btn--p">Create the review →</span></div></div>
+        </div>
+        <div class="brief"><h4>The AI's brief</h4><p>This is what the AI receives before it reads any paper. It fills in as you answer.</p>
+          <div class="bl"><em>Question</em><span>PCI versus CABG in adults with a CTO; all-cause mortality. Intervention review.</span></div>
+          <div class="bl"><em>Population</em><span data-b="1">adults · chronic total occlusion · CTO</span></div>
+          <div class="bl"><em>Compare</em><span data-b="1">PCI against CABG</span></div>
+          <div class="bl"><em>Outcomes</em><span data-b="1">Mortality (primary, binary) · MACCE · survival over time</span></div>
+          <div class="bl"><em>Studies</em><span data-b="2">Randomised trials and cohorts; no case reports, reviews, children</span></div>
+          <div class="bl"><em>Pull out</em><span data-b="3">Events and totals, HR with CI, KM figures, follow-up; longest follow-up</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- W2 -->
+    <div class="panel V" data-panel="V" data-desc="The same questions on one page, in six sections you can fill in any order. Click the menu on the left (or scroll the middle) to see every section. The red-bordered card on the right shows how ready the AI brief is and what is still missing.">
+      <div class="bar"><div class="brand"><svg viewBox="0 0 20 26"><path d="M10 1v19M5 6h10M3 11h14M1 16h18" stroke="#eceff2" stroke-width="1.6"/><path d="M10 20l-3 3 3 3 3-3z" fill="#e5566b"/></svg>Ponderis</div><div class="who"><span class="av">AN</span>Ana</div></div>
+      <div class="wrap">
+        <div class="toc"><span class="eyebrow" style="margin:6px 12px 10px">New review</span><a class="on" data-sec="q">Question <i>✓</i></a><a data-sec="p">PICOT <i>✓</i></a><a data-sec="s">Studies <i>✓</i></a><a data-sec="a">Analysis <i class="todo">!</i></a><a data-sec="ai">For the AI <i class="todo">!</i></a><a data-sec="t">Team and dates</a></div>
+        <div class="form" data-form>
+          <div class="card sec" id="sec-q"><h3>1 · Question</h3><p>A name for the review and the question it answers.</p>
+            <div class="fld"><label>Name</label><div class="in">PCI versus CABG in chronic total occlusion</div></div>
+            <div class="fld"><label>Review question <small>· one sentence</small></label><div class="in">In adults with a coronary chronic total occlusion, does PCI reduce all-cause mortality compared with CABG?</div></div>
+            <div class="fld"><label>Type of review</label><div class="chips"><span class="ch on">Intervention</span><span class="ch">Diagnostic accuracy</span><span class="ch">Prognosis</span><span class="ch">Prevalence</span><span class="ch">Exposure or risk factor</span></div></div>
+            <div class="fld"><label>Protocol <small>· optional</small></label><div class="in ph">PROSPERO number, e.g. CRD42026...</div></div></div>
+          <div class="card sec" id="sec-p"><h3>2 · PICOT</h3><p>The words that define your question. The AI uses them to screen and to find the right numbers.</p>
+            <div class="g2"><div class="fld"><label>Population</label><div class="tags"><span>adults</span><span>chronic total occlusion</span><span>CTO</span></div></div>
+              <div class="fld"><label>Intervention</label><div class="tags"><span>PCI</span><span>percutaneous coronary intervention</span></div></div>
+              <div class="fld"><label>Comparator</label><div class="tags"><span>CABG</span><span>coronary artery bypass</span></div></div>
+              <div class="fld"><label>Time <small>· follow-up</small></label><div class="in">At least 12 months</div></div></div>
+            <div class="fld"><label>Outcomes <small>· name, role and type of data</small></label>
+              <div class="orow"><div class="in">All-cause mortality</div><div class="in">Primary</div><div class="in">Binary</div></div>
+              <div class="orow"><div class="in">MACCE</div><div class="in">Secondary</div><div class="in">Binary</div></div>
+              <div class="orow"><div class="in">Survival over time</div><div class="in">Secondary</div><div class="in">Time to event</div></div>
+              <div class="addrow">+ Add an outcome</div></div></div>
+          <div class="card sec" id="sec-s"><h3>3 · Studies</h3><p>Which studies count. The AI screens against these rules and tells you which one a record breaks.</p>
+            <div class="fld"><label>Study designs to include</label><div class="chips"><span class="ch on">Randomised trials</span><span class="ch on">Cohort studies</span><span class="ch">Case-control</span><span class="ch">Cross-sectional</span><span class="ch">Single-arm</span></div></div>
+            <div class="fld"><label>Leave out</label><div class="tags"><span class="x">case reports</span><span class="x">reviews</span><span class="x">children</span><span class="x">animal studies</span><span class="x">conference abstracts</span></div></div>
+            <div class="g2"><div class="fld"><label>Languages</label><div class="in">English, Portuguese, Spanish</div></div><div class="fld"><label>Years</label><div class="in">2000 to 2026</div></div>
+              <div class="fld"><label>Minimum sample size <small>· optional</small></label><div class="in">20 patients per group</div></div><div class="fld"><label>Setting <small>· optional</small></label><div class="in ph">e.g. hospital, primary care</div></div></div></div>
+          <div class="card sec" id="sec-a"><h3>4 · Analysis</h3><p>The meta-analysis you plan. It decides which numbers the AI collects and how the forest plot is set up.</p>
+            <div class="fld"><label>Meta-analysis</label><div class="chips"><span class="ch on">Two groups compared</span><span class="ch">Single proportions</span><span class="ch on">Hazard ratios from curves</span><span class="ch">Diagnostic accuracy</span></div></div>
+            <div class="g2"><div class="fld"><label>Main effect measure <b class="miss">not chosen</b></label><div class="chips"><span class="ch">Risk ratio</span><span class="ch">Odds ratio</span><span class="ch">Mean difference</span></div></div>
+              <div class="fld"><label>Model</label><div class="chips"><span class="ch on">Random effects</span><span class="ch">Common effect</span></div></div></div>
+            <div class="g2"><div class="fld"><label>Planned subgroups</label><div class="tags"><span>diabetes</span><span>multivessel disease</span></div></div>
+              <div class="fld"><label>Sensitivity analyses</label><div class="chips"><span class="ch on">Leave-one-out</span><span class="ch on">Without high risk of bias</span></div></div></div>
+            <div class="fld"><label>Risk-of-bias tool</label><div class="chips"><span class="ch on">RoB 2 for trials</span><span class="ch on">ROBINS-I for cohorts</span><span class="ch">Newcastle-Ottawa</span></div></div></div>
+          <div class="card sec" id="sec-ai"><h3>5 · For the AI</h3><p>How the AI reads each paper: the values it pulls out and the rules it follows. Every value it finds comes with the sentence and the page.</p>
+            <div class="fld"><label>Values to pull from each study <b class="miss">not chosen</b></label><div class="chips"><span class="ch">Events and totals</span><span class="ch">Means and SDs</span><span class="ch">Hazard ratio with CI</span><span class="ch">Kaplan-Meier figure</span><span class="ch">Medians and IQR</span><span class="ch">Follow-up length</span><span class="ch">Baseline characteristics</span><span class="ch">Adverse events</span></div></div>
+            <div class="fld"><label>When a paper reports several time points</label><div class="chips"><span class="ch on">Use the longest follow-up</span><span class="ch">Use the time closest to 12 months</span><span class="ch">Ask me</span></div></div>
+            <div class="fld"><label>Definitions the AI should follow</label><div class="in">MACCE = death, myocardial infarction, stroke or repeat revascularisation.</div></div>
+            <div class="g2"><div class="fld"><label>Words to highlight in abstracts</label><div class="tags"><span>propensity</span><span>long-term</span></div></div>
+              <div class="fld"><label>When the AI is unsure</label><div class="chips"><span class="ch on">Flag it for me</span><span class="ch">Leave it blank</span></div></div></div></div>
+          <div class="card sec" id="sec-t"><h3>6 · Team and dates</h3><p>Who works on the review, what each person does and by when. You can skip this and work alone.</p>
+            <div class="trow th"><span>Colleague</span><span>Role</span><span></span></div>
+            <div class="trow"><div class="in">luis@university.edu</div><div class="in">Screening, second reviewer</div><span class="btn btn--o btn--sm">Remove</span></div>
+            <div class="trow"><div class="in ph">email of a colleague</div><div class="in ph">Choose a role</div><span class="btn btn--n btn--sm">Invite</span></div>
+            <div class="fld" style="margin-top:10px"><label>Deadlines <small>· optional</small></label>
+              <div class="dgrid"><span>Screening done</span><div class="in">Nov 28</div><span>Data collection done</span><div class="in">Dec 12</div><span>Analysis and GRADE</span><div class="in">Dec 19</div><span>Manuscript</span><div class="in ph">Pick a date</div></div></div>
+            <div class="fld"><label>Daily screening goal</label><div class="in">120 records a day</div></div></div>
+        </div>
+        <div class="ai"><span class="eyebrow">For the AI</span><h4>Brief 72% ready</h4><div class="meter"><i></i></div>
+          <div class="ail"><div class="ok"><span>✓</span><span>Question and review type</span></div><div class="ok"><span>✓</span><span>Population, intervention, comparator</span></div><div class="ok"><span>✓</span><span>Outcomes with their type</span></div><div class="ok"><span>✓</span><span>Study designs</span></div><div class="no"><span>!</span><span>Effect measure not chosen</span></div><div class="no"><span>!</span><span>Values to pull not chosen</span></div></div>
+          <p class="muted" style="font-size:13.5px;margin:0">You can create the review now and finish this later; the AI will ask for what is missing.</p>
+          <span class="btn btn--p">Create the review →</span></div>
+      </div>
+    </div>
+
+  </div></div>
+</div>
+<script>
+(function () {
+  var fit = document.querySelector(".fit"), st = document.querySelector(".st"), note = document.querySelector("[data-note]");
+  function scale() { st.style.setProperty("--k", fit.clientWidth / 1440); } scale(); addEventListener("resize", scale);
+  function show(p) { document.querySelectorAll(".tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === p); }); document.querySelectorAll(".panel").forEach(function (x) { x.classList.toggle("on", x.dataset.panel === p); if (x.dataset.panel === p) note.textContent = x.dataset.desc; }); }
+  document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.p); }); });
+  show("A");
+
+  // C: the side menu opens its pages
+  var C = document.querySelector(".C");
+  C.querySelectorAll(".nav a[data-v]").forEach(function (a) { a.addEventListener("click", function () {
+    C.querySelectorAll(".nav a").forEach(function (x) { x.classList.toggle("on", x === a); });
+    C.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("on", v.dataset.view === a.dataset.v); });
+  }); });
+
+  // C: plans sub-pages; a task's Go opens the review at that step
+  C.querySelectorAll("[data-pt]").forEach(function (t) { t.addEventListener("click", function () {
+    C.querySelectorAll("[data-pt]").forEach(function (x) { x.classList.toggle("on", x === t); });
+    C.querySelectorAll("[data-psub]").forEach(function (v) { v.classList.toggle("on", v.dataset.psub === t.dataset.pt); });
+  }); });
+  function view(v) { C.querySelectorAll(".view").forEach(function (x) { x.classList.toggle("on", x.dataset.view === v); }); }
+  C.querySelectorAll("[data-go]").forEach(function (g) { g.addEventListener("click", function () { view("inrev"); }); });
+  C.querySelector("[data-back]").addEventListener("click", function () { view("tasks"); });
+
+  // W2: the menu scrolls to each section and follows the scroll
+  var V = document.querySelector(".V"), form = V.querySelector("[data-form]");
+  V.querySelectorAll(".toc a[data-sec]").forEach(function (a) { a.addEventListener("click", function () {
+    var t = V.querySelector("#sec-" + a.dataset.sec); form.scrollTop = t.offsetTop - form.offsetTop - 4;
+  }); });
+  form.addEventListener("scroll", function () {
+    var cur = null; V.querySelectorAll(".sec").forEach(function (sec) { if (sec.offsetTop - form.offsetTop - form.scrollTop < 120) cur = sec.id.slice(4); });
+    V.querySelectorAll(".toc a[data-sec]").forEach(function (a) { a.classList.toggle("on", a.dataset.sec === cur); });
+  });
+  // W1: the four steps, with the brief filling in as you go
+  var W = document.querySelector(".W"), cur = 0;
+  function step(i) {
+    cur = Math.max(0, Math.min(3, i));
+    W.querySelectorAll(".rs").forEach(function (r, j) { r.classList.toggle("on", j === cur); r.classList.toggle("done", j < cur); r.querySelector("b").textContent = j < cur ? "✓" : j + 1; });
+    W.querySelectorAll(".pane").forEach(function (p, j) { p.classList.toggle("on", j === cur); });
+    W.querySelectorAll("[data-b]").forEach(function (b) { b.classList.toggle("empty", +b.dataset.b > cur); });
+  }
+  W.querySelectorAll(".rs").forEach(function (r) { r.addEventListener("click", function () { step(+r.dataset.s); }); });
+  W.querySelectorAll("[data-next]").forEach(function (b) { b.addEventListener("click", function () { step(cur + 1); }); });
+  W.querySelectorAll("[data-prev]").forEach(function (b) { b.addEventListener("click", function () { step(cur - 1); }); });
+  step(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time sketches</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0f1b27; --ink:#16212c; --sub:#52606d; --red:#b01e32; --rose:#fde8eb; --g:#2f9e63; --g3:#1e7a47; --gs:#e3f5ec; --blue:#1f4f86; --bs:#e6eef8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eceff2; color: var(--ink); font: 400 16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font: 400 46px/1.05 "Instrument Serif", serif; margin: 0 0 6px; } h1 em { color: var(--red); }
+  .sub { color: var(--sub); margin: 0; }
+  .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; margin-top: 56px; padding-top: 40px; border-top: 1px solid #d6dde4; }
+  .lab { font: 600 13px/1 "Instrument Sans"; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+  .row h2 { font: 400 38px/1.05 "Instrument Serif", serif; margin: 10px 0 0; } .row h2 em { color: var(--red); }
+  .row p { color: #33424f; margin: 12px 0 0; }
+  .row button { margin-top: 18px; border: 1px solid rgb(15 27 39 / .25); background: #fff; border-radius: 10px; font: 600 14px "Instrument Sans"; padding: 10px 16px; cursor: pointer; }
+  .card { position: relative; border-radius: 20px; background: #fff; height: 540px; padding: 22px; box-shadow: 0 30px 60px -30px rgb(15 27 39 / .45), 0 0 0 1px rgb(15 27 39 / .06); overflow: hidden; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .head b { font: 400 22px/1.1 "Instrument Serif"; } .head small { color: var(--sub); font-size: 12.5px; }
+  .key { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; color: #33424f; }
+  .key span { display: inline-flex; align-items: center; gap: 6px; } .key i { width: 12px; height: 12px; border-radius: 4px; }
+  .tag { position: absolute; left: 22px; bottom: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: var(--gs); color: var(--g3); font: 600 14.5px/1 "Instrument Sans"; opacity: 0; transform: translateY(6px); transition: .5s; }
+  .done .tag { opacity: 1; transform: none; }
+
+  /* 1 · the calendar */
+  .cal-h, .cal { margin-left: 52px; }
+  .cal-h { margin-top: 16px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; font: 600 11px "Instrument Sans"; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
+  .cal { position: relative; height: 336px; margin-top: 6px; }
+  .wk { position: absolute; left: -52px; width: 48px; font: 600 11px/50px "Instrument Sans"; letter-spacing: .05em; text-transform: uppercase; color: #8396aa; }
+  .bg, .cell { position: absolute; width: calc((100% - 24px) / 5); height: 50px; border-radius: 9px; }
+  .bg { background: #f6f8fa; box-shadow: inset 0 0 0 1px #edf0f4; }
+  .cell { padding: 6px 9px; display: flex; flex-direction: column; justify-content: center; font: 500 12.5px/1.15 "Instrument Sans"; white-space: nowrap; overflow: hidden; opacity: 0; transform: scale(.85);
+    transition: left .8s cubic-bezier(.6,0,.25,1), top .8s cubic-bezier(.6,0,.25,1), opacity .4s, transform .45s cubic-bezier(.34,1.4,.64,1); }
+  .cell small { font-size: 9.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; opacity: .75; margin-bottom: 2px; }
+  .cell.on { opacity: 1; transform: none; }
+  .cell.w { background: var(--bs); color: var(--blue); }
+  .cell.x { background: var(--rose); color: #a3122a; box-shadow: inset 0 0 0 1px rgb(176 30 50 / .2); }
+  .cell.x.pulse { animation: pulse .9s ease-in-out 2; } @keyframes pulse { 50% { box-shadow: inset 0 0 0 2px var(--red); } }
+  .cell.x.gone { opacity: 0; transform: scale(.4) rotate(-4deg); }
+  .cell.fin { background: var(--navy); color: #fff; } .cell.fin small { color: #8be0b2; opacity: 1; }
+  .cell.back { color: var(--g3); background: repeating-linear-gradient(135deg, rgb(47 158 99 / .12) 0 7px, transparent 7px 14px); box-shadow: inset 0 0 0 1.5px rgb(47 158 99 / .45); }
+  .cell.ghost { background: transparent; color: var(--red); border: 1.5px dashed rgb(176 30 50 / .5); }
+
+  /* 2 · the to-do list */
+  .todo { list-style: none; margin: 14px 0 0; padding: 0; display: grid; }
+  .todo li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; height: 29px; margin-bottom: 3px; padding: 0 12px; border-radius: 9px; font-size: 14px; overflow: hidden;
+    transition: height .5s cubic-bezier(.6,0,.25,1), margin .5s, opacity .4s, background .3s; }
+  .todo li i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #c9d2db; }
+  .todo li em { font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; }
+  .todo .w { background: #f6f8fa; } .todo .w em { background: var(--bs); color: var(--blue); }
+  .todo .x { background: #fff5f6; } .todo .x em { background: var(--rose); color: #a3122a; }
+  .todo .x span { background: linear-gradient(var(--red), var(--red)) no-repeat 0 55% / 0 1.5px; transition: background-size .45s; }
+  .todo .x.cut span { background-size: 100% 1.5px; color: #a8b3be; }
+  .todo .x.gone { height: 0; margin-bottom: 0; opacity: 0; }
+  .todo .w.ok i { background: var(--g); border-color: var(--g); }
+  .todo .fin { background: var(--navy); color: #fff; } .todo .fin em { background: #8be0b2; color: var(--navy); }
+  .left { position: absolute; right: 22px; top: 24px; font-size: 13px; color: var(--sub); } .left b { font: 400 26px/1 "Instrument Serif"; color: var(--ink); margin-right: 4px; transition: color .3s; } .left.small b { color: var(--g3); }
+
+  /* 3 · two tracks */
+  .tracks { margin-top: 26px; display: grid; gap: 30px; }
+  .trk p { margin: 0 0 8px; display: flex; justify-content: space-between; font: 600 14px "Instrument Sans"; }
+  .trk p span { font-weight: 500; color: var(--sub); font-size: 13px; transition: color .3s; }
+  .lane { position: relative; height: 46px; border-radius: 10px; background: #f6f8fa; box-shadow: inset 0 0 0 1px #edf0f4; overflow: hidden; }
+  .blk { position: absolute; top: 6px; bottom: 6px; border-radius: 7px; display: grid; place-items: center; font: 600 11px "Instrument Sans"; white-space: nowrap; overflow: hidden; transform-origin: left center; transform: scaleX(0); transition: transform .35s ease-out; }
+  .blk.on { transform: none; }
+  .blk.w { background: var(--bs); color: var(--blue); } .blk.x { background: var(--rose); color: #a3122a; }
+  .flag { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--navy); opacity: 0; transition: opacity .3s; } .flag.on { opacity: 1; }
+  .flag::after { content: ""; position: absolute; left: 3px; top: 4px; border: 7px solid transparent; border-left: 11px solid var(--g); }
+  .trk.win p span { color: var(--g3); }
+  .axis { margin-top: 8px; display: flex; justify-content: space-between; font-size: 12px; color: #8396aa; }
+  .sooner { margin-top: 26px; position: relative; height: 54px; }
+  .sooner .br { position: absolute; top: 10px; height: 2px; background: var(--g); transform-origin: left; transform: scaleX(0); transition: transform .8s cubic-bezier(.22,1,.36,1); }
+  .sooner .br::before, .sooner .br::after { content: ""; position: absolute; top: -6px; width: 2px; height: 14px; background: var(--g); } .sooner .br::before { left: 0; } .sooner .br::after { right: 0; }
+  .sooner b { position: absolute; top: 22px; font: 400 22px "Instrument Serif"; color: var(--g3); opacity: 0; transition: opacity .4s .5s; }
+  .done .sooner .br { transform: none; } .done .sooner b { opacity: 1; }
+
+  /* mix · the to-do list with its days, and the finish on a six-week strip */
+  .mx-h { display: flex; justify-content: space-between; align-items: baseline; }
+  .mx-h b { font: 400 22px/1.1 "Instrument Serif"; } .mx-days { font-size: 13px; color: var(--sub); } .mx-days b { font: 400 28px/1 "Instrument Serif"; color: var(--ink); margin-right: 4px; transition: color .3s; } .mx-days.small b { color: var(--g3); }
+  .mx { list-style: none; margin: 12px 0 0; padding: 0; }
+  .mx li { display: grid; grid-template-columns: 20px 1fr auto 58px; align-items: center; gap: 10px; height: 25px; margin-bottom: 2px; padding: 0 10px; border-radius: 7px; font-size: 13px; overflow: hidden; opacity: 0;
+    transition: height .5s cubic-bezier(.6,0,.25,1), margin .5s, opacity .4s, background .3s; }
+  .mx li.on { opacity: 1; }
+  .mx li i { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #c9d2db; transition: .3s; }
+  .mx li .d { display: flex; gap: 3px; } .mx li .d u { width: 11px; height: 11px; border-radius: 3px; text-decoration: none; }
+  .mx li em { font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-align: center; padding: 3px 0; border-radius: 99px; }
+  .mx .w { background: #f6f8fa; } .mx .w u { background: #9db8d8; } .mx .w em { background: var(--bs); color: var(--blue); }
+  .mx .x { background: #fff5f6; } .mx .x u { background: #e88a98; } .mx .x em { background: var(--rose); color: #a3122a; }
+  .mx .x span { background: linear-gradient(var(--red), var(--red)) no-repeat 0 55% / 0 1.5px; transition: background-size .45s; }
+  .mx .x.cut span { background-size: 100% 1.5px; color: #a8b3be; } .mx .x.cut u { opacity: .3; }
+  .mx .x.gone { height: 0; margin-bottom: 0; opacity: 0; }
+  .mx .w.ok i { background: var(--g); border-color: var(--g); }
+  .strip { position: absolute; left: 22px; right: 22px; bottom: 64px; }
+  .strip p { margin-bottom: 14px !important; }
+  .strip p { margin: 0 0 6px; display: flex; justify-content: space-between; font-size: 12.5px; color: var(--sub); } .strip p b { color: var(--ink); font-weight: 600; transition: color .3s; } .strip.small p b { color: var(--g3); }
+  .weeks { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; height: 34px; }
+  .weeks span { border-radius: 7px; background: #f3f5f8; display: grid; place-items: center; font: 600 11px "Instrument Sans"; color: #8396aa; letter-spacing: .04em; transition: background .4s, color .4s; }
+  .weeks span.used { background: #dfe7f1; color: var(--blue); }
+  .weeks span.back { color: var(--g3); background: repeating-linear-gradient(135deg, rgb(47 158 99 / .14) 0 7px, transparent 7px 14px); box-shadow: inset 0 0 0 1.5px rgb(47 158 99 / .45); }
+  .weeks .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: linear-gradient(90deg, rgb(31 79 134 / .16), rgb(31 79 134 / .3)); pointer-events: none; transition: width 1s cubic-bezier(.6,0,.25,1), background .4s; }
+  .strip.small .weeks .fill { background: linear-gradient(90deg, rgb(47 158 99 / .14), rgb(47 158 99 / .3)); }
+  .weeks .mk { position: absolute; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--navy); border: 3px solid #fff; box-shadow: 0 4px 10px -3px rgb(15 27 39 / .5); display: grid; place-items: center; transition: left 1s cubic-bezier(.6,0,.25,1), background .4s; z-index: 2; }
+  .weeks .mk::after { content: ""; width: 8px; height: 4px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+  .strip.small .weeks .mk { background: var(--g); }
+
+  /* mix B · list beside a small calendar */
+  .m2 { display: grid; grid-template-columns: 1fr 1.05fr; gap: 16px; margin-top: 12px; }
+  .m2 ol { list-style: none; margin: 0; padding: 0; }
+  .m2 li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: center; height: 26px; margin-bottom: 2px; padding: 0 8px; border-radius: 7px; font-size: 12.5px; white-space: nowrap; overflow: hidden; opacity: 0; transition: height .5s, margin .5s, opacity .4s; }
+  .m2 li.on { opacity: 1; } .m2 li b { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; font: 600 10.5px "Instrument Sans"; }
+  .m2 li.w { background: #f6f8fa; } .m2 li.w b { background: var(--bs); color: var(--blue); } .m2 li.x { background: #fff5f6; } .m2 li.x b { background: var(--rose); color: #a3122a; }
+  .m2 li.x span { background: linear-gradient(var(--red), var(--red)) no-repeat 0 55% / 0 1.5px; transition: background-size .45s; } .m2 li.x.cut span { background-size: 100% 1.5px; color: #a8b3be; }
+  .m2 li.x.gone { height: 0; margin: 0; opacity: 0; } .m2 li.w.ok b { background: var(--g); color: #fff; }
+  .m2c { position: relative; } .m2c .hd { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font: 600 10px "Instrument Sans"; letter-spacing: .06em; color: var(--sub); text-transform: uppercase; margin: 0 0 4px 34px; }
+  .m2g { position: relative; margin-left: 34px; height: 300px; }
+  .m2g .wl { position: absolute; left: -34px; font: 600 10px/44px "Instrument Sans"; color: #8396aa; text-transform: uppercase; }
+  .m2g .c { position: absolute; height: 44px; border-radius: 7px; display: grid; place-items: center; font: 600 12px "Instrument Sans"; transition: left .8s cubic-bezier(.6,0,.25,1), top .8s cubic-bezier(.6,0,.25,1), opacity .35s, transform .4s cubic-bezier(.34,1.4,.64,1); }
+  .m2g .c.bg { background: #f6f8fa; box-shadow: inset 0 0 0 1px #edf0f4; }
+  .m2g .c.d { opacity: 0; transform: scale(.7); } .m2g .c.d.on { opacity: 1; transform: none; }
+  .m2g .c.w { background: var(--bs); color: var(--blue); } .m2g .c.x { background: var(--rose); color: #a3122a; }
+  .m2g .c.x.pulse { animation: pulse .9s ease-in-out 2; } .m2g .c.x.gone { opacity: 0; transform: scale(.3); }
+  .m2g .c.fin { background: var(--navy); color: #8be0b2; }
+  .m2g .c.back { color: var(--g3); font-size: 10px; background: repeating-linear-gradient(135deg, rgb(47 158 99 / .14) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1.5px rgb(47 158 99 / .45); }
+  .m2s { margin-top: 10px; display: flex; justify-content: space-between; font-size: 12.5px; color: var(--sub); } .m2s b { color: var(--ink); } .done .m2s b { color: var(--g3); }
+
+  /* mix C · the calendar hands its chores to Ponderis */
+  .m3g { position: relative; margin: 8px 0 0 40px; height: 258px; }
+  .m3g .wl { position: absolute; left: -40px; font: 600 10px/38px "Instrument Sans"; color: #8396aa; text-transform: uppercase; }
+  .m3g .c { position: absolute; height: 38px; border-radius: 8px; padding: 0 8px; display: flex; align-items: center; font: 500 11.5px/1.1 "Instrument Sans"; white-space: nowrap; overflow: hidden; transition: left .8s cubic-bezier(.6,0,.25,1), top .8s cubic-bezier(.6,0,.25,1), opacity .4s, transform .5s cubic-bezier(.5,0,.3,1); }
+  .m3g .c.bg { background: #f6f8fa; box-shadow: inset 0 0 0 1px #edf0f4; }
+  .m3g .c.d { opacity: 0; } .m3g .c.d.on { opacity: 1; }
+  .m3g .c.w { background: var(--bs); color: var(--blue); } .m3g .c.x { background: var(--rose); color: #a3122a; }
+  .m3g .c.x.fly { transform: translateY(260px) scale(.5); opacity: 0; }
+  .m3g .c.fin { background: var(--navy); color: #fff; font-weight: 600; }
+  .m3g .c.back { color: var(--g3); background: repeating-linear-gradient(135deg, rgb(47 158 99 / .14) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1.5px rgb(47 158 99 / .45); }
+  .m3p { position: absolute; left: 22px; right: 22px; bottom: 62px; height: 132px; border-radius: 14px; border: 1.5px dashed #c9d2db; padding: 10px 14px; transition: border-color .4s, background .4s; }
+  .m3p.lit { border: 1.5px solid var(--g); background: #f6fcf8; }
+  .m3p p { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; font: 600 13px "Instrument Sans"; color: var(--navy); } .m3p p img { width: 18px; height: 18px; }
+  .m3p ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .m3p li { padding: 4px 10px 4px 8px; border-radius: 99px; background: var(--gs); color: var(--g3); font: 600 11.5px "Instrument Sans"; opacity: 0; transform: translateY(8px) scale(.9); transition: .35s; }
+  .m3p li::before { content: "✓ "; } .m3p li.on { opacity: 1; transform: none; }
+
+  /* mix D · a timeline per task */
+  .gt-h { display: grid; grid-template-columns: 170px 1fr; margin-top: 12px; }
+  .gt-h div { display: grid; grid-template-columns: repeat(6, 1fr); font: 600 10.5px "Instrument Sans"; letter-spacing: .05em; text-transform: uppercase; color: var(--sub); }
+  .gt { position: relative; margin-top: 6px; }
+  .gt .cols { position: absolute; left: 170px; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr); pointer-events: none; }
+  .gt .cols i { border-left: 1px dashed #e3e8ee; } .gt .cols i.back { background: repeating-linear-gradient(135deg, rgb(47 158 99 / .1) 0 6px, transparent 6px 12px); transition: background .4s; }
+  .gt .r { position: relative; display: grid; grid-template-columns: 170px 1fr; align-items: center; height: 25px; margin-bottom: 2px; font-size: 12.5px; white-space: nowrap; overflow: hidden; transition: height .5s cubic-bezier(.6,0,.25,1), margin .5s, opacity .4s; }
+  .gt .r > span { padding-left: 2px; overflow: hidden; text-overflow: ellipsis; }
+  .gt .r .tr { position: relative; height: 100%; }
+  .gt .r .b { position: absolute; top: 5px; bottom: 5px; border-radius: 5px; transform-origin: left center; transform: scaleX(0); transition: transform .35s ease-out, left .8s cubic-bezier(.6,0,.25,1); }
+  .gt .r.on .b { transform: none; }
+  .gt .r.w .b { background: #7fa3cf; } .gt .r.x .b { background: #e88a98; } .gt .r.x span { color: #a3122a; }
+  .gt .r.x.cut span { text-decoration: line-through; color: #a8b3be; } .gt .r.x.cut .b { opacity: .25; }
+  .gt .r.x.gone { height: 0; margin: 0; opacity: 0; } .gt .r.w.ok .b { background: var(--g); }
+  .gt .end { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--navy); transition: left .9s cubic-bezier(.6,0,.25,1), background .3s; z-index: 2; }
+  .gt .end b { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 11px "Instrument Sans"; padding: 2px 8px; border-radius: 99px; background: var(--navy); color: #fff; transition: background .3s; }
+  .done .gt .end, .gt.small .end { background: var(--g); } .gt.small .end b { background: var(--g); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Less time, <em>ways to show it</em></h1>
+  <p class="sub">The idea of this screen: a review takes less time in Ponderis. Each card plays when you scroll to it; the button plays it again. Blocks are illustrative, not measured hours.</p>
+
+
+  <section class="row">
+    <div><span class="lab">Mix A · the one you liked</span><h2>Fewer tasks, <em>an earlier finish</em></h2><p>The to-do list of one review, each task with its working days. The chores between programs are crossed out and drop away; the days count down and the submission moves weeks earlier.</p><button type="button" data-replay="k0">Play again</button></div>
+    <div class="card" id="k0">
+      <div class="mx-h"><b>To do for one review</b><span class="mx-days"><b data-mx-days>0</b>working days</span></div>
+      <ul class="mx" data-mx></ul>
+      <div class="strip" data-strip><p><span>Illustrative. Each square is a working day.</span><span>Review submitted in <b data-mx-wk>week 6</b></span></p>
+        <div class="weeks"><span>Week 1</span><span>Week 2</span><span>Week 3</span><span>Week 4</span><span>Week 5</span><span>Week 6</span><i class="fill"></i><i class="mk"></i></div></div>
+      <span class="tag">✓ The same review, finished weeks sooner</span>
+    </div>
+  </section>
+
+  <section class="row">
+    <div><span class="lab">Mix B</span><h2>The list <em>and its calendar</em></h2><p>The to-do list beside a small calendar. Each task fills its days. The chores are crossed out, their days drop out of the calendar, and the review closes up into fewer weeks.</p><button type="button" data-replay="k5">Play again</button></div>
+    <div class="card" id="k5"><div class="mx-h"><b>To do for one review</b><span class="mx-days"><b data-d>0</b>working days</span></div>
+      <div class="m2"><ol data-l></ol><div class="m2c"><div class="hd"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div><div class="m2g" data-g></div><div class="m2s"><span>Illustrative</span><span>Submitted in <b data-wk>week 1</b></span></div></div></div>
+      <span class="tag">✓ The same review, finished weeks sooner</span></div>
+  </section>
+
+  <section class="row">
+    <div><span class="lab">Mix C</span><h2>The chores go <em>to Ponderis</em></h2><p>The review calendar fills up. The red days lift out of the calendar and land in a box of what Ponderis does for you; the review closes up and the finish moves earlier.</p><button type="button" data-replay="k6">Play again</button></div>
+    <div class="card" id="k6"><div class="mx-h"><b>A review's calendar</b><span class="mx-days"><b data-d>0</b>working days</span></div>
+      <div class="m3g" data-g></div>
+      <div class="m3p" data-p><p><img src="favicon.svg" alt="" onerror="this.remove()">Done for you in Ponderis</p><ul data-pl></ul></div>
+      <span class="tag">✓ Weeks back for the review itself</span></div>
+  </section>
+
+  <section class="row">
+    <div><span class="lab">Mix D</span><h2>Each task <em>on a timeline</em></h2><p>The to-do list as a timeline over six weeks. The chores are crossed out and leave; the review tasks slide left and the submission moves from week 6 to week 3.</p><button type="button" data-replay="k7">Play again</button></div>
+    <div class="card" id="k7"><div class="mx-h"><b>One review, week by week</b><span class="mx-days"><b data-d>0</b>working days</span></div>
+      <div class="gt-h"><span></span><div><span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span><span>Wk 5</span><span>Wk 6</span></div></div>
+      <div class="gt" data-gt><div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <span class="tag">✓ The same review, finished weeks sooner</span></div>
+  </section>
+  <section class="row">
+    <div><span class="lab">Idea 1 · the one you saved</span><h2>Where the <em>weeks</em> go</h2><p>The review's calendar fills up. The red days are work between programs: exports, retyping, code. They disappear, the review days close up, and the finish moves weeks earlier.</p><button type="button" data-replay="k1">Play again</button></div>
+    <div class="card" id="k1">
+      <div class="head"><b>A review's calendar</b><small>Each block is a working day. Illustrative.</small></div>
+      <div class="key"><span><i style="background:#e6eef8;box-shadow:inset 0 0 0 1px #1f4f86"></i>Review work</span><span><i style="background:#fde8eb;box-shadow:inset 0 0 0 1px #b01e32"></i>Between programs</span><span><i style="background:#e3f5ec;box-shadow:inset 0 0 0 1px #2f9e63"></i>Time back</span></div>
+      <div class="cal-h"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+      <div class="cal" data-cal></div>
+      <span class="tag">✓ The same review, finished weeks sooner</span>
+    </div>
+  </section>
+
+  <section class="row">
+    <div><span class="lab">Idea 2</span><h2>The to-do list <em>gets shorter</em></h2><p>A review's to-do list, with the review work and the chores between programs. The chores are crossed out and drop away; what is left is the review itself.</p><button type="button" data-replay="k2">Play again</button></div>
+    <div class="card" id="k2">
+      <div class="head"><b>To do for one review</b></div>
+      <div class="left"><b data-left>0</b>tasks</div>
+      <ul class="todo" data-todo></ul>
+      <span class="tag">✓ Only the review is left to do</span>
+    </div>
+  </section>
+
+  <section class="row">
+    <div><span class="lab">Idea 3</span><h2>Two reviews, <em>one finishes first</em></h2><p>The same review on two tracks. With separate programs, red hand-offs sit between the steps. In Ponderis the steps run back to back and reach the finish first.</p><button type="button" data-replay="k3">Play again</button></div>
+    <div class="card" id="k3">
+      <div class="head"><b>The same review, two ways</b><small>Illustrative.</small></div>
+      <div class="key"><span><i style="background:#e6eef8;box-shadow:inset 0 0 0 1px #1f4f86"></i>Review work</span><span><i style="background:#fde8eb;box-shadow:inset 0 0 0 1px #b01e32"></i>Between programs</span></div>
+      <div class="tracks">
+        <div class="trk" data-trk="0"><p>Separate programs <span data-st>Working</span></p><div class="lane" data-lane></div></div>
+        <div class="trk" data-trk="1"><p>Ponderis <span data-st>Working</span></p><div class="lane" data-lane></div></div>
+      </div>
+      <div class="axis"><span>Start</span><span>Time</span></div>
+      <div class="sooner"><span class="br" data-br></span><b data-sb>Finished sooner</b></div>
+      <span class="tag">✓ Less time between steps, more time for the review</span>
+    </div>
+  </section>
+</div>
+<script>
+(function () {
+  function rig(id, play) {
+    var card = document.getElementById(id), timers = [];
+    function later(ms, f) { timers.push(setTimeout(f, ms)); }
+    function run() { timers.forEach(clearTimeout); timers = []; card.classList.remove("done"); play(card, later); }
+    document.querySelector('[data-replay="' + id + '"]').addEventListener("click", run);
+    var seen = false;
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (!seen && e.intersectionRatio >= 0.5) { seen = true; run(); } }); }, { threshold: [0, .5] }).observe(card);
+  }
+
+
+  // mix · the list with its days and the finish strip
+  var MX = [["w","Screen titles and abstracts",2],["x","Export, import and retype the data",3],["w","Collect the data",2],["x","Write and fix the R code",3],
+            ["w","Run the meta-analysis",1],["x","Digitize curves, redraw figures",3],["w","Assess risk of bias",2],["x","Retype the GRADE tables",1],
+            ["w","GRADE and evidence summaries",2],["x","Wait for a license",1],["w","Write the manuscript",4],["x","Recheck numbers, paste results",3]];
+  rig("k0", function (card, later) {
+    var ul = card.querySelector("[data-mx]"), dn = card.querySelector("[data-mx-days]"), dw = card.querySelector(".mx-days"), strip = card.querySelector("[data-strip]"), wk = card.querySelector("[data-mx-wk]");
+    var weeks = card.querySelectorAll(".weeks span"), mk = card.querySelector(".mk"), fill = card.querySelector(".fill"), box = card.querySelector(".weeks");
+    ul.innerHTML = ""; dw.classList.remove("small"); strip.classList.remove("small"); weeks.forEach(function (w, j) { w.className = ""; w.textContent = "Week " + (j + 1); }); wk.textContent = "week 1";
+    function flagAt(days) { var w = box.clientWidth, seg = (w - 20) / 6; var wkN = Math.ceil(days / 5) || 1, frac = (days - (wkN - 1) * 5) / 5; var x = (wkN - 1) * (seg + 4) + frac * seg; mk.style.left = x + "px"; fill.style.width = x + "px"; return wkN; }
+    flagAt(0);
+    var items = MX.map(function (t) { var li = document.createElement("li"); li.className = t[0]; var d = ""; for (var j = 0; j < t[2]; j++) d += "<u></u>";
+      li.innerHTML = "<i></i><span>" + t[1] + "</span><span class='d'>" + d + "</span><em>" + (t[0] === "x" ? "chore" : "review") + "</em>"; ul.appendChild(li); return li; });
+    var days = 0;
+    items.forEach(function (li, i) { later(400 + i * 220, function () { li.classList.add("on"); days += MX[i][2]; dn.textContent = days; var n = flagAt(days); wk.textContent = "week " + n; for (var j = 0; j < n; j++) weeks[j].classList.add("used"); }); });
+    var at = 400 + items.length * 220 + 800, xs = [];
+    items.forEach(function (li, i) { if (MX[i][0] === "x") xs.push([li, MX[i][2]]); });
+    xs.forEach(function (x, i) { later(at + i * 420, function () { x[0].classList.add("cut"); days -= x[1]; dn.textContent = days; }); });
+    at += xs.length * 420 + 400;
+    later(at, function () {
+      xs.forEach(function (x) { x[0].classList.add("gone"); }); dw.classList.add("small"); strip.classList.add("small");
+      var n = flagAt(days); wk.textContent = "week " + n;
+      weeks.forEach(function (w, j) { if (j >= n) { w.classList.remove("used"); w.classList.add("back"); w.textContent = "Time back"; } });
+    });
+    at += 1100;
+    items.forEach(function (li, i) { if (MX[i][0] === "w") later(at + i * 90, function () { li.classList.add("ok"); }); });
+    later(at + 1300, function () { card.classList.add("done"); });
+  });
+
+
+  // the tasks shared by the mixes (days per task are illustrative)
+  var TK = MX;
+  function seq() { var out = [], n = 1; TK.forEach(function (t, i) { for (var j = 0; j < t[2]; j++) out.push({ t: i, k: t[0] }); }); return out; }
+
+  // mix B · list beside a small calendar
+  rig("k5", function (card, later) {
+    var ol = card.querySelector("[data-l]"), g = card.querySelector("[data-g]"), dn = card.querySelector("[data-d]"), wk = card.querySelector("[data-wk]");
+    ol.innerHTML = ""; g.innerHTML = ""; dn.textContent = 0; wk.textContent = "week 1";
+    var W = g.clientWidth, cw = (W - 16) / 5;
+    function pos(i) { return { x: (i % 5) * (cw + 4), y: Math.floor(i / 5) * 50 }; }
+    function put(el, i) { var p = pos(i); el.style.left = p.x + "px"; el.style.top = p.y + "px"; el.style.width = cw + "px"; }
+    for (var r = 0; r < 6; r++) { var w = document.createElement("div"); w.className = "wl"; w.textContent = "Wk" + (r + 1); w.style.top = (r * 50) + "px"; g.appendChild(w); }
+    for (var b = 0; b < 30; b++) { var e = document.createElement("div"); e.className = "c bg"; put(e, b); g.appendChild(e); }
+    var lis = TK.map(function (t, i) { var li = document.createElement("li"); li.className = t[0]; li.innerHTML = "<b>" + (i + 1) + "</b><span>" + t[1] + "</span>"; ol.appendChild(li); return li; });
+    var days = seq(), cells = days.map(function (d, i) { var c = document.createElement("div"); c.className = "c d " + d.k; c.textContent = d.t + 1; put(c, i); g.appendChild(c); return c; });
+    var at = 400, n = 0;
+    TK.forEach(function (t, i) {
+      later(at, function () { lis[i].classList.add("on"); }); at += 150;
+      cells.forEach(function (c, j) { if (days[j].t === i) { later(at, function () { c.classList.add("on"); n++; dn.textContent = n; wk.textContent = "week " + Math.ceil(n / 5); }); at += 60; } });
+      at += 60;
+    });
+    at += 600;
+    later(at, function () { cells.forEach(function (c, j) { if (days[j].k === "x") c.classList.add("pulse"); }); });
+    TK.forEach(function (t, i) { if (t[0] === "x") later(at + 400 + i * 120, function () { lis[i].classList.add("cut"); }); });
+    at += 2200;
+    later(at, function () {
+      cells.forEach(function (c, j) { if (days[j].k === "x") { c.classList.remove("pulse"); c.classList.add("gone"); } });
+      lis.forEach(function (li, i) { if (TK[i][0] === "x") li.classList.add("gone"); });
+    });
+    later(at + 550, function () {
+      var k = 0; cells.forEach(function (c, j) { if (days[j].k !== "x") put(c, k++); });
+      dn.textContent = k; wk.textContent = "week " + Math.ceil(k / 5);
+      var last = cells.filter(function (c, j) { return days[j].k !== "x"; }).pop(); later(800, function () { last.classList.add("fin"); last.textContent = "✓"; });
+      for (var j = k; j < 30; j++) (function (j) { var e = document.createElement("div"); e.className = "c d back"; e.textContent = "back"; put(e, j); g.appendChild(e); later(900 + (j - k) * 45, function () { e.classList.add("on"); }); })(j);
+      lis.forEach(function (li, i) { if (TK[i][0] === "w") later(1000 + i * 60, function () { li.classList.add("ok"); }); });
+      later(900 + (30 - k) * 45 + 500, function () { card.classList.add("done"); });
+    });
+  });
+
+  // mix C · the calendar hands its chores to Ponderis
+  var CH = [["w","Screening"],["w","Screening"],["x","Export CSV"],["x","Retype counts"],["w","Data"],["x","Retype tables"],["w","Data"],["x","Learn R syntax"],["x","Fix code errors"],
+            ["w","Analysis"],["x","Digitize curves"],["x","Export plots"],["w","Risk of bias"],["w","Risk of bias"],["x","Redraw figure"],["w","GRADE"],["x","Retype GRADE"],["x","License wait"],
+            ["w","Evidence"],["w","Writing"],["x","Recheck numbers"],["w","Writing"],["x","Paste results"],["w","Writing"],["x","Reformat figures"],["x","Recheck numbers"],["w","Writing"],["f","Submitted"]];
+  rig("k6", function (card, later) {
+    var g = card.querySelector("[data-g]"), pl = card.querySelector("[data-pl]"), box = card.querySelector("[data-p]"), dn = card.querySelector("[data-d]");
+    g.innerHTML = ""; pl.innerHTML = ""; box.classList.remove("lit"); dn.textContent = 0;
+    var W = g.clientWidth, cw = (W - 16) / 5;
+    function pos(i) { return { x: (i % 5) * (cw + 4), y: Math.floor(i / 5) * 43 }; }
+    function put(el, i) { var p = pos(i); el.style.left = p.x + "px"; el.style.top = p.y + "px"; el.style.width = cw + "px"; }
+    for (var r = 0; r < 6; r++) { var w = document.createElement("div"); w.className = "wl"; w.textContent = "Wk " + (r + 1); w.style.top = (r * 43) + "px"; g.appendChild(w); }
+    for (var b = 0; b < 30; b++) { var e = document.createElement("div"); e.className = "c bg"; put(e, b); g.appendChild(e); }
+    var cells = CH.map(function (d, i) { var c = document.createElement("div"); c.className = "c d " + (d[0] === "f" ? "fin" : d[0]); c.textContent = d[1]; put(c, i); g.appendChild(c); return c; });
+    var seen = {}, chips = [];
+    CH.forEach(function (d) { if (d[0] === "x" && !seen[d[1]]) { seen[d[1]] = 1; var li = document.createElement("li"); li.textContent = d[1]; pl.appendChild(li); chips.push(li); } });
+    cells.forEach(function (c, i) { later(400 + i * 110, function () { c.classList.add("on"); dn.textContent = Math.min(i + 1, 27); }); });
+    var at = 400 + cells.length * 110 + 700, ci = 0, shown = {};
+    later(at - 200, function () { box.classList.add("lit"); });
+    cells.forEach(function (c, i) { if (CH[i][0] === "x") { later(at, function () { c.classList.add("fly"); var nm = CH[i][1]; if (!shown[nm]) { shown[nm] = 1; chips[Object.keys(shown).length - 1].classList.add("on"); } }); at += 200; } });
+    at += 700;
+    later(at, function () {
+      var k = 0; cells.forEach(function (c, i) { if (CH[i][0] !== "x") put(c, k++); }); dn.textContent = k - 1;
+      for (var j = k; j < 28; j++) (function (j) { var e = document.createElement("div"); e.className = "c d back"; e.textContent = "Time back"; put(e, j); g.appendChild(e); later(900 + (j - k) * 60, function () { e.classList.add("on"); }); })(j);
+      later(900 + (28 - k) * 60 + 500, function () { card.classList.add("done"); });
+    });
+  });
+
+  // mix D · a timeline per task
+  rig("k7", function (card, later) {
+    var gt = card.querySelector("[data-gt]"), dn = card.querySelector("[data-d]"), cols = gt.querySelectorAll(".cols i");
+    gt.querySelectorAll(".r, .end").forEach(function (e) { e.remove(); }); gt.classList.remove("small"); cols.forEach(function (c) { c.classList.remove("back"); }); dn.textContent = 0;
+    var tw = gt.clientWidth - 170, perDay = tw / 30;
+    var start = 0, rows = TK.map(function (t) {
+      var r = document.createElement("div"); r.className = "r " + t[0];
+      r.innerHTML = "<span>" + t[1] + "</span><div class='tr'><i class='b'></i></div>";
+      var b = r.querySelector(".b"); b.style.left = (start * perDay) + "px"; b.style.width = (t[2] * perDay - 2) + "px"; r.dataset.s = start; start += t[2];
+      gt.appendChild(r); return r;
+    });
+    var end = document.createElement("div"); end.className = "end"; end.innerHTML = "<b>Submitted</b>"; end.style.left = "170px"; gt.appendChild(end);
+    var n = 0;
+    rows.forEach(function (r, i) { later(400 + i * 260, function () { r.classList.add("on"); n += TK[i][2]; dn.textContent = n; end.style.left = (170 + n * perDay) + "px"; }); });
+    var at = 400 + rows.length * 260 + 700;
+    rows.forEach(function (r, i) { if (TK[i][0] === "x") { later(at, function () { r.classList.add("cut"); n -= TK[i][2]; dn.textContent = n; }); at += 380; } });
+    at += 400;
+    later(at, function () {
+      rows.forEach(function (r, i) { if (TK[i][0] === "x") r.classList.add("gone"); });
+      var s2 = 0; rows.forEach(function (r, i) { if (TK[i][0] === "w") { r.querySelector(".b").style.left = (s2 * perDay) + "px"; s2 += TK[i][2]; } });
+      end.style.left = (170 + s2 * perDay) + "px"; gt.classList.add("small");
+      cols.forEach(function (c, j) { if (j >= Math.ceil(s2 / 5)) later(600 + j * 80, function () { c.classList.add("back"); }); });
+    });
+    rows.forEach(function (r, i) { if (TK[i][0] === "w") later(at + 1100 + i * 70, function () { r.classList.add("ok"); }); });
+    later(at + 2200, function () { card.classList.add("done"); });
+  });
+
+  // 1 · the calendar (the sketch saved earlier, on a white card)
+  var DAYS = [["w","Screening"],["w","Screening"],["x","Export CSV"],["x","Retype counts"],["w","Data"],
+              ["x","Retype tables"],["w","Data"],["x","Learn R syntax"],["x","Learn R plots"],["x","Fix code errors"],
+              ["w","Analysis"],["x","Digitize curves"],["x","Export plots"],["w","Risk of bias"],["w","Risk of bias"],
+              ["x","Redraw figure"],["w","GRADE"],["x","Retype GRADE"],["x","License wait"],["w","Evidence"],
+              ["w","Writing"],["x","Recheck numbers"],["w","Writing"],["x","Paste results"],["w","Writing"],
+              ["x","Reformat figures"],["x","Recheck numbers"],["f","Submitted"]];
+  rig("k1", function (card, later) {
+    var cal = card.querySelector("[data-cal]"); cal.innerHTML = "";
+    var W = cal.clientWidth, cw = (W - 24) / 5;
+    function pos(i) { return { x: (i % 5) * (cw + 6), y: Math.floor(i / 5) * 56 }; }
+    for (var r = 0; r < 6; r++) { var wk = document.createElement("div"); wk.className = "wk"; wk.textContent = "Wk " + (r + 1); wk.style.top = (r * 56) + "px"; cal.appendChild(wk); }
+    for (var g = 0; g < 30; g++) { var b = document.createElement("div"); b.className = "bg"; var p = pos(g); b.style.left = p.x + "px"; b.style.top = p.y + "px"; cal.appendChild(b); }
+    var cells = DAYS.map(function (d, i) {
+      var c = document.createElement("div"); c.className = "cell " + (d[0] === "f" ? "fin" : d[0]); var p = pos(i);
+      c.innerHTML = "<small>" + (d[0] === "x" ? "between" : d[0] === "f" ? "finish" : "review") + "</small>" + d[1];
+      c.style.left = p.x + "px"; c.style.top = p.y + "px"; cal.appendChild(c); return c;
+    });
+    cells.forEach(function (c, i) { later(500 + i * 120, function () { c.classList.add("on"); }); });
+    var t1 = 500 + cells.length * 120 + 400;
+    later(t1, function () { cells.forEach(function (c, i) { if (DAYS[i][0] === "x") c.classList.add("pulse"); }); });
+    later(t1 + 2000, function () { cells.forEach(function (c, i) { if (DAYS[i][0] === "x") { c.classList.remove("pulse"); c.classList.add("gone"); } }); });
+    later(t1 + 2550, function () {
+      var k = 0; cells.forEach(function (c, i) { if (DAYS[i][0] !== "x") { var p = pos(k++); c.style.left = p.x + "px"; c.style.top = p.y + "px"; } });
+      var last = k, old = pos(27), gh = document.createElement("div");
+      gh.className = "cell ghost"; gh.innerHTML = "<small>before</small>Submitted"; gh.style.left = old.x + "px"; gh.style.top = old.y + "px"; cal.appendChild(gh);
+      later(900, function () {
+        gh.classList.add("on");
+        for (var j = last; j < 27; j++) (function (j) {
+          var b = document.createElement("div"); b.className = "cell back"; var p = pos(j); b.style.left = p.x + "px"; b.style.top = p.y + "px";
+          b.innerHTML = "<small>free</small>Time back"; cal.appendChild(b);
+          later(200 + (j - last) * 70, function () { b.classList.add("on"); });
+        })(j);
+        later(200 + (27 - last) * 70 + 400, function () { card.classList.add("done"); });
+      });
+    });
+  });
+
+  // 2 · the to-do list
+  var TODO = [["w","Screen titles and abstracts"],["x","Export the records, import them again"],["w","Collect the data"],["x","Retype the counts in a spreadsheet"],
+              ["x","Copy the numbers into R code"],["w","Run the meta-analysis"],["x","Read curves with a plot digitizer"],["w","Assess risk of bias"],
+              ["x","Retype the effects into GRADE tables"],["w","Rate the certainty"],["x","Paste results into the .docx"],["x","Recheck every number"],["f","Submit the review"]];
+  rig("k2", function (card, later) {
+    var ul = card.querySelector("[data-todo]"), left = card.querySelector("[data-left]"), lw = card.querySelector(".left"); ul.innerHTML = ""; lw.classList.remove("small");
+    var items = TODO.map(function (t) {
+      var li = document.createElement("li"); li.className = t[0] === "f" ? "fin" : t[0];
+      li.innerHTML = "<i></i><span>" + t[1] + "</span><em>" + (t[0] === "x" ? "chore" : t[0] === "f" ? "finish" : "review") + "</em>";
+      li.style.opacity = 0; ul.appendChild(li); return li;
+    });
+    var n = 0;
+    items.forEach(function (li, i) { later(400 + i * 140, function () { li.style.opacity = 1; n++; left.textContent = n; }); });
+    var at = 400 + items.length * 140 + 700, xs = items.filter(function (li) { return li.classList.contains("x"); });
+    xs.forEach(function (li, i) { later(at + i * 380, function () { li.classList.add("cut"); }); });
+    at += xs.length * 380 + 500;
+    later(at, function () { xs.forEach(function (li) { li.classList.add("gone"); }); n -= xs.length; left.textContent = n; lw.classList.add("small"); });
+    at += 800;
+    items.filter(function (li) { return li.classList.contains("w"); }).forEach(function (li, i) { later(at + i * 200, function () { li.classList.add("ok"); }); });
+    later(at + 1400, function () { card.classList.add("done"); });
+  });
+
+  // 3 · two tracks
+  var T0 = [["w","Screen",11],["x","Export",6],["w","Data",11],["x","Retype",7],["x","R code",9],["w","Analysis",9],["x","Digitize",6],["w","Bias",8],["x","Retype",6],["w","GRADE",7],["x","Paste",5],["w","Write",10]];
+  var T1 = [["w","Screen",11],["w","Data",11],["w","Analysis",9],["w","Bias",8],["w","GRADE",7],["w","Write",10]];
+  rig("k3", function (card, later) {
+    var lanes = card.querySelectorAll("[data-lane]"), trks = card.querySelectorAll("[data-trk]"), br = card.querySelector("[data-br]"), sb = card.querySelector("[data-sb]");
+    var total = T0.reduce(function (a, b) { return a + b[2]; }, 0) + 2, W = lanes[0].clientWidth - 12;
+    function build(lane, list) {
+      lane.innerHTML = ""; var x = 6, out = [];
+      list.forEach(function (b) { var d = document.createElement("div"); d.className = "blk " + b[0]; d.textContent = b[1]; var w = b[2] / total * W; d.style.left = x + "px"; d.style.width = (w - 3) + "px"; lane.appendChild(d); out.push(d); x += w; });
+      var f = document.createElement("div"); f.className = "flag"; f.style.left = x + "px"; lane.appendChild(f); out.flag = f; out.end = x; return out;
+    }
+    var a = build(lanes[0], T0), b = build(lanes[1], T1);
+    trks.forEach(function (t) { t.classList.remove("win"); t.querySelector("[data-st]").textContent = "Working"; });
+    br.style.left = (b.end) + "px"; br.style.width = (a.end - b.end) + "px"; sb.style.left = (b.end + 10) + "px";
+    var speed = 70, t = 400;
+    function run(list, lens, k) {
+      var at = t; list.forEach(function (d, i) { later(at, function () { d.classList.add("on"); }); at += lens[i][2] * speed; });
+      later(at, function () { list.flag.classList.add("on"); var s = trks[k].querySelector("[data-st]"); s.textContent = "Finished"; if (k === 1) trks[1].classList.add("win"); });
+      return at;
+    }
+    run(a, T0, 0); var endB = run(b, T1, 1), endA = t + T0.reduce(function (s, x) { return s + x[2]; }, 0) * speed;
+    later(endA + 400, function () { card.classList.add("done"); });
+  });
+})();
+</script>
+</body>
+</html>

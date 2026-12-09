@@ -29,19 +29,32 @@ arm_summary <- data.frame(group = levels(ipd$group),
 arm_summary$rate_per_100 <- 100 * arm_summary$events / arm_summary$person_time
 fu_fit <- survfit(Surv(time, 1 - status) ~ group, data = ipd)
 arm_summary$median_followup <- unname(summary(fu_fit)$table[, "median"])
-rate_ratio <- list(rr = (arm_summary$events[2] / arm_summary$person_time[2]) / (arm_summary$events[1] / arm_summary$person_time[1]),
-                   se = sqrt(1 / arm_summary$events[2] + 1 / arm_summary$events[1]))
-rate_ratio$lo <- rate_ratio$rr * exp(-1.96 * rate_ratio$se); rate_ratio$hi <- rate_ratio$rr * exp(1.96 * rate_ratio$se)
+# the rate ratio compares arms within each study (Mantel-Haenszel across studies), never the crude totals of all studies together
+ir_ <- do.call(rbind, lapply(split(ipd, ipd$study_id), function(d) data.frame(study_id = as.character(d$study_id[1]),
+  ev1 = sum(d$status[d$group == "treatment"]), pt1 = sum(d$time[d$group == "treatment"]), ev0 = sum(d$status[d$group == "control"]), pt0 = sum(d$time[d$group == "control"]))))
+ir_ <- ir_[ir_$pt1 > 0 & ir_$pt0 > 0, , drop = FALSE]
+mi_ <- tryCatch(meta::metainc(ir_$ev1, ir_$pt1, ir_$ev0, ir_$pt0, studlab = ir_$study_id, sm = "IRR", method = "MH", common = TRUE, random = FALSE), error = function(e) NULL)
+rate_ratio <- if (!is.null(mi_)) list(rr = exp(mi_$TE.common), se = mi_$seTE.common, lo = exp(mi_$lower.common), hi = exp(mi_$upper.common)) else {
+  r_ <- list(rr = (arm_summary$events[2] / arm_summary$person_time[2]) / (arm_summary$events[1] / arm_summary$person_time[1]), se = sqrt(1 / arm_summary$events[2] + 1 / arm_summary$events[1]))
+  r_$lo <- r_$rr * exp(-1.96 * r_$se); r_$hi <- r_$rr * exp(1.96 * r_$se); r_ }
 
 # ---- Absolute difference in survival at the chosen times
 rd_tab <- NULL
 if (length(landmarks) > 0) {
-  s_ <- summary(km_fit, times = landmarks, extend = TRUE)
-  g_ <- sub("^group=", "", as.character(s_$strata))
+  # the difference is taken inside each study that still follows patients at that time, then pooled (inverse variance, random effects)
   rd_tab <- do.call(rbind, lapply(landmarks, function(tm) {
-    i0 <- which(g_ == "control" & s_$time == tm); i1 <- which(g_ == "treatment" & s_$time == tm)
-    d <- s_$surv[i1] - s_$surv[i0]; se <- sqrt(s_$std.err[i1]^2 + s_$std.err[i0]^2)
-    data.frame(time = tm, difference = d, lower = d - 1.96 * se, upper = d + 1.96 * se)
+    per <- do.call(rbind, lapply(split(ipd, ipd$study_id), function(d) {
+      if (any(tapply(d$time, d$group, max) < tm, na.rm = TRUE)) return(NULL)
+      s1 <- tryCatch(summary(survfit(Surv(time, status) ~ group, data = d), times = tm), error = function(e) NULL)
+      if (is.null(s1)) return(NULL); g1 <- sub("^group=", "", as.character(s1$strata))
+      i0 <- which(g1 == "control"); i1 <- which(g1 == "treatment"); if (length(i0) != 1 || length(i1) != 1) return(NULL)
+      se <- sqrt(s1$std.err[i1]^2 + s1$std.err[i0]^2); if (!is.finite(se) || se <= 0) return(NULL)
+      data.frame(d = s1$surv[i1] - s1$surv[i0], se = se)
+    }))
+    if (is.null(per) || !nrow(per)) return(data.frame(time = tm, difference = NA_real_, lower = NA_real_, upper = NA_real_, k = 0L))
+    if (nrow(per) == 1) return(data.frame(time = tm, difference = per$d, lower = per$d - 1.96 * per$se, upper = per$d + 1.96 * per$se, k = 1L))
+    mm <- meta::metagen(per$d, per$se, common = FALSE, random = TRUE, method.tau = "REML")
+    data.frame(time = tm, difference = mm$TE.random, lower = mm$lower.random, upper = mm$upper.random, k = nrow(per))
   }))
 }
 
@@ -133,7 +146,7 @@ two_stage <- function(te, se, lab) {
   ok <- is.finite(te) & is.finite(se)
   if (sum(ok) < 2) return(NULL)
   tryCatch(meta::metagen(TE = te[ok], seTE = se[ok], studlab = lab[ok], sm = "HR", common = TRUE, random = TRUE,
-                         method.tau = "REML", method.random.ci = "HK", prediction = sum(ok) >= 3),
+                         method.tau = "REML", method.random.ci = "HK", adhoc.hakn.ci = "se", prediction = sum(ok) >= 3),
            error = function(e) NULL)
 }
 ts_row <- function(m, which) {
@@ -281,7 +294,7 @@ km_rows_height <- function(n_rows, n_groups = 0) 1.9 + 0.3 * (n_rows + n_groups)
 # ---- Plot functions (self-contained base graphics) ---------------------------------
 
 km_plot_rows <- function(lab, hr, lo, hi, group = NULL, col = NULL, ref = NULL, title = NULL,
-                         xlab = "Hazard ratio, log scale (below 1 favours treatment)") {
+                         xlab = "Hazard ratio, log scale (below 1 favors treatment)") {
   n <- length(lab); idx <- seq_len(n)
   if (is.null(col)) col <- rep("#2F5D8A", n)
   if (is.null(group)) {

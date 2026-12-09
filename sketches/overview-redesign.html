@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview redesign</title>
+<style>
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url("../www/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("../www/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Literata"; font-weight: 500; src: url("../www/fonts/literata-latin-500-normal.woff2") format("woff2"); }
+:root { --paper:#F2F4F7; --ink:#0F1B27; --ink2:#3C4C5C; --muted:#5A6878; --rule:#DDE3EA; --navy:#1E3A5F; --navy-d:#14293F; --crim:#B01E32; --teal:#0E7C6B; --amber:#B7791F; --side:#111B26; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Atkinson Hyperlegible", system-ui, sans-serif; color:var(--ink); background:var(--paper); font-size:15px; line-height:1.45; }
+button { font:inherit; cursor:pointer; }
+.app { display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh; }
+
+/* side menu (as today) */
+.side { background:var(--side); color:#C9D3DD; padding:16px 12px; display:flex; flex-direction:column; gap:4px; position:sticky; top:0; height:100vh; }
+.brand { font-family:"Literata", Georgia, serif; font-size:22px; color:#fff; padding:2px 8px 14px; }
+.proj { background:#1B2734; border-radius:12px; padding:9px 12px; margin-bottom:10px; font-size:12px; color:#9FB0C1; }
+.proj b { display:block; color:#fff; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nav { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; font-size:14px; color:#C9D3DD; }
+.nav.on { background:#22364D; color:#fff; font-weight:700; }
+.nav small { margin-left:auto; font-size:11.5px; color:#8FA0B2; }
+.navh { font-size:11px; letter-spacing:.6px; color:#7F91A4; padding:12px 10px 4px; }
+.dot { width:7px; height:7px; border-radius:50%; background:#E0A43A; }
+
+/* top bar */
+.top { display:flex; align-items:center; gap:10px; padding:10px 32px; background:#fff; border-bottom:1px solid var(--rule); font-size:14px; color:var(--ink2); }
+.top b { color:var(--ink); }
+.main { min-width:0; }
+.wrap { padding:22px 32px 48px; max-width:1240px; }
+
+/* tabs */
+.tabs { display:flex; gap:26px; border-bottom:1px solid var(--rule); margin:18px 0 18px; }
+.tab { border:0; background:none; padding:10px 0 11px; font-size:15px; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; display:flex; align-items:center; gap:7px; }
+.tab.on { color:var(--ink); font-weight:700; border-color:var(--crim); }
+.tab .c { font-size:11.5px; background:#E6EBF0; color:var(--ink2); border-radius:99px; padding:0 7px; font-weight:700; }
+.tab.on .c { background:var(--crim); color:#fff; }
+
+
+/* building blocks */
+.card { background:#fff; border:1px solid #E1E7EE; border-radius:16px; padding:16px 18px; }
+.card h2 { font-size:16px; margin:0; font-weight:700; }
+.ch { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.ch .r { margin-left:auto; }
+.sub { font-size:13px; color:var(--muted); }
+.grid { display:grid; gap:14px; }
+.g2 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.g3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.g4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.g21 { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); }
+.mt { margin-top:14px; }
+.lnk { border:0; background:none; color:var(--navy); text-decoration:underline; padding:0; font-size:13.5px; }
+.btn { border:1.5px solid #C5CFDA; background:#fff; color:var(--navy); border-radius:10px; padding:7px 13px; font-weight:700; font-size:13.5px; }
+.btn.pri { background:var(--navy); border-color:var(--navy); color:#fff; }
+.bar { height:6px; background:#E6EBF0; border-radius:99px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--teal); border-radius:99px; }
+.bar.c i { background:var(--crim); }
+.pill { display:inline-flex; align-items:center; gap:5px; font-size:12px; border-radius:99px; padding:2px 9px; background:#F0F3F6; color:var(--ink2); white-space:nowrap; }
+.pill.teal { background:#E1F3EF; color:#0B5E51; } .pill.amber { background:#FDF1D6; color:#7A4F00; } .pill.crim { background:#FBE7EA; color:#8E1526; } .pill.navy { background:#E6EDF5; color:var(--navy-d); }
+.pill.ex { border:1px dashed #B9C5D2; background:#fff; color:var(--muted); }
+.av { width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700; background:#E6EDF5; color:var(--navy-d); flex:none; }
+.av.you { background:var(--navy); color:#fff; } .av.a2 { background:#F3E6D2; color:#6B4310; } .av.a3 { background:#E3F0EC; color:#0B5E51; }
+.av.none { background:#fff; border:1.5px dashed #9DB0C4; color:#7A8896; }
+.av.sm { width:22px; height:22px; font-size:10px; }
+
+/* summary */
+.kpi .k { font-size:12.5px; color:var(--muted); } .kpi .v { font-size:28px; font-weight:700; line-height:1.15; margin:2px 0 6px; } .kpi .s { font-size:12.5px; color:var(--muted); }
+.steps { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:6px; }
+.step { font-size:12px; color:var(--ink2); }
+.step .b { height:6px; border-radius:99px; background:#E6EBF0; margin-bottom:7px; overflow:hidden; } .step .b i { display:block; height:100%; background:var(--teal); }
+.step.now .b i { background:var(--crim); }
+.step b { display:block; font-size:12.5px; color:var(--ink); }
+.step.lock { color:#8796A5; } .step.lock b { color:#8796A5; font-weight:400; }
+.trow { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #EEF1F5; }
+.trow:first-child { border-top:0; }
+.trow .t { flex:1; min-width:0; } .trow .t b { display:block; font-size:14px; } .trow .t span { font-size:12.5px; color:var(--muted); }
+.seg { display:flex; gap:4px; background:#EEF1F5; border-radius:10px; padding:3px; }
+.seg button { border:0; background:none; border-radius:8px; padding:5px 11px; font-size:13px; color:var(--ink2); }
+.seg button.on { background:#fff; color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(15,27,39,.15); }
+.rline { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:10px 0; border-top:1px solid #EEF1F5; align-items:center; }
+.rline:first-child { border-top:0; }
+
+/* plan */
+.toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+.board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.lane { background:#E9EDF2; border-radius:14px; padding:10px; }
+.lane h3 { font-size:13.5px; margin:2px 4px 4px; display:flex; align-items:center; gap:6px; }
+.lane .due { font-size:12px; color:var(--muted); margin:0 4px 10px; }
+.task { background:#fff; border:1px solid #DFE5EC; border-radius:11px; padding:10px 11px; margin-bottom:8px; }
+.task.locked { background:#F7F9FB; color:#7A8896; }
+.task b { display:block; font-size:13.5px; margin-bottom:3px; }
+.task .tm { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); margin-top:8px; }
+.task .tm .r { margin-left:auto; }
+.task .auto { font-size:11px; color:#7A8896; }
+.assign { border:0; background:none; color:var(--navy); font-weight:700; font-size:12.5px; padding:0; }
+.addt { width:100%; border:1.5px dashed #B9C5D2; background:transparent; border-radius:10px; padding:7px; color:var(--navy); font-size:13px; font-weight:700; }
+.view { display:none; } .view.on { display:block; }
+.pcol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.cal { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:12px; overflow:hidden; }
+.cal div { background:#fff; min-height:86px; padding:7px 8px; font-size:12px; }
+.cal .h { min-height:0; background:#F6F8FA; font-weight:700; color:var(--ink2); }
+.cal .ev { display:block; margin-top:5px; border-radius:6px; padding:3px 6px; background:#E6EDF5; color:var(--navy-d); font-size:11.5px; }
+.cal .ev.c { background:#FBE7EA; color:#8E1526; }
+
+/* drawer */
+.scrim { position:fixed; inset:0; background:rgba(15,27,39,.35); display:none; z-index:5; }
+.drawer { position:fixed; top:0; right:0; bottom:0; width:400px; background:#fff; box-shadow:-8px 0 30px rgba(15,27,39,.18); padding:22px; display:none; z-index:6; overflow:auto; }
+
+.drawer h2 { margin:0 0 4px; font-size:18px; }
+.fld { margin-top:16px; } .fld label { display:block; font-size:13px; font-weight:700; color:var(--ink2); margin-bottom:6px; }
+.fld input, .fld textarea, .fld select { width:100%; border:1.5px solid #C5CFDA; border-radius:10px; padding:9px 11px; font:inherit; font-size:14px; }
+.who { display:flex; flex-direction:column; gap:6px; }
+.who label { display:flex; align-items:center; gap:10px; border:1.5px solid #DDE3EA; border-radius:11px; padding:8px 10px; font-weight:400; margin:0; cursor:pointer; }
+.who label.on { border-color:var(--navy); background:#F3F6FA; }
+.who small { margin-left:auto; color:var(--muted); font-size:12px; }
+
+/* team */
+.ptable .pr { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.4fr) 90px; gap:14px; align-items:center; padding:12px 0; border-top:1px solid #EEF1F5; }
+.ptable .pr.th { border-top:0; padding-top:0; font-size:12px; color:var(--muted); }
+.pn { display:flex; align-items:center; gap:10px; } .pn b { display:block; font-size:14px; } .pn span { font-size:12px; color:var(--muted); }
+
+/* studies */
+.funnel .fr { display:grid; grid-template-columns:200px minmax(0,1fr) 60px; gap:12px; align-items:center; padding:6px 0; font-size:13.5px; }
+.funnel .fr i { display:block; height:22px; border-radius:6px; background:var(--navy); }
+.funnel .fr.x i { background:#E6EBF0; } .funnel .fr.g i { background:var(--teal); }
+.funnel .fr b { text-align:right; }
+.mx .mr { display:grid; grid-template-columns:minmax(0,2fr) 60px repeat(5, minmax(0,1fr)); gap:8px; align-items:center; padding:9px 4px; border-top:1px solid #EEF1F5; font-size:13.5px; }
+.mx .mr.th { border-top:0; font-size:12px; color:var(--muted); }
+.d { width:12px; height:12px; border-radius:50%; display:inline-block; }
+.d.ok { background:var(--teal); } .d.todo { border:2px solid #9DB0C4; } .d.nil { background:#EEF1F5; } .d.may { background:var(--amber); }
+
+/* results */
+.rc .est { font-size:24px; font-weight:700; margin:8px 0 2px; }
+.oc-new { border:1.5px dashed #B9C5D2; background:#FBFCFD; }
+
+/* reporting */
+.chk { display:flex; gap:10px; padding:9px 0; border-top:1px solid #EEF1F5; align-items:flex-start; }
+.chk:first-of-type { border-top:0; }
+.ck { width:20px; height:20px; border-radius:50%; flex:none; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+.ck.y { background:var(--teal); color:#fff; } .ck.p { background:#FDF1D6; color:#7A4F00; } .ck.n { border:2px solid #C5CFDA; }
+.chk b { display:block; font-size:14px; } .chk span { font-size:12.5px; color:var(--muted); }
+.prisma { display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:8px 14px; font-size:12.5px; }
+.prisma .bx { border:1.5px solid var(--navy); border-radius:8px; padding:7px 9px; background:#fff; }
+.prisma .ex { border:1.5px solid #C5CFDA; border-radius:8px; padding:7px 9px; color:var(--ink2); background:#FAFBFC; }
+.kv { display:grid; grid-template-columns:120px minmax(0,1fr); gap:6px 12px; font-size:13.5px; }
+.kv dt { color:var(--muted); } .kv dd { margin:0; }
+.note { font-size:12.5px; color:var(--muted); background:#F6F8FA; border-radius:10px; padding:9px 12px; }
+
+/* header: one quiet line, no dark block */
+.head { display:flex; align-items:flex-end; gap:20px; }
+.head .eyebrow { font-size:11.5px; letter-spacing:.7px; color:var(--crim); font-weight:700; }
+.head h1 { font-family:"Literata", Georgia, serif; font-weight:500; font-size:25px; line-height:1.2; margin:4px 0 6px; }
+.head .meta { font-size:13px; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap; }
+.head .meta b { color:var(--ink2); }
+.go { background:var(--crim); color:#fff; border:0; border-radius:12px; padding:11px 18px; font-weight:700; font-size:15px; white-space:nowrap; text-decoration:none; display:inline-block; }
+/* tabs without scripts: a hidden radio per tab */
+.tr { position:absolute; opacity:0; pointer-events:none; }
+.tab { cursor:pointer; }
+.page { display:none; }
+#t-today:checked ~ .tabs [for=t-today], #t-plan:checked ~ .tabs [for=t-plan], #t-team:checked ~ .tabs [for=t-team], #t-prog:checked ~ .tabs [for=t-prog], #t-res:checked ~ .tabs [for=t-res], #t-rep:checked ~ .tabs [for=t-rep] { color:var(--ink); font-weight:700; border-color:var(--crim); }
+#t-today:checked ~ .tabs [for=t-today] .c, #t-plan:checked ~ .tabs [for=t-plan] .c { background:var(--crim); color:#fff; }
+#t-today:checked ~ #p-today, #t-plan:checked ~ #p-plan, #t-team:checked ~ #p-team, #t-prog:checked ~ #p-prog, #t-res:checked ~ #p-res, #t-rep:checked ~ #p-rep { display:block; }
+/* plan views without scripts */
+.vseg label { border-radius:8px; padding:5px 11px; font-size:13px; color:var(--ink2); cursor:pointer; }
+#v1:checked ~ .toolbar [for=v1], #v2:checked ~ .toolbar [for=v2], #v3:checked ~ .toolbar [for=v3] { background:#fff; color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(15,27,39,.15); }
+#v1:checked ~ #v-step, #v2:checked ~ #v-person, #v3:checked ~ #v-cal { display:block; }
+/* drawer opens on its link */
+.drawer:target { display:block; } .drawer:target + .scrim { display:block; }
+a.assign, a.addt, a.btn, a.lnk { text-decoration:none; display:inline-block; text-align:center; }
+a.lnk { text-decoration:underline; } label.lnk { cursor:pointer; text-decoration:underline; color:var(--navy); font-size:13.5px; }
+/* today */
+.focus { border:1.5px solid #E4C6CB; background:#fff; border-radius:18px; padding:22px 24px; }
+.focus .k { font-size:12px; font-weight:700; letter-spacing:.6px; color:var(--crim); }
+.focus h2 { font-size:22px; margin:6px 0 4px; }
+.focus .bar { height:10px; margin:16px 0 8px; }
+.focus .row { display:flex; align-items:center; gap:14px; margin-top:16px; }
+.quiet { font-size:14px; color:var(--muted); }
+.mini { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid #EEF1F5; }
+.mini:first-of-type { border-top:0; }
+.mini .t { flex:1; } .mini .t b { display:block; font-size:14px; } .mini .t span { font-size:12.5px; color:var(--muted); }
+.nb { width:30px; height:30px; border-radius:9px; background:#F0F3F6; display:inline-flex; align-items:center; justify-content:center; font-weight:700; color:var(--ink2); flex:none; }
+.nb.c { background:#FBE7EA; color:var(--crim); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">Ponderis</div>
+    <div class="proj">← Basecamp<b>Total Body Perfusion ve…</b></div>
+    <div class="nav on">Overview</div>
+    <div class="navh">WORKFLOW</div>
+    <div class="nav">Screening <small>119 left</small><span class="dot"></span></div>
+    <div class="nav">Data collection</div>
+    <div class="nav">Study quality</div>
+    <div class="nav">Analysis</div>
+    <div class="nav">GRADE</div>
+    <div class="nav">Evidence</div>
+    <div class="nav">Writing</div>
+    <div class="navh">FOR THE REVIEWER</div>
+    <div class="nav">Audit trail</div>
+  </aside>
+  <div class="main">
+    <div class="top"><span>Total Body Perfusion versus Selective Cerebral Perfusion in Neonates and Infants Undergoing Aortic Surgery</span><span>/</span><b>Overview</b></div>
+    <div class="wrap">
+      <input class="tr" type="radio" name="tab" id="t-today" checked><input class="tr" type="radio" name="tab" id="t-plan"><input class="tr" type="radio" name="tab" id="t-team"><input class="tr" type="radio" name="tab" id="t-prog"><input class="tr" type="radio" name="tab" id="t-res"><input class="tr" type="radio" name="tab" id="t-rep">
+      <header class="head">
+        <div style="flex:1;min-width:0">
+          <div class="eyebrow">REVIEW OVERVIEW</div>
+          <h1>Total Body Perfusion versus Selective Cerebral Perfusion in Neonates and Infants Undergoing Aortic Surgery</h1>
+          <div class="meta"><span>PROSPERO <b>CRD420261382411</b></span><span>·</span><span><b>1</b> reviewer</span><span>·</span><span>Step <b>3 of 9</b></span></div>
+        </div>
+      </header>
+      <nav class="tabs">
+        <label class="tab" for="t-today">Today</label>
+        <label class="tab" for="t-plan">Plan <span class="c">9</span></label>
+        <label class="tab" for="t-team">Team</label>
+        <label class="tab" for="t-prog">Progress</label>
+        <label class="tab" for="t-res">Results</label>
+        <label class="tab" for="t-rep">Reporting</label>
+      </nav>
+      <section class="page" id="p-today">
+        <div class="grid g21">
+          <div>
+            <div class="focus">
+              <div class="k">YOUR TASK TODAY</div>
+              <h2>Screen titles and abstracts</h2>
+              <div class="quiet">119 records left of 318. You stopped at record 227.</div>
+              <div class="bar c"><i style="width:63%"></i></div>
+              <div class="quiet">63% screened · no daily goal set</div>
+              <div class="row"><a class="go" href="#">Continue screening</a><label class="lnk" for="t-plan">See all my tasks</label></div>
+            </div>
+            <div class="card mt">
+              <div class="ch"><h2>Also assigned to you</h2></div>
+              <div class="quiet">Nothing else. Tasks given to you in Plan appear here, the ones due soonest first.</div>
+            </div>
+          </div>
+          <div class="grid" style="align-content:start">
+            <div class="card">
+              <div class="ch"><h2>Needs a decision</h2></div>
+              <div class="mini"><span class="nb c">7</span><div class="t"><b>Tasks with nobody on them</b><span>Full text, data, risk of bias and more</span></div><label class="lnk" for="t-plan">Assign</label></div>
+              <div class="mini"><span class="nb">0</span><div class="t"><b>Deadlines set</b><span>Add dates and late tasks show here</span></div><label class="lnk" for="t-plan">Set dates</label></div>
+              <div class="mini"><span class="nb">1</span><div class="t"><b>Reviewer on this review</b><span>A second reviewer makes screening blind and double</span></div><label class="lnk" for="t-team">Invite</label></div>
+            </div>
+            <div class="card">
+              <div class="ch"><h2>Where the review is</h2><label class="lnk r" for="t-prog">Details</label></div>
+              <div class="quiet" style="margin-bottom:8px">Step 3 of 9 · Title &amp; abstract</div>
+              <div class="bar"><i style="width:28%"></i></div>
+              <div class="quiet" style="margin-top:8px">12 studies included so far · 1 outcome defined</div>
+            </div>
+          </div>
+        </div>
+      </section>
+<section class="page" id="p-plan">
+        <input class="tr" type="radio" name="pv" id="v1" checked><input class="tr" type="radio" name="pv" id="v2"><input class="tr" type="radio" name="pv" id="v3">
+        <div class="toolbar">
+          <div class="seg vseg"><label for="v1">By step</label><label for="v2">By person</label><label for="v3">Calendar</label></div>
+          <div class="seg"><button class="on">All 9</button><button>Mine 1</button><button>Not assigned 7</button><button>Late 0</button></div>
+          <a class="btn pri" style="margin-left:auto" href="#assign">+ New task</a>
+        </div>
+
+        <div class="view" id="v-step">
+          <div class="board">
+            <div class="lane"><h3>Screening <span class="pill teal">now</span></h3><div class="due">Due: no date · <button class="lnk" style="font-size:12px">set</button></div>
+              <div class="task"><b>Screen 119 more records</b><span class="auto">Automatic · updates as you screen</span><div class="bar c" style="margin-top:8px"><i style="width:63%"></i></div>
+                <div class="tm"><span class="av sm you">YO</span>You<span class="r">63%</span></div></div>
+              <div class="task"><b>Screen as the second reviewer</b><span class="auto">Blind double screening of 318 records</span>
+                <div class="tm"><span class="av sm none">+</span><a class="assign" href="#assign">Assign</a></div></div>
+              <a class="addt" href="#assign">+ Add a task</a></div>
+            <div class="lane"><h3>Full text</h3><div class="due">Due: no date</div>
+              <div class="task"><b>Read 6 full texts</b><span class="auto">Automatic · 12 of 18 read</span><div class="bar" style="margin-top:8px"><i style="width:67%"></i></div>
+                <div class="tm"><span class="av sm none">+</span><a class="assign" href="#assign">Assign</a></div></div>
+              <div class="task"><b>Find the PDFs that are missing</b>
+                <div class="tm"><span class="av sm none">+</span><a class="assign" href="#assign">Assign</a></div></div>
+              <a class="addt" href="#assign">+ Add a task</a></div>
+            <div class="lane"><h3>Data and quality</h3><div class="due">Due: no date</div>
+              <div class="task"><b>Fill in the numbers for Early mortality</b><span class="auto">Automatic · 12 studies</span>
+                <div class="tm"><span class="av sm none">+</span><a class="assign" href="#assign">Assign</a></div></div>
+              <div class="task"><b>Define the outcomes from your PICOT</b><span class="auto">4 not defined yet</span>
+                <div class="tm"><span class="av sm none">+</span><a class="assign" href="#assign">Assign</a></div></div>
+              <div class="task"><b>Assess the risk of bias of 12 studies</b>
+                <div class="tm"><span class="av sm none">+</span><a class="assign" href="#assign">Assign</a></div></div>
+              <a class="addt" href="#assign">+ Add a task</a></div>
+            <div class="lane"><h3>Analysis and writing</h3><div class="due">Due: no date</div>
+              <div class="task locked"><b>Run the forest plot</b><span class="auto">Needs numbers from 2 studies</span></div>
+              <div class="task locked"><b>Rate the certainty with GRADE</b><span class="auto">Needs the forest plot</span></div>
+              <div class="task"><b>Write the methods</b><span class="auto">Can start now</span>
+                <div class="tm"><span class="av sm none">+</span><a class="assign" href="#assign">Assign</a></div></div>
+              <a class="addt" href="#assign">+ Add a task</a></div>
+          </div>
+        </div>
+
+        <div class="view" id="v-person">
+          <div class="pcol">
+            <div class="lane"><h3><span class="av sm you">YO</span> You · Reviewer 1</h3><div class="due">1 task · 119 records left</div>
+              <div class="task"><b>Screen 119 more records</b><div class="bar c" style="margin-top:6px"><i style="width:63%"></i></div><div class="tm">Screening<span class="r">No due date</span></div></div></div>
+            <div class="lane"><h3><span class="av sm a2">R2</span> Reviewer 2 <span class="pill ex">example</span></h3><div class="due">Not invited yet</div>
+              <div class="task" style="border-style:dashed;background:transparent"><b style="color:var(--muted)">Drag a task here, or assign it from its card</b></div></div>
+            <div class="lane"><h3><span class="av sm none">+</span> Not assigned</h3><div class="due">7 tasks</div>
+              <div class="task"><b>Screen as the second reviewer</b><div class="tm">Screening</div></div>
+              <div class="task"><b>Read 6 full texts</b><div class="tm">Full text</div></div>
+              <div class="task"><b>Find the PDFs that are missing</b><div class="tm">Full text</div></div>
+              <div class="task"><b>Fill in the numbers for Early mortality</b><div class="tm">Data</div></div>
+              <div class="task"><b>+ 3 more</b></div></div>
+          </div>
+        </div>
+
+        <div class="view" id="v-cal">
+          <div class="note" style="margin-bottom:10px">Tasks with a due date sit on their day. The weeks below show how it looks once dates are set: these dates are an example, your review has none yet.</div>
+          <div class="cal">
+            <div class="h">Mon</div><div class="h">Tue</div><div class="h">Wed</div><div class="h">Thu</div><div class="h">Fri</div>
+            <div>23</div><div>24</div><div>25<span class="ev">Screen 119 records · YO</span></div><div>26</div><div>27<span class="ev c">Screening step due</span></div>
+            <div>30</div><div>1</div><div>2<span class="ev">Read 6 full texts · R2</span></div><div>3</div><div>4<span class="ev">Find missing PDFs</span></div>
+          </div>
+        </div>
+      </section>
+<section class="page" id="p-team">
+        <div class="grid g21">
+          <div class="card ptable">
+            <div class="ch"><h2>People in this review</h2><button class="btn pri r">+ Invite a colleague</button></div>
+            <div class="pr th"><span>Person</span><span>Role</span><span>Work assigned</span><span>Progress</span></div>
+            <div class="pr"><div class="pn"><span class="av you">YO</span><div><b>Guest (you)</b><span>Owner</span></div></div><span>Reviewer 1</span><div><span class="pill navy">Screening</span></div><div><div class="bar"><i style="width:63%"></i></div><span class="sub">199 of 318</span></div></div>
+            <div class="pr"><div class="pn"><span class="av a2">R2</span><div><b>Reviewer 2</b><span><span class="pill ex">example</span></span></div></div><span>Second reviewer</span><div class="sub">Screening and full text, blind</div><div class="sub">Not invited</div></div>
+            <div class="pr"><div class="pn"><span class="av a3">ST</span><div><b>Statistician</b><span><span class="pill ex">example</span></span></div></div><span>Analysis</span><div class="sub">Forest plot and GRADE</div><div class="sub">Not invited</div></div>
+            <div class="note" style="margin-top:10px">Roles say what each person can do: a second reviewer screens blind, a statistician works from Data collection on. A colleague's decisions come in with "Add a colleague's decisions".</div>
+          </div>
+          <div class="grid" style="align-content:start">
+            <div class="card">
+              <div class="ch"><h2>Agreement</h2></div>
+              <div class="grid g2"><div class="kpi"><div class="k">Conflicts</div><div class="v">–</div></div><div class="kpi"><div class="k">Kappa</div><div class="v">–</div></div></div>
+              <div class="sub">Needs a second reviewer on the same records.</div>
+            </div>
+            <div class="card">
+              <div class="ch"><h2>Pace</h2><button class="lnk r">Set a daily goal</button></div>
+              <div class="sub">No daily goal yet. With a goal, this card shows today's count and the days left at this pace.</div>
+            </div>
+            <div class="card">
+              <div class="ch"><h2>Workload</h2></div>
+              <div class="rline"><span><span class="av sm you" style="margin-right:8px">YO</span>You</span><span class="sub">1 task</span></div>
+              <div class="rline"><span><span class="av sm none" style="margin-right:8px">+</span>Not assigned</span><span class="sub">7 tasks</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="p-prog">
+        <div class="card">
+          <div class="ch"><h2>The review step by step</h2><span class="sub r">Click a step to open it</span></div>
+          <div class="steps">
+            <div class="step"><div class="b"><i style="width:100%"></i></div><b>Import</b>4 sources</div>
+            <div class="step"><div class="b"><i style="width:100%"></i></div><b>Duplicates</b>288 removed</div>
+            <div class="step now"><div class="b"><i style="width:63%"></i></div><b>Title &amp; abstract</b>63% · 119 left</div>
+            <div class="step"><div class="b"><i style="width:67%"></i></div><b>Full text</b>6 to read</div>
+            <div class="step"><div class="b"><i style="width:0"></i></div><b>Data</b>1 outcome</div>
+            <div class="step"><div class="b"></div><b>Risk of bias</b>not started</div>
+            <div class="step lock"><div class="b"></div><b>Analysis</b>needs data</div>
+            <div class="step lock"><div class="b"></div><b>GRADE</b>needs analysis</div>
+            <div class="step lock"><div class="b"></div><b>Writing</b>any time</div>
+          </div>
+        </div>
+        <div class="grid g4 mt">
+          <div class="card kpi"><div class="k">Records found</div><div class="v">606</div><div class="s">4 databases · 288 duplicates</div></div>
+          <div class="card kpi"><div class="k">Screened</div><div class="v">63%</div><div class="bar"><i style="width:63%"></i></div><div class="s" style="margin-top:6px">199 of 318</div></div>
+          <div class="card kpi"><div class="k">Included after full text</div><div class="v">12</div><div class="s">6 full texts still to read</div></div>
+          <div class="card kpi"><div class="k">Outcomes</div><div class="v">1</div><div class="s">4 more in your PICOT</div></div>
+        </div>
+        <div class="mt">
+        <div class="grid g21">
+          <div class="card funnel">
+            <div class="ch"><h2>How many studies survive each step</h2></div>
+            <div class="fr"><span>Records found</span><i style="width:100%"></i><b>606</b></div>
+            <div class="fr x"><span>Duplicates removed</span><i style="width:47.5%"></i><b>288</b></div>
+            <div class="fr"><span>Screened by title &amp; abstract</span><i style="width:52.5%"></i><b>318</b></div>
+            <div class="fr x"><span>Excluded so far</span><i style="width:29.7%"></i><b>180</b></div>
+            <div class="fr"><span>Sent to full text</span><i style="width:3.1%"></i><b>19</b></div>
+            <div class="fr g"><span>Included after full text</span><i style="width:2%"></i><b>12</b></div>
+          </div>
+          <div class="card">
+            <div class="ch"><h2>By decision</h2><span class="sub r">Title &amp; abstract</span></div>
+            <div style="display:flex;height:12px;border-radius:99px;overflow:hidden;background:#E6EBF0"><i style="width:5%;background:var(--teal)"></i><i style="width:1%;background:var(--amber)"></i><i style="width:56.6%;background:var(--crim)"></i></div>
+            <div class="grid g4 mt" style="gap:8px">
+              <div class="kpi"><div class="v" style="font-size:22px;color:var(--teal)">16</div><div class="k">Included</div></div>
+              <div class="kpi"><div class="v" style="font-size:22px;color:var(--amber)">3</div><div class="k">Maybe</div></div>
+              <div class="kpi"><div class="v" style="font-size:22px;color:var(--crim)">180</div><div class="k">Excluded</div></div>
+              <div class="kpi"><div class="v" style="font-size:22px">119</div><div class="k">To screen</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card mt mx">
+          <div class="ch"><h2>Studies</h2><div class="seg"><button>All</button><button class="on">Included 16</button><button>Maybe 3</button><button>Excluded 180</button></div><input class="r" placeholder="Search studies" style="border:1.5px solid #C5CFDA;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;width:220px"></div>
+          <div class="mr th"><span>Study</span><span>Year</span><span>Screening</span><span>Full text</span><span>Data</span><span>Bias</span><span>Analysis</span></div>
+          <div class="mr"><b>Sandoval Boburg 2023</b><span>2023</span><span class="d ok"></span><span class="d ok"></span><span class="d todo"></span><span class="d todo"></span><span class="d nil"></span></div>
+          <div class="mr"><b>Sandoval Boburg 2024</b><span>2024</span><span class="d ok"></span><span class="d ok"></span><span class="d todo"></span><span class="d todo"></span><span class="d nil"></span></div>
+          <div class="mr"><b>Raees 2017</b><span>2017</span><span class="d ok"></span><span class="d ok"></span><span class="d todo"></span><span class="d todo"></span><span class="d nil"></span></div>
+          <div class="mr"><b>Hammel 2013</b><span>2013</span><span class="d ok"></span><span class="d todo"></span><span class="d nil"></span><span class="d nil"></span><span class="d nil"></span></div>
+          <div class="mr"><b>Kulyabin 2020</b><span>2020</span><span class="d ok"></span><span class="d ok"></span><span class="d todo"></span><span class="d todo"></span><span class="d nil"></span></div>
+          <div class="mr"><b>Atteneder 2026</b><span>2026</span><span class="d ok"></span><span class="d todo"></span><span class="d nil"></span><span class="d nil"></span><span class="d nil"></span></div>
+          <div class="sub" style="padding:10px 4px 0">The dots per study are illustrative in this sketch: in the app they come from each study's real state. Click a row to open the study.</div>
+        </div>
+      </div>
+      </section>
+<section class="page" id="p-res">
+        <div class="grid g3">
+          <div class="card rc">
+            <div class="ch"><h2>Early mortality</h2><span class="pill r">Dichotomous</span></div>
+            <div class="sub">TBP versus SCP · risk ratio</div>
+            <div class="est" style="color:#9AA7B4">–</div>
+            <div class="sub">Needs numbers from at least 2 studies. 12 studies are included.</div>
+            <div class="rline" style="margin-top:10px"><span class="sub">GRADE certainty</span><span class="pill">Not rated</span></div>
+            <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri">Fill in the numbers</button><button class="btn">Forest plot</button></div>
+          </div>
+          <div class="card rc oc-new">
+            <div class="ch"><h2 style="color:var(--ink2)">Neurological complications</h2><span class="pill r">From PICOT</span></div>
+            <div class="sub">In your PICOT, not defined as an outcome yet.</div>
+            <button class="btn mt">Define this outcome</button>
+          </div>
+          <div class="card rc oc-new">
+            <div class="ch"><h2 style="color:var(--ink2)">Renal replacement therapy</h2><span class="pill r">From PICOT</span></div>
+            <div class="sub">In your PICOT, not defined as an outcome yet.</div>
+            <button class="btn mt">Define this outcome</button>
+          </div>
+          <div class="card rc oc-new">
+            <div class="ch"><h2 style="color:var(--ink2)">Time on mechanical ventilation</h2><span class="pill r">From PICOT</span></div>
+            <div class="sub">In your PICOT, not defined as an outcome yet.</div>
+            <button class="btn mt">Define this outcome</button>
+          </div>
+          <div class="card rc oc-new">
+            <div class="ch"><h2 style="color:var(--ink2)">ICU length of stay</h2><span class="pill r">From PICOT</span></div>
+            <div class="sub">In your PICOT, not defined as an outcome yet.</div>
+            <button class="btn mt">Define this outcome</button>
+          </div>
+          <div class="card">
+            <div class="ch"><h2>Summary of findings</h2></div>
+            <div class="sub">The table with every outcome, its effect and its certainty fills itself as outcomes are pooled and rated.</div>
+            <button class="btn mt">Open GRADE</button>
+          </div>
+        </div>
+      </section>
+<section class="page" id="p-rep">
+        <div class="grid g2">
+          <div class="card">
+            <div class="ch"><h2>What the paper needs</h2><span class="pill r">3 of 8 ready</span></div>
+            <div class="chk"><span class="ck y">✓</span><div><b>Review question stated</b><span>From the PICOT</span></div></div>
+            <div class="chk"><span class="ck y">✓</span><div><b>Sources and search dates</b><span>4 sources imported · search dates missing</span></div></div>
+            <div class="chk"><span class="ck y">✓</span><div><b>Duplicates removed</b><span>288 removed</span></div></div>
+            <div class="chk"><span class="ck p">…</span><div><b>Selection process</b><span>199 of 318 screened</span></div></div>
+            <div class="chk"><span class="ck p">…</span><div><b>PRISMA flow chart</b><span>Draws itself as you go</span></div></div>
+            <div class="chk"><span class="ck n"></span><div><b>Study characteristics</b><span>0 of 12 studies</span></div></div>
+            <div class="chk"><span class="ck n"></span><div><b>Risk of bias</b><span>Not started</span></div></div>
+            <div class="chk"><span class="ck n"></span><div><b>Results and certainty of evidence</b><span>0 of 1 outcomes rated with GRADE</span></div></div>
+          </div>
+          <div class="card">
+            <div class="ch"><h2>PRISMA flow chart</h2><button class="lnk r">Open full size</button></div>
+            <div class="prisma">
+              <div class="bx">Records identified: 606<br><span class="sub">PubMed 171 · Embase 285 · Web of Science 128 · Cochrane 22</span></div><div class="ex">Duplicates removed: 288</div>
+              <div class="bx">Records screened: 318</div><div class="ex">Excluded: 180<br><span class="sub">119 still to screen</span></div>
+              <div class="bx">Reports assessed: 12</div><div class="ex">Still to read: 6</div>
+              <div class="bx" style="border-color:var(--teal)">Studies included: 12</div><div></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid g2 mt">
+          <div class="card">
+            <div class="ch"><h2>Protocol</h2><button class="lnk r">Edit in Import</button></div>
+            <dl class="kv">
+              <dt>Population</dt><dd>Neonates and infants (&lt; 1 year) undergoing aortic surgery</dd>
+              <dt>Intervention</dt><dd>Total body perfusion (TBP)</dd>
+              <dt>Comparator</dt><dd>Selective cerebral perfusion (SCP)</dd>
+              <dt>Outcomes</dt><dd>Early mortality, neurological complications, renal replacement therapy, time on mechanical ventilation, ICU length of stay</dd>
+              <dt>Designs</dt><dd>Randomised trials, cohort studies</dd>
+              <dt>PROSPERO</dt><dd>CRD420261382411</dd>
+            </dl>
+          </div>
+          <div class="card">
+            <div class="ch"><h2>Searches</h2></div>
+            <div class="rline"><b style="font-size:13px;color:var(--muted)">Source</b><b style="font-size:13px;color:var(--muted)">Records · searched</b></div>
+            <div class="rline"><span>PubMed</span><span>171 · <button class="lnk">add date</button></span></div>
+            <div class="rline"><span>Embase</span><span>285 · <button class="lnk">add date</button></span></div>
+            <div class="rline"><span>Web of Science</span><span>128 · <button class="lnk">add date</button></span></div>
+            <div class="rline"><span>Cochrane</span><span>22 · <button class="lnk">add date</button></span></div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri">Export the review (.zip)</button><button class="btn">PRISMA as PNG</button><button class="btn">Decisions as CSV</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<aside class="drawer" id="assign" role="dialog" aria-label="Assign a task">
+  <h2>Assign a task</h2>
+  <div class="sub">It shows on that person's Basecamp, under My tasks, when they open this review.</div>
+  <div class="fld"><label>Task</label><input value="Read 6 full texts"></div>
+  <div class="fld"><label>Who does it</label>
+    <div class="who">
+      <label class="on"><span class="av sm you">YO</span>You<small>1 task now</small></label>
+      <label><span class="av sm a2">R2</span>Reviewer 2 <span class="pill ex">example</span><small>0 tasks</small></label>
+      <label><span class="av sm a3">ST</span>Statistician <span class="pill ex">example</span><small>0 tasks</small></label>
+      <label><span class="av sm none">+</span>Invite someone new</label>
+    </div>
+  </div>
+  <div class="fld"><label><input type="checkbox" style="width:auto;margin-right:6px">Split between the people picked</label><div class="sub">For reading or data: the studies are divided in equal parts.</div></div>
+  <div class="fld"><label>Due date</label><input placeholder="e.g. 12 Dec 2026"></div>
+  <div class="fld"><label>Note (optional)</label><textarea rows="3" placeholder="Anything they should know"></textarea></div>
+  <div style="display:flex;gap:8px;margin-top:20px"><a class="btn pri" href="#">Assign</a><a class="btn" href="#">Cancel</a></div>
+</aside>
+<a class="scrim" href="#" aria-label="Close"></a>
+</body>
+</html>

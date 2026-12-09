@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis panel sketch</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #F3F5F8; --rule: #D9E0E7; --rule2: #E6EBF0; --ink: #0F1B27; --sub: #4A5A6B; --mut: #7A8896; --navy: #1E3A5F; --crim: #B01E32; --yel: #F2B84B; --green: #0E7C6B; --amber: #B7791F; --strip: #E6EDF5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0B141D; color: #E3EAF1; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 40px 24px 80px; }
+h1 { font-family: Literata, serif; font-weight: 600; font-size: 36px; margin: 0 0 8px; color: #fff; }
+.lead { color: #9FB2C5; font-size: 16px; max-width: 860px; margin: 0 0 26px; line-height: 1.5; }
+h2 { font-family: Literata, serif; font-weight: 600; font-size: 24px; color: #fff; margin: 40px 0 6px; }
+.part > p { color: #9FB2C5; margin: 0 0 16px; font-size: 15px; max-width: 900px; line-height: 1.5; }
+.row { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.lab { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.lab.b { color: #FF8597; } .lab.a { color: #6FD39D; }
+.notes { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 10px; }
+.note { background: #13202D; border: 1px solid #2A3B4D; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: #C9D6E2; line-height: 1.45; }
+.note b { display: block; color: #fff; margin-bottom: 3px; font-size: 14.5px; }
+
+/* ---- the panel, as it would be in the app ---- */
+.stage { background: var(--bg); border-radius: 14px; padding: 18px; color: var(--ink); font-size: 14px; }
+.pan { width: 372px; background: #fff; border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; }
+/* now */
+.now .res { background: #0F1B27; color: #fff; padding: 14px 16px; }
+.now .res .t { display: flex; justify-content: space-between; font-size: 11.5px; letter-spacing: .08em; color: #9FB2C5; font-weight: 700; }
+.now .res .t span:last-child { letter-spacing: 0; font-weight: 400; }
+.now .res .v { font-family: Literata, serif; font-size: 40px; font-weight: 700; } .now .res .v small { font-family: "Atkinson Hyperlegible"; font-size: 14px; font-weight: 700; margin-left: 8px; }
+.now .chips span { background: #1B2E44; border-radius: 99px; padding: 3px 10px; font-size: 12px; margin-right: 6px; }
+.now .tabs { display: flex; padding: 10px 12px; gap: 6px; border-bottom: 3px solid #E3E8EE; }
+.now .tabs span { flex: 1; text-align: center; padding: 8px 0; border-radius: 8px; font-weight: 600; color: var(--navy); }
+.now .tabs span.on { background: #E6EDF5; border-bottom: 3px solid var(--navy); }
+.now .body { padding: 14px 16px; } .now .h { font-size: 12px; letter-spacing: .1em; font-weight: 700; color: var(--navy); padding-bottom: 8px; border-bottom: 2px solid var(--navy); margin-bottom: 10px; }
+.now .f { margin-bottom: 10px; } .now .f b { display: block; font-size: 13px; margin-bottom: 4px; } .now .sel { border: 1px solid #9FB2C5; border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; }
+.now .ck { display: flex; gap: 8px; margin: 8px 0; } .now .ck i { width: 16px; height: 16px; border: 1.5px solid var(--navy); border-radius: 3px; flex: none; } .now .ck i.on { background: var(--navy); }
+.now .ck small { display: block; color: var(--sub); }
+
+/* new */
+.oc { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--rule2); }
+.oc .l { font-size: 12px; color: var(--sub); font-weight: 700; }
+.oc .pick { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #C5CFDA; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 14px; }
+.oc .d { width: 9px; height: 9px; border-radius: 50%; background: #9CC3F0; }
+.oc .meta { margin-left: auto; font-size: 12px; color: var(--sub); text-align: right; line-height: 1.3; }
+.res2 { padding: 14px 16px 12px; border-bottom: 1px solid var(--rule2); }
+.res2 .ey { font-size: 11.5px; letter-spacing: .08em; font-weight: 700; color: var(--sub); }
+.res2 .big { display: flex; align-items: baseline; gap: 10px; margin-top: 2px; }
+.res2 .big b { font-family: Literata, serif; font-size: 38px; font-weight: 700; color: var(--navy); line-height: 1.1; }
+.res2 .big span { font-size: 14px; color: var(--ink); }
+.ci { position: relative; height: 34px; margin: 8px 2px 4px; }
+.ci .ax { position: absolute; left: 0; right: 0; top: 16px; height: 1px; background: #C5CFDA; }
+.ci .null { position: absolute; top: 4px; bottom: 6px; width: 1.5px; background: var(--sub); }
+.ci .bar { position: absolute; top: 14px; height: 5px; border-radius: 3px; background: var(--navy); opacity: .35; }
+.ci .dia { position: absolute; top: 10px; width: 13px; height: 13px; background: var(--navy); transform: rotate(45deg); margin-left: -6px; }
+.ci .tk { position: absolute; top: 22px; font-size: 10.5px; color: var(--mut); transform: translateX(-50%); }
+.verd { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.pill { border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+.pill.n { background: #EEF1F5; color: var(--sub); } .pill.am { background: #FDF1D8; color: #8A5A00; } .pill.gr { background: #E1F3EF; color: #0B6B5C; } .pill.rd { background: #FBE7EA; color: #A3122A; }
+.res2 .say { font-size: 13px; color: var(--sub); margin-top: 8px; line-height: 1.4; }
+.seg { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 12px; margin: 12px 14px 4px; }
+.seg span { flex: 1; text-align: center; border-radius: 9px; padding: 7px 4px; font-size: 13.5px; color: #3C4C5C; }
+.seg span.on { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(15,27,39,.15); }
+.body2 { padding: 8px 14px 14px; }
+.grp { font-size: 11.5px; letter-spacing: .08em; font-weight: 700; color: var(--sub); text-transform: uppercase; margin: 12px 0 6px; }
+.fr { padding: 8px 0; border-top: 1px solid var(--rule2); } .grp + .fr { border-top: 0; }
+.fr .t { font-size: 13px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; }
+.fr .t small { font-weight: 400; color: var(--mut); font-size: 12px; }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.chip { border: 1.5px solid #C5CFDA; border-radius: 999px; padding: 4px 11px; font-size: 13px; }
+.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+.chip .rec { font-size: 10.5px; font-weight: 700; color: var(--green); margin-left: 4px; } .chip.on .rec { color: #9FE3CF; }
+.sw { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--rule2); }
+.sw i { flex: none; width: 34px; height: 20px; border-radius: 99px; background: #CBD3DC; position: relative; margin-top: 1px; }
+.sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.sw i.on { background: var(--green); } .sw i.on::after { left: 16px; }
+.sw b { font-size: 13px; display: block; } .sw small { font-size: 12px; color: var(--sub); }
+.more { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--rule); border-radius: 10px; padding: 8px 11px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--navy); }
+.more small { font-weight: 400; color: var(--mut); }
+.foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-top: 1px solid var(--rule2); font-size: 12px; color: var(--sub); }
+.foot a { color: var(--navy); font-weight: 700; text-decoration: none; }
+.src { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+.src .ico { width: 30px; height: 30px; border-radius: 8px; background: var(--strip); color: var(--navy); display: grid; place-items: center; font-weight: 700; flex: none; }
+.src b { display: block; font-size: 13.5px; } .src small { color: var(--sub); font-size: 12px; }
+.btn { border: 1.5px solid #C5CFDA; background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+.btn.pri { background: var(--navy); border-color: var(--navy); color: #fff; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; } .tbl td { padding: 4px 6px; border-bottom: 1px solid var(--rule2); } .tbl td:last-child { text-align: right; color: var(--sub); }
+.inp { border: 1px solid #C5CFDA; border-radius: 8px; padding: 6px 9px; font-size: 13px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sws { display: flex; gap: 6px; } .sws i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #C5CFDA; } .sws i.on { box-shadow: 0 0 0 2.5px var(--navy); }
+.mini { margin-top: 8px; border: 1px solid var(--rule); border-radius: 10px; padding: 8px; font-size: 11px; color: var(--sub); }
+.mini .ln { height: 6px; border-radius: 3px; background: #E6EBF0; margin: 5px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Analysis panel, sketch</h1>
+<p class="lead">The panel on the right of the forest plot. Today it opens with a heavy black block, does not say which outcome you are looking at, and hides every choice in a drop-down. The new panel names the outcome, reads the result in plain words, and shows the choices as the chips and switches used in the rest of the app. Same three tabs; nothing changes in the analysis itself. Nothing here is built yet.</p>
+
+<section class="part">
+<h2>Now and new, on the Model tab</h2>
+<p>The tab called “Analysis” becomes “Model”, because the whole page is already called Analysis.</p>
+<div class="row">
+  <div class="col"><span class="lab b">Now</span>
+    <div class="stage"><div class="pan now">
+      <div class="res"><div class="t"><span>RR · RANDOM EFFECTS</span><span>10 in the meta-analysis</span></div><div class="v">0.97<small>95% CI 0.78 to 1.20</small></div><div class="chips"><span>p = 0.742</span><span>I² 78%</span><span>τ² 0.065</span></div></div>
+      <div class="tabs"><span>Data</span><span class="on">Analysis</span><span>Plot</span></div>
+      <div class="body"><div class="h">MEASURE AND MODEL</div>
+        <div class="f"><b>Effect measure</b><div class="sel">Risk ratio (RR) <span>▾</span></div></div>
+        <div class="f"><b>Model</b><div class="sel">Random effects (recommended) <span>▾</span></div></div>
+        <div class="h" style="margin-top:14px">UNCERTAINTY</div>
+        <div class="ck"><i class="on"></i><div><b>Hartung-Knapp adjustment</b><small>Wider, safer interval with few studies</small></div></div>
+        <div class="ck"><i></i><div><b>Show prediction interval</b><small>Where a new study would fall</small></div></div>
+        <div class="sel" style="margin-top:8px"><b>More options</b> <span>▾</span></div></div>
+    </div></div>
+  </div>
+  <div class="col"><span class="lab a">New</span>
+    <div class="stage"><div class="pan">
+      <div class="oc"><span class="l">Outcome</span><span class="pick"><span class="d"></span>Mortality ▾</span><span class="meta">10 studies<br>1,736 participants</span></div>
+      <div class="res2"><div class="ey">RISK RATIO · RANDOM EFFECTS</div>
+        <div class="big"><b>0.97</b><span>95% CI 0.78 to 1.20</span></div>
+        <div class="ci"><div class="ax"></div><div class="bar" style="left:35%;width:26%"></div><div class="null" style="left:50%"></div><div class="dia" style="left:48%"></div><span class="tk" style="left:8%">0.5</span><span class="tk" style="left:50%">1</span><span class="tk" style="left:92%">2</span></div>
+        <div class="verd"><span class="pill n">No clear difference · p = 0.74</span><span class="pill am">I² 78% · considerable</span><span class="pill n">τ² 0.065</span></div></div>
+      <div class="seg"><span>Data</span><span class="on">Model</span><span>Plot</span></div>
+      <div class="body2">
+        <div class="grp">Measure and model</div>
+        <div class="fr"><div class="t">Effect measure</div><div class="chips"><span class="chip on">Risk ratio</span><span class="chip">Odds ratio</span><span class="chip">Risk difference</span></div></div>
+        <div class="fr"><div class="t">Model</div><div class="chips"><span class="chip on">Random<span class="rec">recommended</span></span><span class="chip">Common</span><span class="chip">Both</span></div></div>
+        <div class="grp">Uncertainty</div>
+        <div class="sw"><i class="on"></i><div><b>Hartung-Knapp adjustment</b><small>A wider, safer interval when there are few studies</small></div></div>
+        <div class="sw"><i></i><div><b>Prediction interval</b><small>Where the effect of a new study would fall</small></div></div>
+        <div class="more">More options <small>τ² REML · Mantel-Haenszel · zero cells +0.5 ▸</small></div>
+      </div>
+      <div class="foot"><a href="#">Reset to defaults</a><span>✓ Saved for Mortality</span></div>
+    </div></div>
+  </div>
+  <div class="notes">
+    <div class="note"><b>The outcome is named on top</b>A chip with the outcome and its colour, as in Data collection; a click changes the outcome here, instead of looking for it elsewhere. Studies and participants beside it.</div>
+    <div class="note"><b>A white result card, read in words</b>The number stays big, but in navy on white like the other cards. A small line shows the estimate and its interval against 1, the line of no effect. The pills say what it means: “No clear difference”, and the heterogeneity in amber when it is considerable. p with two decimals, as in the text.</div>
+    <div class="note"><b>Tabs as in the rest of the app</b>The grey segmented control of the Forest plot / Time-to-event switch, not a blue box with a thick underline. Group titles in grey capitals, with no heavy rule under them.</div>
+    <div class="note"><b>Choices you can see</b>Effect measure and model as chips; the two checkboxes as switches. “More options” shows what is set without opening it.</div>
+    <div class="note"><b>Saved for each outcome</b>The foot says where the settings go: they are kept for this outcome, and Writing uses the same ones.</div>
+  </div>
+</div>
+</section>
+
+<section class="part">
+<h2>Data tab</h2>
+<p>When the numbers come from Data collection, the tab says so and shows them; uploading a CSV moves to a small link at the bottom.</p>
+<div class="row">
+  <div class="stage"><div class="pan">
+    <div class="oc"><span class="l">Outcome</span><span class="pick"><span class="d"></span>Mortality ▾</span><span class="meta">10 studies<br>1,736 participants</span></div>
+    <div class="seg"><span class="on">Data</span><span>Model</span><span>Plot</span></div>
+    <div class="body2">
+      <div class="src"><span class="ico">⊞</span><div style="flex:1"><b>From Data collection</b><small>Dichotomous · PCI vs CABG · 10 of 10 studies with numbers</small></div><span class="btn">Open</span></div>
+      <div class="grp">The numbers used</div>
+      <table class="tbl"><tr><td>WJ 2019</td><td>45/78 vs 67/100</td></tr><tr><td>H 2024</td><td>20/40 vs 30/60</td></tr><tr><td>E 2021</td><td>30/100 vs 40/100</td></tr><tr><td>E 2025</td><td>36/100 vs 38/100</td></tr><tr><td colspan="2" style="text-align:left;color:#1E3A5F;font-weight:700">+ 6 more</td></tr></table>
+      <div class="grp">Treatment and control</div>
+      <div class="two"><span class="inp">PCI</span><span class="inp">CABG</span></div>
+    </div>
+    <div class="foot"><a href="#">Use a CSV file instead</a><a href="#">Blank template</a></div>
+  </div></div>
+  <div class="notes">
+    <div class="note"><b>Where the numbers come from</b>One card: Data collection, the kind of data, the arms, and how many studies have numbers. “Open” goes to Data collection.</div>
+    <div class="note"><b>The numbers, short</b>The first rows of the table the analysis uses, so you can check them without leaving the page.</div>
+    <div class="note"><b>CSV only when you want it</b>The file upload and the template sit in the foot, for an analysis that does not come from Data collection.</div>
+  </div>
+</div>
+</section>
+
+<section class="part">
+<h2>Plot tab</h2>
+<p>The look of the plot with chips and colour dots, the text in two small fields per line, and a thumbnail of the chosen style.</p>
+<div class="row">
+  <div class="stage"><div class="pan">
+    <div class="oc"><span class="l">Outcome</span><span class="pick"><span class="d"></span>Mortality ▾</span><span class="meta">10 studies<br>1,736 participants</span></div>
+    <div class="seg"><span>Data</span><span>Model</span><span class="on">Plot</span></div>
+    <div class="body2">
+      <div class="grp">Look</div>
+      <div class="fr"><div class="t">Style</div><div class="chips"><span class="chip">Default</span><span class="chip on">RevMan 5</span><span class="chip">JAMA</span><span class="chip">BMJ</span></div>
+        <div class="mini">RevMan 5 · study, events, weight, estimate<div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:80%"></div></div></div>
+      <div class="fr"><div class="t">Order of the studies</div><div class="chips"><span class="chip on">As in Data collection</span><span class="chip">Year</span><span class="chip">Effect</span><span class="chip">Weight</span></div></div>
+      <div class="fr"><div class="t">Colour of the squares</div><div class="sws"><i class="on" style="background:#000"></i><i style="background:#555"></i><i style="background:#0000FF"></i><i style="background:#D62728"></i><i style="background:#2E8B3E"></i><i style="background:#E8710A"></i></div></div>
+      <div class="grp">Text</div>
+      <div class="fr"><div class="t">Title above the plot</div><span class="inp" style="display:block">Mortality</span></div>
+      <div class="fr"><div class="t">Under the line <small>swap them if higher is better</small></div><div class="two"><span class="inp">Favours PCI</span><span class="inp">Favours CABG</span></div></div>
+      <div class="grp">Show</div>
+      <div class="sw"><i class="on"></i><div><b>Study weights</b></div></div>
+      <div class="sw"><i class="on"></i><div><b>Heterogeneity (I², τ²)</b></div></div>
+      <div class="sw"><i class="on"></i><div><b>Test for overall effect</b></div></div>
+    </div>
+    <div class="foot"><a href="#">Reset to defaults</a><span>✓ Saved for Mortality</span></div>
+  </div></div>
+  <div class="notes">
+    <div class="note"><b>Choices you can see</b>Style and order as chips, the colour as dots, the three “Show” boxes as switches.</div>
+    <div class="note"><b>A thumbnail of the style</b>Under the style, a small picture of what changes, so you do not have to try each one.</div>
+    <div class="note"><b>Text in pairs</b>The two labels under the line side by side, with the hint to swap them when higher values are better.</div>
+  </div>
+</div>
+</section>
+</div>
+</body>
+</html>

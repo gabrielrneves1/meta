@@ -2,6 +2,15 @@
 # All input ids start with "km_" so they never clash with the forest-plot inputs.
 
 # A numbered step in the left column (shared by both modes; defined here so R/ code can see it).
+# The title at the top of every side menu: the name of the area and one line of what is in it
+rail_head <- function(title, sub = NULL, switch = NULL)
+  div(class = "rail-head", tags$b(title), if (!is.null(sub)) tags$small(sub),
+      if (!is.null(switch)) div(class = "rail-switch", switch))
+# the two big buttons that move between the parts of a page (Time-to-event, Risk of bias)
+rs_btn <- function(label, ...) tags$button(type = "button", class = "rs-btn", ..., label)
+SURV_SWITCH <- function() list(rs_btn("1 · Digitize curves", `data-mode` = "dig"), rs_btn("2 · Pooled analysis", `data-mode` = "km"))
+QUAL_SWITCH <- function() list(rs_btn("1 \u00b7 Assess", `data-rev` = "assess"), rs_btn("2 \u00b7 Summary", `data-rev` = "rob"), rs_btn("3 \u00b7 GRADE", `data-rev` = "grade"))
+
 step <- function(title, ..., help = NULL, open = FALSE) {
   # the text appears when the mouse rests on the button for a moment (see www/hints.js), no click needed
   info <- if (!is.null(help)) tags$button(type = "button", class = "info-btn", tabindex = "0",
@@ -57,52 +66,38 @@ fci <- function(h, l, u) ifelse(is.na(h), "n/a", sprintf("%.2f (%.2f to %.2f)", 
 # ---- Interface ---------------------------------------------------------------
 
 km_controls_ui <- function() {
-  div(class = "controls",
-    step("Download the three templates", help = "Download the three CSV templates and fill them from the papers: curve points, numbers at risk and arms. The Survival curves step 1 mode can fill the curve points for you.",
-      radioButtons("km_tpl_sep", "CSV separator in the templates",
-        choices = c("Comma (,)" = ",", "Semicolon (;), for Excel in Brazil and Europe" = ";"), selected = ","),
-      div(class = "tpl-buttons",
-        downloadButton("km_dl_curve", "1. Curve points", class = "btn-outline-primary btn-sm"),
-        downloadButton("km_dl_risk", "2. Numbers at risk", class = "btn-outline-primary btn-sm"),
-        downloadButton("km_dl_arms", "3. Arms", class = "btn-outline-primary btn-sm")),
-      div(class = "aside",
-        tags$b("Curve points: "), "points read from each published curve, one row per point (study_id, arm, time, survival). ",
-        "A digitizer such as WebPlotDigitizer exports exactly this. ", tags$br(),
-        tags$b("Numbers at risk: "), "the table printed under each curve (study_id, arm, time, n_risk). ", tags$br(),
-        tags$b("Arms: "), "one row per arm, with group = treatment or control, the number of patients, and total events if reported. ",
-        "Optionally, type the hazard ratio the paper reports (hr_published, hr_ci_lower, hr_ci_upper) on the treatment row, to compare it with the reconstructed one.")
-    ),
-    step("Upload your three files", help = "Upload each filled file in its own box, in order. Or click Load example data. The note below tells you if something is missing.",
-      km_file_input("curve", "Curve points"),
-      km_file_input("risk", "Numbers at risk"),
-      km_file_input("arms", "Arms"),
-      actionLink("km_load_example", "Load example data instead"),
-      uiOutput("km_file_note")
-    ),
-    step("Set up the analysis", help = "Say whether your curve values are proportions or percent, and whether the figures show survival or cumulative incidence. Everything else is optional.",
-      selectInput("km_scale", "Survival values in the curve file",
-        c("Proportions (0 to 1)" = "proportion", "Percent (0 to 100)" = "percent"), width = "100%"),
-      selectInput("km_curve_type", "The published curve shows",
-        c("Survival (falling curve)" = "survival", "Cumulative incidence (rising curve)" = "cumulative"), width = "100%"),
-      textInput("km_outcome", "Outcome (used in the written report)", "", placeholder = "for example all-cause mortality", width = "100%"),
+  div(class = "controls ctl-a ctl-km",
+    div(class = "ra-card", uiOutput("km_card")),
+    div(class = "ctl-tabs", role = "tablist", `aria-label` = "Steps",
+      tags$button(type = "button", role = "tab", class = "ctl-tab", `data-step` = "what-is-compared", "Compared"),
+      tags$button(type = "button", role = "tab", class = "ctl-tab", `data-step` = "analysis", "Analysis"),
+      tags$button(type = "button", role = "tab", class = "ctl-tab", `data-step` = "plot", "Plot"),
+      tags$button(type = "button", role = "tab", class = "ctl-tab", `data-step` = "files", "Files")),
+    step("What is compared", open = TRUE, pool_step_ui()),
+    step("Analysis",
+      div(class = "ctl-h", "Analysis"),
+      textInput("km_outcome", "Event (used in the text and the plot)", "", placeholder = "for example death, reintervention, stroke", width = "100%"),
       textInput("km_time_unit", "Time unit", "months", width = "100%"),
       numericInput("km_tau", "RMST horizon (optional, in time units)", value = NA, min = 0, width = "100%"),
       div(class = "aside", "Restricted mean survival time is computed up to this time. Left empty, it uses the shortest follow-up among the studies."),
-      textInput("km_landmarks", "Survival at these times (optional)", "12, 24, 36", width = "100%")
+      textInput("km_landmarks", "Survival at these times (optional)", "12, 24, 36", width = "100%"),
+      adv_box(span("Hazards that change over time ", span(class = "adv-sub", "(landmark, intervals)")),
+        numericInput("km_landmark_time", "Landmark time (optional)", value = NA, min = 0, width = "100%"),
+        textInput("km_cuts", "Hazard ratio by interval: cut points (optional)", "", placeholder = "for example 6, 24", width = "100%"),
+        textInput("km_truncs", "Shorter follow-up: cut at (optional)", "", placeholder = "for example 12, 36", width = "100%"),
+        selectInput("km_tv_df", "Flexibility of the hazard-ratio-over-time curve",
+          c("Smooth (2)" = "2", "Moderate (3)" = "3", "Flexible (4)" = "4", "Very flexible (5)" = "5"), selected = "3", width = "100%"),
+        div(class = "aside", "Anything left empty is chosen from the length of follow-up. The values used are shown with the results.")),
+      adv_box(span("How the curves were read ", span(class = "adv-sub", "(scale, type of curve)")),
+        selectInput("km_scale", "Survival values in the curve file",
+          c("Proportions (0 to 1)" = "proportion", "Percent (0 to 100)" = "percent"), width = "100%"),
+        selectInput("km_curve_type", "The published curve shows",
+          c("Survival (falling curve)" = "survival", "Cumulative incidence (rising curve)" = "cumulative"), width = "100%"),
+        div(class = "aside", "Curves digitized in the app are always stored as survival proportions. Change these only for files you upload."))
     ),
-    step("Hazards that change over time, and sensitivity", open = FALSE, help = "Optional. If you leave all of these empty, the app chooses sensible values from the length of follow-up.",
-      numericInput("km_landmark_time", "Landmark time (optional)", value = NA, min = 0, width = "100%"),
-      textInput("km_cuts", "Hazard ratio by interval: cut points (optional)", "", placeholder = "for example 6, 24", width = "100%"),
-      textInput("km_truncs", "Shorter follow-up: cut at (optional)", "", placeholder = "for example 12, 36", width = "100%"),
-      selectInput("km_tv_df", "Flexibility of the hazard-ratio-over-time curve",
-        c("Smooth (2)" = "2", "Moderate (3)" = "3", "Flexible (4)" = "4", "Very flexible (5)" = "5"), selected = "3", width = "100%"),
-      div(class = "aside", "Anything left empty is chosen from the length of follow-up. The values used are shown with the results.")
-    ),
-    step("Shape the plot", open = FALSE, help = "Optional. Name the two arms and choose what to show on the curve. Download the figure under the plot.",
-      fluidRow(
-        column(6, textInput("km_name_tx", "Treatment arm name", "Treatment")),
-        column(6, textInput("km_name_ctrl", "Control arm name", "Control"))),
-      selectInput("km_display", "Plot",
+    step("Plot",
+      div(class = "ctl-h", "Plot"),
+      selectInput("km_display", "Show the curves as",
         c("Survival" = "survival", "Cumulative incidence" = "cumulative"), width = "100%"),
       checkboxInput("km_conf", "Show 95% confidence bands", TRUE),
       checkboxInput("km_marks", "Mark censored patients", FALSE),
@@ -111,30 +106,45 @@ km_controls_ui <- function() {
       fluidRow(
         column(6, numericInput("km_xmax", "Time axis ends at", value = NA, min = 0)),
         column(6, numericInput("km_ymin", "Vertical axis starts at", value = 0, min = 0, max = 0.95, step = 0.1)))
-    )
+    ),
+    step("Files",
+      div(class = "ctl-h", "Your own files"),
+      div(class = "aside", "Curves digitized in the app are used automatically. Use this only to bring curves from elsewhere (for example WebPlotDigitizer) or to open a project."),
+      km_file_input("curve", "Curve points"),
+      km_file_input("risk", "Numbers at risk"),
+      km_file_input("arms", "Arms"),
+      actionLink("km_load_example", "Load example data instead"),
+      uiOutput("km_file_note"),
+      adv_box(span("Templates ", span(class = "adv-sub", "(CSV files to fill by hand)")),
+        radioButtons("km_tpl_sep", "CSV separator in the templates",
+          choices = c("Comma (,)" = ",", "Semicolon (;), for Excel in Brazil and Europe" = ";"), selected = ","),
+        div(class = "tpl-buttons",
+          downloadButton("km_dl_curve", "1. Curve points (CSV)", class = "btn-outline-primary btn-sm"),
+          downloadButton("km_dl_risk", "2. Numbers at risk (CSV)", class = "btn-outline-primary btn-sm"),
+          downloadButton("km_dl_arms", "3. Arms (CSV)", class = "btn-outline-primary btn-sm")),
+        div(class = "aside",
+          tags$b("Curve points: "), "one row per point (study_id, arm, time, survival). ", tags$br(),
+          tags$b("Numbers at risk: "), "the table under each curve (study_id, arm, time, n_risk). ", tags$br(),
+          tags$b("Arms: "), "one row per arm, with group = treatment or control, the number of patients, and total events if reported. ",
+          "Optionally the hazard ratio the paper reports (hr_published, hr_ci_lower, hr_ci_upper) on the treatment row."))
+    ),
+    div(class = "ctl-foot",
+      tags$button(type = "button", class = "ctl-link an-go", `data-go-mode` = "dig", "\u2190 Digitize curves"),
+      tags$button(type = "button", class = "ctl-link an-go", `data-go-mode` = "write", "Text goes to Writing \u2192"))
   )
 }
 
-km_results_ui <- function() {
-  div(class = "results",
-    conditionalPanel("!output.km_has_data",
-      guided_empty("Your pooled Kaplan-Meier curve will appear here",
-        "Rebuild patient-level data from published survival curves, then pool them into one analysis with a hazard ratio and its checks.",
-        list(list("Digitize the curves", "In step 1 (above), load each published figure and click along the curves. It exports the three tables for you."),
-             list("Upload the three files", "Curve points, numbers at risk and arms. Download the templates on the left if you prefer to fill them by hand."),
-             list("Read the analysis", "Pooled curve, hazard ratios, proportional-hazards checks, sensitivity analyses and a written Methods and Results.")),
-        preview = km_preview_svg(), button_id = "km_load_example2", note = "Three simulated trials, just to see how it works.")
-    ),
-    conditionalPanel("output.km_has_data",
-      uiOutput("km_notices"),
-      results_bar("km_dl_all", "Figures, tables, text, script and data in one file"),
-      navset_underline(id = "km_tabs",
+km_page_ui <- function() {
+  tb <- an_split(
+    navset_underline(id = "km_tabs",
+        nav_panel("All outcomes", value = "outcomes",
+          p(class = "aside", "Every outcome you digitized is its own pooled analysis. Click a row to open it; the side panel shows which curves are compared."),
+          uiOutput("pool_overview")),
         nav_panel("Pooled curve", value = "pooled",
           km_plot_block("pooled", howto_box("km_pooled", guide_km_pooled(), uiOutput("hw_km_pooled"))),
           div(class = "downloads",
             span("More"),
             downloadButton("km_dl_svg", "SVG", class = "btn-outline-primary btn-sm"),
-            downloadButton("km_dl_script", "R script (everything)", class = "btn-primary btn-sm"),
             downloadButton("km_dl_ipd", "Reconstructed patients (CSV)", class = "btn-outline-primary btn-sm"))
         ),
         nav_panel("By study", value = "bystudy",
@@ -194,11 +204,6 @@ km_results_ui <- function() {
           h3("Reconstructed against published"),
           km_plot_block("pub")
         ),
-        nav_panel("Report text", value = "report",
-          p(class = "aside", "Methods and Results paragraphs written from the analysis on screen, ready to paste into a manuscript. Read them, adapt them to your protocol, and check the references before submitting."),
-          uiOutput("km_report"),
-          div(class = "downloads", downloadButton("km_dl_report", "Download as text (.txt)", class = "btn-outline-primary btn-sm"))
-        ),
         nav_panel("Check", value = "check",
           howto_box("km_check", guide_km_check(), uiOutput("hw_km_check")),
           p(class = "aside", "How closely each reconstruction matches what was published. Reconstructed events should be close to the reported events, and the reconstructed numbers at risk close to your table."),
@@ -213,9 +218,60 @@ km_results_ui <- function() {
           h3("Numbers at risk"), DTOutput("km_data_risk"),
           h3("Arms"), DTOutput("km_data_arms")
         )
-      )
-    )
-  )
+      ))
+  an_page(
+    nav = conditionalPanel("output.km_has_data", tb$nav),
+    strip = uiOutput("an_strip_k", class = "an-strip"),
+    main = tagList(
+    conditionalPanel("!output.km_has_data && output.pool_has_curves",
+      div(class = "sheet", h3("Nothing to pool yet"),
+        p(class = "aside", "Mark each curve as Treatment or Control (in Digitize curves, when you save it or in the Saved tab) and make sure every study has a curve on both sides. You can also place them in the side panel, under What is compared."),
+        uiOutput("pool_overview2"))),
+    conditionalPanel("!output.km_has_data && !output.pool_has_curves",
+      guided_empty("Your pooled Kaplan-Meier curve will appear here",
+        "Rebuild patient-level data from published survival curves, then pool them into one analysis with a hazard ratio and its checks.",
+        list(list("Digitize the curves", "In the Digitize curves part, load each published figure and click along the curves, marking each as Treatment or Control. The groups are built for you."),
+             list("Or bring your own files", "Curve points, numbers at risk and arms, in the Files tab on the right (templates are there too)."),
+             list("Read the analysis", "Pooled curve, hazard ratios, proportional-hazards checks, sensitivity analyses and a written Methods and Results.")),
+        preview = km_preview_svg(), button_id = "km_load_example2", note = "Three simulated trials, just to see how it works.")
+    ),
+      conditionalPanel("output.km_has_data",
+        uiOutput("km_notices"),
+        tb$pane,
+        results_bar("km_dl_all", "Figures, tables and data in one file. The text is in Writing and the script in Audit trail"))),
+    controls = km_controls_ui())
+}
+
+# Run the reconstruction and the pooled analysis for three tables. Returns list(ok, env, code, warnings) or list(ok = FALSE, errors, warnings).
+# (Used by the Pooled analysis page, and by the table of all outcomes.)
+km_run_core <- function(cu, rk, ar, p, parent) {
+  if (!km_available())
+    return(list(ok = FALSE, errors = paste0("This mode needs the R packages survival and IPDfromKM. ",
+      "Install them once with install.packages(c(\"survival\", \"IPDfromKM\")) and restart the app."), warnings = character(0)))
+  v <- km_validate(cu, rk, ar, p)
+  if (length(v$errors)) return(list(ok = FALSE, errors = v$errors, warnings = v$warnings))
+  km_attach()
+  code <- list(prep = paste(km_prep_code(p), collapse = "\n"), analysis = km_analysis_code(p))
+  # parent = the app's own environment, so the km_plot_* functions are found
+  env <- new.env(parent = parent)
+  env$curve <- cu; env$risk <- rk; env$arms <- ar
+  err <- tryCatch({
+    withProgress(message = "Reconstructing patients", detail = "This takes a few seconds", value = 0.3, {
+      eval(parse(text = code$prep), env)
+      eval(parse(text = code$analysis), env)
+    })
+    NULL
+  }, error = function(e) conditionMessage(e))
+  if (!is.null(err))
+    return(list(ok = FALSE, errors = paste("The reconstruction could not run:", err), warnings = v$warnings))
+  list(ok = TRUE, env = env, code = code, warnings = v$warnings, src = list(curve = cu, risk = rk, arms = ar))
+}
+
+# The Methods and Results text of one analysis (the pooled analysis of an outcome), from the settings `sg` of that outcome.
+km_text_for <- function(f, sg) {
+  p <- km_params(sg); env <- new.env(parent = f$env)
+  eval(parse(text = km_extra_code(p)), env); eval(parse(text = km_sens_code(p)), env)
+  list(methods = km_methods_text(p, f$env, env, env), results = km_results_text(p, f$env, env, env))
 }
 
 # ---- Server ------------------------------------------------------------------
@@ -224,8 +280,15 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
 
   files <- reactiveValues(curve = NULL, risk = NULL, arms = NULL)
   file_msg <- reactiveVal(character(0))
-  dig_server(input, output, session, files, file_msg)
+  dig <- dig_server(input, output, session, files, file_msg)
 
+  output$an_strip_k <- renderUI({
+    req(!is.null(files$curve), !is.null(files$risk), !is.null(files$arms))
+    cv <- files$curve$data; k <- unique(paste(cv$study_id, cv$arm)); ns <- length(unique(cv$study_id))
+    an_strip(tagList(tags$b("Curves rebuilt"), sprintf(" from %d digitized %s of %d %s.", length(k), if (length(k) == 1) "curve" else "curves", ns, if (ns == 1) "study" else "studies")),
+             tags$button(type = "button", class = "an-go", `data-go-mode` = "dig", "\u2190 Digitize curves"))
+  })
+  outputOptions(output, "an_strip_k", suspendWhenHidden = FALSE)
   output$km_has_data <- reactive(!is.null(files$curve) && !is.null(files$risk) && !is.null(files$arms))
   outputOptions(output, "km_has_data", suspendWhenHidden = FALSE)
   observeEvent(!is.null(files$curve) && !is.null(files$risk) && !is.null(files$arms), {
@@ -288,27 +351,7 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
   core <- debounce(reactive({
     cu <- files$curve; rk <- files$risk; ar <- files$arms
     req(cu, rk, ar)
-    p <- km_params(km_pin(input, c("scale", "curve_type", "tau", "landmarks")))
-    if (!km_available())
-      return(list(ok = FALSE, errors = paste0("This mode needs the R packages survival and IPDfromKM. ",
-        "Install them once with install.packages(c(\"survival\", \"IPDfromKM\")) and restart the app."), warnings = character(0)))
-    v <- km_validate(cu$data, rk$data, ar$data, p)
-    if (length(v$errors)) return(list(ok = FALSE, errors = v$errors, warnings = v$warnings))
-    km_attach()
-    code <- list(prep = paste(km_prep_code(p), collapse = "\n"), analysis = km_analysis_code(p))
-    # parent = the app's own environment, so the km_plot_* functions are found
-    env <- new.env(parent = environment(km_server))
-    env$curve <- cu$data; env$risk <- rk$data; env$arms <- ar$data
-    err <- tryCatch({
-      withProgress(message = "Reconstructing patients", detail = "This takes a few seconds", value = 0.3, {
-        eval(parse(text = code$prep), env)
-        eval(parse(text = code$analysis), env)
-      })
-      NULL
-    }, error = function(e) conditionMessage(e))
-    if (!is.null(err))
-      return(list(ok = FALSE, errors = paste("The reconstruction could not run:", err), warnings = v$warnings))
-    list(ok = TRUE, env = env, code = code, warnings = v$warnings)
+    km_run_core(cu$data, rk$data, ar$data, km_params(km_pin(input, c("scale", "curve_type", "tau", "landmarks"))), environment(km_server))
   }), 500)
 
   # ---- Extra analyses (non-proportional hazards and sensitivity); rerun when their own inputs change
@@ -364,6 +407,7 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
       lapply(f$warnings, function(w) div(class = "notice warn", w)),
       if (!is.null(e) && !isTRUE(e$ok)) div(class = "notice error", role = "alert", paste("The additional analyses could not run:", e$error)))
   })
+  outputOptions(output, "km_notices", suspendWhenHidden = FALSE)   # hidden while empty (CSS): keep it live
 
   draw <- function(code, env) {
     tryCatch(eval(parse(text = code), env), error = function(e) {
@@ -445,8 +489,10 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
         `Median survival` = sprintf("%s %s (95%% CI %s to %s)", r1(med$median), u, r1(med$lower), r1(med$upper)),
         `RMST up to the horizon` = sprintf("%.2f %s (SE %.2f)", rm$rmst, u, rm$se), check.names = FALSE)),
       div(class = "stat-line sub",
-        span(sprintf("RMST horizon: %s %s. RMST difference (treatment minus control): %.2f %s (95%% CI %.2f to %.2f)", signif(rm$tau[1], 4), u,
+        span(sprintf("RMST horizon: %s %s. RMST difference (treatment minus control)%s: %.2f %s (95%% CI %.2f to %.2f)", signif(rm$tau[1], 4), u,
+                     if (isTRUE(e$rmst_diff$pooled) && is.finite(e$rmst_diff$k %||% NA) && e$rmst_diff$k > 1) sprintf(", computed in each study and pooled across %d studies", e$rmst_diff$k) else "",
                      e$rmst_diff$diff, u, e$rmst_diff$diff - 1.96 * e$rmst_diff$se, e$rmst_diff$diff + 1.96 * e$rmst_diff$se))),
+      div(class = "aside", "The medians and the RMST of each arm describe all reconstructed patients together and are not adjusted for study. The differences between arms (hazard ratio, RMST difference, survival difference) compare patients within each study."),
       if (!is.null(e$landmark_tab) && nrow(e$landmark_tab)) {
         lt <- e$landmark_tab; rd <- if (!is.null(xe)) xe$rd_tab else NULL
         rows <- lapply(sort(unique(lt$time)), function(tm) {
@@ -463,7 +509,7 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
   })
 
   # ---- Hazard ratios tab
-  output$km_headline <- renderUI({
+  km_headline_ui <- renderUI({
     f <- core(); req(isTRUE(f$ok)); e <- f$env
     p <- plot_p(); tx <- if (nzchar(p$name_tx)) p$name_tx else "Treatment"; ct <- if (nzchar(p$name_ctrl)) p$name_ctrl else "Control"
     h <- e$hr_pooled
@@ -485,6 +531,8 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
         div(class = "aside", sprintf("Proportional hazards test: p %s.", pc(e$ph_p)))
     )
   })
+  output$km_headline <- km_headline_ui
+  output$km_result <- km_headline_ui
 
   output$km_hr_table <- renderUI({
     e <- extra(); req(isTRUE(e$ok)); d <- e$env$pub_tab
@@ -534,7 +582,7 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
         span(sprintf("%d analyses: hazard ratios from %.2f to %.2f", sum(ok), min(a$hr[ok]), max(a$hr[ok]))),
         span(sprintf("%d point below 1, %d above 1", below, sum(ok) - below)),
         span(sprintf("%d have a confidence interval that excludes 1", sig))),
-      div(class = "aside", "These analyses use the same patients, so agreement between them does not make the result more certain; it shows that the result does not depend on one modelling choice. Follow-up cuts answer a different question (the effect early on), so they can differ."))
+      div(class = "aside", "These analyses use the same patients, so agreement between them does not make the result more certain; it shows that the result does not depend on one modeling choice. Follow-up cuts answer a different question (the effect early on), so they can differ."))
   })
   output$km_sens_table <- renderUI({
     e <- sens_env(); a <- e$sens_all
@@ -702,6 +750,13 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
     writeLines(km_build_script(code, fl, plot_w, plot_h(), sizes), file, useBytes = TRUE)
   }
   output$km_dl_script <- downloadHandler("km_reconstruction.R", function(file) km_script_to(file))
+  # for the Code page: the script as text (NULL until the analysis has run)
+  session$userData$km_script <- function() {
+    if (is.null(files$curve) || is.null(files$risk) || is.null(files$arms)) return(NULL)
+    tf <- tempfile(fileext = ".R"); on.exit(unlink(tf), add = TRUE)
+    ok <- tryCatch({ km_script_to(tf); TRUE }, error = function(e) FALSE)
+    if (ok) paste(readLines(tf, warn = FALSE, encoding = "UTF-8"), collapse = "\n") else NULL
+  }
 
   # ---- Everything in one zip: figures, tables, text, script and the data
   output$km_dl_all <- downloadHandler(function() paste0("survival_analysis_", format(Sys.Date(), "%Y%m%d"), ".zip"), function(file) {
@@ -732,6 +787,23 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
       setProgress(0.95); zip_dir(d, file)
     })
   })
+
+  # ---- The card at the top of the side panel
+  output$km_card <- renderUI({
+    f <- tryCatch(core(), error = function(e) NULL)
+    if (is.null(f)) return(div(div(class = "ra-top", span("POOLED ANALYSIS")), div(class = "ra-main", span(class = "ra-ci", "Nothing to pool yet"))))
+    if (!isTRUE(f$ok)) return(div(div(class = "ra-top", span("POOLED ANALYSIS")), div(class = "ra-main", span(class = "ra-ci", "The analysis could not run")), div(class = "ra-chips", span("See the notice above the plot"))))
+    e <- f$env; h <- e$hr_pooled; p <- plot_p(); k <- nlevels(e$ipd$study_id)
+    tx <- if (nzchar(p$name_tx)) p$name_tx else "Treatment"; ct <- if (nzchar(p$name_ctrl)) p$name_ctrl else "Control"
+    div(div(class = "ra-top", span(toupper(if (nzchar(p$outcome)) p$outcome else "TIME-TO-EVENT")), span(sprintf("%d %s", k, if (k == 1) "study" else "studies"))),
+        div(class = "ra-main", span(class = "ra-v", paste("HR", sprintf("%.2f", h$hr))), span(class = "ra-ci", sprintf("95%% CI %.2f to %.2f", h$lo, h$hi))),
+        div(class = "ra-chips", span(sprintf("%s vs %s", tx, ct)), span(paste("p", if (is.na(h$p)) "n/a" else if (h$p < 0.001) "< 0.001" else sprintf("= %.3f", h$p))),
+            if (!is.na(e$ph_p) && e$ph_p < 0.05) span("hazards not proportional")))
+  })
+  outputOptions(output, "km_card", suspendWhenHidden = FALSE)
+
+  # ---- What is compared, outcome by outcome; the text goes to Writing and the script to Audit trail
+  pool_server(input, output, session, dig, files, core, report_parts, plot_p)
 }
 
 # Folded block for the options most people never change

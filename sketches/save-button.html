@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Save sketch</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F1B27;--text:#33424F;--faint:#7A8896;--line:#D9E0E7;--paper:#ECEFF2;--action:#1E3A5F;--include:#0E7C6B;--include-soft:#E3F4EF;--brand:#B01E32;--side:#0F1B27}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:Inter,system-ui,sans-serif;color:var(--ink);font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:18px;margin:40px 0 6px}.lead{color:var(--text);margin:0 0 20px;max-width:760px;line-height:1.55}
+.today{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.t{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}.t b{display:block;font-size:13px;margin-bottom:8px}.t small{color:var(--faint);font-size:12px}
+.g{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:6px 12px;margin-top:4px}
+.g1{background:var(--action);color:#fff;border:0}.g2{background:#fff;border:1.5px solid var(--line);color:var(--action)}.g3{background:none;border:0;color:var(--action);text-decoration:underline;padding:0}.g4{background:#fff;border:1.5px solid var(--action);color:var(--action)}
+.app{display:grid;grid-template-columns:220px 1fr;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#F3F5F8;min-height:300px}
+.side{background:var(--side);color:#C9D3DD;padding:16px 12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.side .it{padding:7px 10px;border-radius:8px}.side .on{background:#1C2B3B;color:#fff;font-weight:700}.side .sp{flex:1}
+.side .ai{background:#1C2B3B;border-radius:10px;padding:9px 10px;color:#fff;font-weight:700}
+.main{padding:14px 20px}
+.ph{display:flex;align-items:center;gap:10px;height:34px;border-bottom:1px solid var(--line);margin:-14px -20px 16px;padding:0 20px;background:#fff}
+.ph .ey{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--faint)}.ph .ey b{color:var(--ink)}.ph .fill{flex:1}
+.st{font-size:12px;color:var(--faint)}
+.sv{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:5px 12px 5px 10px;font:inherit;font-size:13px;font-weight:700;color:var(--action);cursor:pointer}
+.sv:hover{border-color:var(--action)}.sv.done{background:var(--include-soft);border-color:var(--include);color:var(--include)}
+.sv svg{width:15px;height:15px}
+.ph.flag{outline:2px dashed var(--brand);outline-offset:-2px}
+.box{height:150px;border-radius:10px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:13px}
+.sideSave{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px dashed #B01E32;border-radius:10px;padding:8px 10px}
+.sideSave .sv{background:#1C2B3B;border-color:#2E4256;color:#fff;font-size:12.5px}.sideSave .st{color:#8FA0B1}
+.opt{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--action);border-radius:999px;padding:3px 10px;margin-right:8px}
+.pros{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;font-size:14px;color:var(--text);line-height:1.5}.pros div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.pros b{color:var(--ink)}
+@media(max-width:760px){.today,.pros{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{display:none}}
+</style></head><body><div class="wrap">
+<h1>Um só botão de salvar</h1>
+<p class="lead">Hoje há seis jeitos de salvar. A proposta é ter um único botão, sempre no mesmo lugar, com o mesmo visual e o mesmo aviso "Saved". Nenhuma página precisa mudar o próprio layout. Clique nos botões dos exemplos para ver o aviso.</p>
+
+<h2>Hoje</h2>
+<div class="today">
+  <div class="t"><b>Screening</b><button class="g g2">Save project</button></div>
+  <div class="t"><b>Risk of bias</b><button class="g g2">Save project</button> <small>(next to "+ Second reviewer")</small></div>
+  <div class="t"><b>Evidence</b><button class="g g3">Save project</button> <small>(underlined link)</small></div>
+  <div class="t"><b>Analysis</b><button class="g g4">Save project</button> <small>(outline, small)</small></div>
+  <div class="t"><b>Writing</b><button class="g g2">💾 Save</button> <small>(at the end of the step bar)</small></div>
+  <div class="t"><b>Overview</b><small>"Save project file" is a line in a list</small></div>
+</div>
+
+<h2><span class="tag">A</span>Na linha do topo de cada página (recomendada)</h2>
+<p class="lead">Toda página já tem a linha "STEP N OF 7 · NAME". O botão vai para a ponta direita dessa linha, com "Saved 2 min ago" ao lado. Ela existe em todas as páginas, então nenhuma página precisa mudar o próprio layout. Os botões de salvar de cada página saem.</p>
+<div class="app">
+  <div class="side"><div class="it">Overview</div><div class="it">Screening</div><div class="it">Data collection</div><div class="it on">Risk of bias</div><div class="it">Analysis</div><div class="it">GRADE</div><div class="it">Evidence</div><div class="it">Writing</div><div class="sp"></div><div class="ai">✦ Ask the AI assistant</div></div>
+  <div class="main">
+    <div class="ph flag"><span class="ey"><b>STEP 3 OF 7</b> · RISK OF BIAS</span><span class="fill"></span><span class="st" data-st>Saved 2 min ago</span>
+      <button class="sv" onclick="sv(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Save</span></button></div>
+    <div class="box">the page, as it is today</div>
+  </div>
+</div>
+
+<h2><span class="tag">B</span>Embaixo da barra lateral</h2>
+<p class="lead">O botão fica fixo na barra escura, acima de "Ask the AI assistant". Também fica sempre no mesmo lugar, mas é menos visível, e a barra lateral pode estar recolhida.</p>
+<div class="app">
+  <div class="side"><div class="it">Overview</div><div class="it">Screening</div><div class="it">Data collection</div><div class="it on">Risk of bias</div><div class="it">Analysis</div><div class="it">GRADE</div><div class="it">Evidence</div><div class="it">Writing</div><div class="sp"></div>
+    <div class="sideSave"><span class="st" data-st>Saved 2 min ago</span><button class="sv" onclick="sv(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span>Save</span></button></div>
+    <div class="ai">✦ Ask the AI assistant</div></div>
+  <div class="main">
+    <div class="ph"><span class="ey"><b>STEP 3 OF 7</b> · RISK OF BIAS</span></div>
+    <div class="box">the page, as it is today</div>
+  </div>
+</div>
+
+<div class="pros">
+  <div><b>Em A, o que muda:</b> some o "Save project" de Screening, Risk of bias, Evidence e Analysis. No Writing, o Save da barra de etapas sobe para essa linha, e a barra de etapas ganha o espaço. Ctrl/Cmd+S passa a funcionar em todas as páginas.</div>
+  <div><b>Nas duas opções:</b> o botão usa o mesmo visual e a mesma confirmação verde "Saved" de 2,5 s que você aprovou no Writing. O texto ao lado diz quando foi o último salvamento.</div>
+</div>
+</div>
+<script>
+function sv(b){var l=b.querySelector('span');b.classList.add('done');l.textContent='Saved';b.parentNode.querySelector('[data-st]').textContent='Saved just now';setTimeout(function(){b.classList.remove('done');l.textContent='Save'},2500)}
+</script>
+</body></html>

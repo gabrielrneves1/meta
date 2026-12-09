@@ -30,12 +30,12 @@
 
     // ---- Model and heterogeneity
     "model:random": { t: "Random effects", use: "When studies differ in population, dose, follow-up or design, which is almost always the case in clinical reviews.", best: "The usual primary model. It estimates the average effect across studies, so report the heterogeneity (I², τ²) and a prediction interval." },
-    "model:common": { t: "Common effect", use: "When all studies are close to identical, for example centres following the same protocol.", best: "It assumes one true effect, so the CI is too narrow if there is heterogeneity. Use it as a sensitivity analysis unless you justified it in advance." },
+    "model:common": { t: "Common effect", use: "When all studies are close to identical, for example centers following the same protocol.", best: "It assumes one true effect, so the CI is too narrow if there is heterogeneity. Use it as a sensitivity analysis unless you justified it in advance." },
     "model:both": { t: "Both models", use: "Shows the common and random-effects results together.", best: "Useful to compare. A large difference between them points to heterogeneity or small-study effects." },
     "tau:REML": { t: "REML", use: "Estimator of the between-study variance (τ²).", best: "Recommended default. It is less biased than DerSimonian-Laird, especially with few studies." },
     "tau:DL": { t: "DerSimonian-Laird", use: "The classic estimator, also used by RevMan.", best: "It underestimates τ² with few studies or high heterogeneity, which makes the CI too narrow. Use it with the Hartung-Knapp adjustment, or to reproduce a RevMan analysis." },
     "tau:PM": { t: "Paule-Mandel", use: "Estimator of τ² that is recommended for both binary and continuous data.", best: "A good alternative to REML. Use it as a sensitivity analysis." },
-    "hk": { t: "Hartung-Knapp adjustment", use: "Random-effects models. It widens the CI to account for the uncertainty in τ².", best: "Recommended in most reviews, mainly with fewer than about 20 studies, because it keeps the confidence interval honest. With 2 or 3 studies the interval becomes very wide, which is expected." },
+    "hk": { t: "Hartung-Knapp adjustment", use: "Random-effects models. It widens the CI to account for the uncertainty in τ². Ponderis adds the usual safeguard (an ad hoc variance correction), so the interval is never narrower than the standard one, even when the studies agree closely.", best: "Recommended in most reviews, mainly with fewer than about 20 studies, because it keeps the confidence interval honest. With 2 or 3 studies the interval becomes very wide, which is expected." },
     "pi": { t: "Prediction interval", use: "Random-effects models. It shows the range where the effect of a new study is expected to fall.", best: "Report it whenever you use random effects with at least 3 studies. It shows what heterogeneity means in practice, and the CI of the mean alone hides it." },
 
     // ---- Style and order
@@ -55,7 +55,7 @@
     "trimfill": { t: "Trim-and-fill", use: "Estimates how many studies are missing on one side of the funnel plot and adds them to the analysis.", best: "Use it only as a sensitivity analysis. It assumes that asymmetry comes from publication bias and works poorly with heterogeneity, so do not replace the main result with it." },
     // ---- Survival curves: set-up of the analysis (hover the option, or the name of the field)
     "km_scale:proportion": { l1: "What it does", t: "Proportions (0 to 1)", use: "Tells the app that the survival values in your curve file run from 0 to 1.", best: "Use it when the digitizer exported a 0 to 1 axis. A wrong choice is the commonest cause of a strange curve, so check the first plot." },
-    "km_scale:percent": { l1: "What it does", t: "Percent (0 to 100)", use: "Tells the app that the survival values run from 0 to 100, as on an axis labelled in percent. They are divided by 100.", best: "Use it when the published axis shows percent and you digitized it as it appears. Do not mix proportions and percent in the same file." },
+    "km_scale:percent": { l1: "What it does", t: "Percent (0 to 100)", use: "Tells the app that the survival values run from 0 to 100, as on an axis labeled in percent. They are divided by 100.", best: "Use it when the published axis shows percent and you digitized it as it appears. Do not mix proportions and percent in the same file." },
     "km_curve_type:survival": { l1: "What it does", t: "Survival (falling curve)", use: "The published figure starts at the top and falls as events happen.", best: "The usual Kaplan-Meier figure. The app reconstructs patients directly from it." },
     "km_curve_type:cumulative": { l1: "What it does", t: "Cumulative incidence (rising curve)", use: "The published figure starts at zero and rises with events. The app converts it to survival (1 minus the value) before reconstructing.", best: "Only for 1 minus Kaplan-Meier curves. If the figure is a competing-risks cumulative incidence, the reconstruction is not valid: it assumes censoring is non-informative." },
     "km_tau": { l1: "What it does", t: "RMST horizon", use: "Restricted mean survival time (RMST) is the average time free of the event up to this time point. It gives a difference in time gained, which stays valid when hazards are not proportional.", best: "Pick a time that every study reaches, ideally set before looking at the data and justified clinically. Left empty, the shortest follow-up among the studies is used." },
@@ -84,19 +84,19 @@
     "km_digit_noise": { l1: "What it does", t: "Reading error", use: "The size of the random error added to each digitized survival value, in survival units (0.005 is half a percentage point).", best: "Use the error you think your digitizing has: usually 0.005 to 0.01 with a careful, high-resolution figure." },
 
     // ---- Digitizer
-    "dig_ctype:survival": { l1: "What it does", t: "Survival (falling curve)", use: "The figure starts at 100% and falls.", best: "Choose what the figure shows, not what you want to analyse. The pooled analysis converts it for you." },
+    "dig_ctype:survival": { l1: "What it does", t: "Survival (falling curve)", use: "The figure starts at 100% and falls.", best: "Choose what the figure shows, not what you want to analyze. The pooled analysis converts it for you." },
     "dig_ctype:cumulative": { l1: "What it does", t: "Cumulative incidence (rising curve)", use: "The figure starts at 0% and rises.", best: "If it is a competing-risks cumulative incidence, the reconstruction does not apply: it needs a Kaplan-Meier curve." },
     "dig_xscale": { l1: "What it does", t: "X axis scale", use: "How the time axis is spaced: equal steps (linear) or by powers of ten (logarithmic).", best: "Kaplan-Meier time axes are almost always linear. Calibrate with two ticks far apart." },
     "dig_yscale": { l1: "What it does", t: "Y axis scale", use: "How the survival axis is spaced: linear for a normal Kaplan-Meier figure.", best: "Choose logarithmic only if the ticks are really spaced that way. Values must be above zero." },
-    "dig_tol": { l1: "What it does", t: "Colour tolerance", use: "How different from the picked colour a pixel can be and still count as part of the curve.", best: "Raise it for a faint or blurred line, lower it when other curves of a similar colour are caught by mistake. Check the result." },
+    "dig_tol": { l1: "What it does", t: "Color tolerance", use: "How different from the picked color a pixel can be and still count as part of the curve.", best: "Raise it for a faint or blurred line, lower it when other curves of a similar color are caught by mistake. Check the result." },
     "dig_step": { l1: "What it does", t: "Pixels between points", use: "How far apart the traced points are along the time axis.", best: "3 gives a dense trace. Enough points (30 or more per curve) matter more for the accuracy of the hazard ratio than a very fine step." },
-    "dig_mask": { l1: "What it does", t: "Ignore saved curves", use: "Skips the pixels where a curve you already saved lies, so a second curve of the same colour can be traced.", best: "Trace and save the continuous curve first, then tick this for the dashed one. Check the orange points the app estimates." },
+    "dig_mask": { l1: "What it does", t: "Ignore saved curves", use: "Skips the pixels where a curve you already saved lies, so a second curve of the same color can be traced.", best: "Trace and save the continuous curve first, then tick this for the dashed one. Check the orange points the app estimates." },
     "dig_start": { l1: "What it does", t: "Where the curve begins", use: "The starting point the tracing is anchored to.", best: "Leave as the top for survival and the bottom for cumulative incidence. Use 'where I clicked' only for a curve that does not start at 100% or 0%." },
     "dig_tt": { l1: "What it does", t: "Times of the risk table", use: "The time points printed in the table of numbers at risk under the figure.", best: "Type them exactly as printed, in the same order as the numbers at risk below." },
     "dig_nr": { l1: "What it does", t: "Numbers at risk", use: "The patients still at risk at each of those times.", best: "These make the reconstruction much more accurate, because they tell the model how many patients leave through censoring. Always enter them when the paper gives them." },
     "dig_tmult": { l1: "What it does", t: "Multiply the times by", use: "Converts the time axis to the unit of your analysis, for example 12 to turn years into months.", best: "Use one time unit for every study of a comparison. Leave at 1 if the figure is already in that unit." },
     "dig_ev": { l1: "What it does", t: "Total events", use: "The number of events reported for the arm.", best: "Enter it when the paper gives it: the reconstruction is then forced to match, and the Check tab can show how well it did." },
-    "dig_n": { l1: "What it does", t: "Patients in the arm", use: "The number of patients randomised or analysed in the arm.", best: "Enter the number the curve is based on. A wrong number changes the censoring pattern of the rebuilt data." }
+    "dig_n": { l1: "What it does", t: "Patients in the arm", use: "The number of patients randomized or analyzed in the arm.", best: "Enter the number the curve is based on. A wrong number changes the censoring pattern of the rebuilt data." }
   };
 
   var DELAY = 700, SWITCH = 150, card, timer, cur = null;
@@ -170,15 +170,11 @@
   });
   ["mousedown", "keydown", "scroll", "wheel"].forEach(function (ev) { document.addEventListener(ev, hide, true); });
 
-  // "How to read this" panels: open the first time, then remember what the person chose.
-  function initHowto() {
-    document.querySelectorAll("details.howto").forEach(function (d) {
-      var k = "mf_howto_" + d.getAttribute("data-key"), v = null;
-      try { v = localStorage.getItem(k); } catch (e) {}
-      if (v === null || v === "open") d.open = true;
-      d.addEventListener("toggle", function () { try { localStorage.setItem(k, d.open ? "open" : "closed"); } catch (e) {} });
-    });
-  }
+  // "How to read this" panels are always closed: the person opens one only when it is wanted.
+  function initHowto() { document.querySelectorAll("details.howto").forEach(function (d) { d.open = false; }); }
   if (document.readyState !== "loading") initHowto(); else document.addEventListener("DOMContentLoaded", initHowto);
   document.addEventListener("shiny:connected", initHowto, { once: true });
 })();
+
+// closes the Tags dropdown when you click anywhere else
+document.addEventListener('click', function (e) { document.querySelectorAll('details.scr-tagdd[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); }); });

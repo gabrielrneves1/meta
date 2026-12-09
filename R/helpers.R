@@ -20,7 +20,7 @@ SPEC <- list(
   gen = list(
     title = "Pre-calculated effect (HR, OR, RR, MD...)",
     cols = c(effect = "Effect estimate", ci_lower = "CI lower limit",
-             ci_upper = "CI upper limit", se = "Standard error")
+             ci_upper = "CI upper limit", se = "Standard error (of the log for HR, OR, RR)")
   ),
   prop = list(
     title = "Single proportion (prevalence, incidence)",
@@ -145,6 +145,8 @@ example_data <- function(type) {
 
 NA_STRINGS <- c("", "NA", "na", "N/A", "n/a", "NaN", ".")
 MAX_ROWS <- 2000
+# CSV and project files; only the PDFs for the AI may be larger (options(shiny.maxRequestSize) in app.R)
+MAX_FILE_BYTES <- 5 * 1024^2
 
 # Returns list(data, sep, enc). Everything is read as text; numbers are converted
 # later so that decimal commas (Brazilian/European Excel) work. Files saved by
@@ -152,6 +154,7 @@ MAX_ROWS <- 2000
 BOM_PATTERN <- "^(\ufeff|\u00ef\\.\\.)"
 
 read_user_csv <- function(path) {
+  if (file.size(path) > MAX_FILE_BYTES) stop("The file is larger than 5 MB. Remove unused rows or columns.")
   lines <- readLines(path, warn = FALSE)
   if (!length(lines)) stop("The file is empty.")
   enc <- if (all(validUTF8(lines))) "UTF-8" else "latin1"
@@ -200,18 +203,30 @@ make_params <- function(input, type) {
     incr = pick(input$incr, c("only0", "all")),
     model = pick(input$model, c("random", "common", "both")),
     tau = pick(input$tau, c("REML", "DL", "PM")),
-    hk = flag(input$hk, TRUE), pi = flag(input$pi, FALSE),
+    hk = flag(input$hk, TRUE), pi = flag(input$pi, TRUE),
     arm_e = txt(input$arm_e, 40), arm_c = txt(input$arm_c, 40),
     left = txt(input$label_left), right = txt(input$label_right),
-    smlab = txt(input$smlab),
-    sort = pick(input$sort, c("none", "year", "effect", "weight")),
+    smlab = txt(input$smlab), title = txt(input$plot_title, 160),
+    sq_col = pick(input$sq_col, c("#000000", "#555555", "#0000FF", "#D62728", "#2E8B3E", "#E8710A")),
+    sort = sub("^year$", "year_asc", pick(input$sort, c("none", "year", "year_asc", "year_desc", "name_asc", "name_desc", "effect", "weight"))),
     layout = pick(input$layout, c("meta", "RevMan5", "JAMA", "BMJ")),
     weights = flag(input$weights, TRUE), het = flag(input$het, TRUE),
     overall_p = flag(input$overall_p, TRUE), details = flag(input$details, FALSE),
     trimfill = flag(input$trimfill, FALSE),
-    bias = pick(input$bias, c("Egger", "Begg", "Thompson"))
+    bias = bias_resolve(pick(input$bias, c("auto", "Egger", "Harbord", "Peters", "Begg", "Thompson")), type, sm),
+    prop_method = if (type == "prop" && sm == "PLOGIT") pick(input$prop_method, c(if (requireNamespace("lme4", quietly = TRUE)) "GLMM", "Inverse")) else "Inverse"
   )
 }
+
+# The small-study effects test. "auto" follows the Cochrane Handbook (13.3.5): for binary outcomes Harbord's test (odds ratio)
+# or Peters' test (risk ratio, risk difference), because Egger's test gives false positives with binary data; Egger otherwise.
+# Harbord and Peters only exist for binary data, so they fall back to Egger for other kinds of data.
+bias_resolve <- function(b, type, sm) {
+  if (identical(b, "auto")) return(if (type == "dich") (if (sm == "OR") "Harbord" else "Peters") else "Egger")
+  if (b %in% c("Harbord", "Peters") && type != "dich") "Egger" else b
+}
+BIAS_NAMES <- c(Egger = "Egger", Harbord = "Harbord", Peters = "Peters", Begg = "Begg", Thompson = "Thompson-Sharp")
+BIAS_LONG <- c(Egger = "Egger's regression test", Harbord = "Harbord's score test", Peters = "Peters' regression test", Begg = "Begg's rank correlation test", Thompson = "the Thompson-Sharp test")
 
 # ---- Validation ------------------------------------------------------------
 
@@ -229,7 +244,8 @@ validate_data <- function(d, type, map, p) {
   need <- switch(type,
     dich = names(SPEC$dich$cols), cont = names(SPEC$cont$cols),
     prop = names(SPEC$prop$cols),
-    gen = c("effect", if (nzchar(map$ci_lower %||% "") && nzchar(map$ci_upper %||% "")) c("ci_lower", "ci_upper") else "se"))
+    gen = c("effect", if (nzchar(map$ci_lower %||% "") && nzchar(map$ci_upper %||% "")) c("ci_lower", "ci_upper"), if (nzchar(map$se %||% "")) "se"))
+  if (type == "gen" && length(need) == 1) need <- c("effect", "ci_lower", "ci_upper")   # nothing matched yet: ask for the CI
   missing_map <- need[!nzchar(unlist(map[need]) %||% "")]
   if (length(missing_map)) {
     errors <- c(errors, paste0("Match these columns first: ",
@@ -253,7 +269,11 @@ validate_data <- function(d, type, map, p) {
   }
   if (length(errors)) return(list(errors = errors, warnings = warns, keep = NULL, need = need))
 
-  miss <- Reduce(`|`, lapply(v, is.na))
+  miss <- if (type == "gen") {   # a study counts when it has its estimate and either its CI or its SE
+    has_ci <- if (!is.null(v$ci_lower)) !is.na(v$ci_lower) & !is.na(v$ci_upper) else FALSE
+    has_se <- if (!is.null(v$se)) !is.na(v$se) else FALSE
+    is.na(v$effect) | !(has_ci | has_se)
+  } else Reduce(`|`, lapply(v, is.na))
   if (any(miss)) warns <- c(warns, fmt_rows(which(miss), labels, "Skipped because of missing values"))
   ok <- !miss
   chk <- function(cond, msg) { i <- which(cond & ok); if (length(i)) errors <<- c(errors, fmt_rows(i, labels, msg)); invisible() }
@@ -265,36 +285,48 @@ validate_data <- function(d, type, map, p) {
     chk(v$events_tx > v$n_tx, "Treatment events exceed treatment total")
     chk(v$events_ctrl > v$n_ctrl, "Control events exceed control total")
     wrn(v$events_tx %% 1 != 0 | v$events_ctrl %% 1 != 0 | v$n_tx %% 1 != 0 | v$n_ctrl %% 1 != 0, "Counts are not whole numbers")
-    wrn(v$events_tx == 0 & v$events_ctrl == 0, "No events in either arm (adds no information for RR/OR)")
+    if (p$sm != "RD") wrn(v$events_tx == 0 & v$events_ctrl == 0, sprintf("No events in either arm: these studies add no information to the %s and are left out of the pooling (the risk difference would keep them)", p$sm))
   } else if (type == "cont") {
     chk(v$n_tx < 1 | v$n_ctrl < 1, "n must be at least 1")
     chk(v$sd_tx < 0 | v$sd_ctrl < 0, "SD cannot be negative")
     wrn(v$sd_tx == 0 | v$sd_ctrl == 0, "SD is 0")
+    wrn(v$n_tx < 2 | v$n_ctrl < 2, "A group has fewer than 2 participants, so its SD cannot be estimated")
   } else if (type == "prop") {
     chk(v$n <= 0, "Total must be greater than 0")
     chk(v$events < 0, "Events cannot be negative")
     chk(v$events > v$n, "Events exceed total")
+    if (p$sm == "PFT") warns <- c(warns, "The Freeman-Tukey double arcsine transformation can give misleading pooled proportions when it is transformed back (Schwarzer 2019). The logit transformation with a GLMM is preferred.")
   } else {
     ratio <- p$sm %in% RATIO_SM
     use_ci <- "ci_lower" %in% need
     if (ratio) chk(v$effect <= 0, "Ratio estimates must be greater than 0")
     if (use_ci) {
-      chk(v$ci_lower > v$ci_upper, "CI lower limit is above the upper limit")
-      if (ratio) chk(v$ci_lower <= 0 | v$ci_upper <= 0, "Ratio CI limits must be greater than 0")
-      wrn(v$effect < v$ci_lower | v$effect > v$ci_upper, "Estimate lies outside its CI")
-    } else {
-      chk(v$se <= 0, "Standard error must be greater than 0")
+      ci <- !is.na(v$ci_lower) & !is.na(v$ci_upper)
+      chk(ci & v$ci_lower > v$ci_upper, "CI lower limit is above the upper limit")
+      if (ratio) chk(ci & (v$ci_lower <= 0 | v$ci_upper <= 0), "Ratio CI limits must be greater than 0")
+      wrn(ci & (v$effect < v$ci_lower | v$effect > v$ci_upper), "Estimate lies outside its CI")
     }
+    if ("se" %in% need) chk(!is.na(v$se) & v$se <= 0, "Standard error must be greater than 0")
   }
   keep <- ok
   k <- sum(keep)
+  # randomized trials pooled with non-randomized studies (the design column comes from Table 1 or from Evidence)
+  dcol <- intersect(c("design", "Design", "study_design"), names(d))
+  if (length(dcol) && !length(errors)) {
+    ds <- tolower(as.character(d[[dcol[1]]])); ds[is.na(ds)] <- ""
+    nrs <- grepl("non-?random|observational|cohort|registry|retrospective|case.control|cross.sectional|propensity|iptw|matched", ds)
+    rct <- grepl("random|rct|trial", ds) & !nrs
+    if (any(rct & keep) && any(nrs & keep))
+      warns <- c(warns, paste0("Randomized trials and non-randomized studies are pooled together (non-randomized: ", paste(utils::head(labels[nrs & keep], 4), collapse = ", "),
+        if (sum(nrs & keep) > 4) ", ..." else "", "). The Cochrane Handbook (24.6) advises analyzing them separately, or at least as subgroups by design, and using the adjusted estimate of each non-randomized study (enter it as a ready-made effect) rather than its raw counts."))
+  }
   if (!length(errors)) {
     if (k < 2) errors <- c(errors, "At least 2 studies with complete data are needed for a meta-analysis.")
-    else if (k < 3) warns <- c(warns, "Only 2 studies: random-effects and prediction intervals are unreliable.")
+    else if (k < 3 && p$model != "common") warns <- c(warns, if (isTRUE(p$hk)) "Only 2 studies: the between-study variance cannot be estimated reliably. The Hartung-Knapp interval (t distribution with 1 degree of freedom) would be uninformatively wide, so it is not used here. Report a common-effect model as well, or describe the two studies without pooling." else "Only 2 studies: the between-study variance cannot be estimated reliably. Report a common-effect model as well, or describe the two studies without pooling.")
     dup <- unique(labels[keep][duplicated(labels[keep])])
-    if (length(dup)) warns <- c(warns, paste0("Duplicated study names: ", paste(utils::head(dup, 4), collapse = ", "), "."))
+    if (length(dup)) warns <- c(warns, paste0("Duplicated study names: ", paste(utils::head(dup, 4), collapse = ", "), ". If one trial has several arms against the same control, split the shared control group or combine the arms, so its patients are not counted twice (Cochrane Handbook 23.3.4)."))
   }
-  list(errors = errors, warnings = warns, keep = keep, need = need, k = k)
+  list(errors = errors, warnings = warns, keep = keep, need = need, k = k, hk_off = k < 3)
 }
 
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
@@ -306,27 +338,32 @@ build_code <- function(p, map, need, group_col = "", year_col = "") {
   type <- p$type
   cols <- unlist(map[need])
   grp <- nzchar(group_col)
-  use_year <- p$sort == "year" && nzchar(year_col)
+  use_year <- grepl("^year", p$sort)
 
   prepare <- c(
     "num <- function(x) suppressWarnings(as.numeric(gsub(\",\", \".\", as.character(x), fixed = TRUE)))",
     sprintf("num_cols <- c(%s)", paste(vapply(unname(cols), q, ""), collapse = ", ")),
     "dat[num_cols] <- lapply(dat[num_cols], num)",
-    "dat <- dat[complete.cases(dat[num_cols]), , drop = FALSE]",
+    if (type == "gen" && "se" %in% need && "ci_lower" %in% need)
+      sprintf("dat <- dat[!is.na(%s) & ((!is.na(%s) & !is.na(%s)) | !is.na(%s)), , drop = FALSE]  # each study: its CI, or its SE when there is no CI", colref(map$effect), colref(map$ci_lower), colref(map$ci_upper), colref(map$se))
+    else "dat <- dat[complete.cases(dat[num_cols]), , drop = FALSE]",
     if (nzchar(map$study %||% ""))
       sprintf("study <- trimws(as.character(%s))", colref(map$study))
     else "study <- paste(\"Study\", seq_len(nrow(dat)))",
     if (grp) c(sprintf("grp <- trimws(as.character(%s))", colref(group_col)),
                "grp[is.na(grp) | grp == \"\"] <- \"Not specified\""),
-    if (use_year) sprintf("yr <- num(%s)", colref(year_col))
+    if (use_year) {
+      if (nzchar(year_col)) sprintf("yr <- num(%s)", colref(year_col))
+      else "yr <- suppressWarnings(as.numeric(sub(\".*((19|20)[0-9]{2}).*\", \"\\\\1\", study)))  # no year column: the year is read from the study name"
+    }
   )
 
   rnd <- p$model %in% c("random", "both")
   cmn <- p$model %in% c("common", "both")
   common_args <- c(
     sprintf("common = %s", rbool(cmn)), sprintf("random = %s", rbool(rnd)),
-    sprintf("method.tau = %s", q(p$tau)),
-    if (rnd && p$hk) "method.random.ci = \"HK\"",
+    sprintf("method.tau = %s", q(if (identical(p$prop_method, "GLMM")) "ML" else p$tau)),   # a GLMM estimates tau-squared by maximum likelihood
+    if (rnd && p$hk) c("method.random.ci = \"HK\"", if (!identical(p$prop_method, "GLMM")) "adhoc.hakn.ci = \"se\""),   # the ad hoc correction does not exist for a GLMM
     sprintf("prediction = %s", rbool(rnd && p$pi)),
     if (grp) c("subgroup = grp", "subgroup.name = \"\"")
   )
@@ -347,15 +384,15 @@ build_code <- function(p, map, need, group_col = "", year_col = "") {
         if (p$sm == "SMD") "method.smd = \"Hedges\"", common_args, arm), collapse = ",\n"), ")"),
     prop = c("m <- metaprop(",
       paste0("  ", c(sprintf("event = %s", colref(map$events)), sprintf("n = %s", colref(map$n)),
-        "studlab = study", sprintf("sm = %s", q(p$sm)), "method = \"Inverse\"", common_args), collapse = ",\n"), ")"),
+        "studlab = study", sprintf("sm = %s", q(p$sm)), sprintf("method = %s", q(p$prop_method)), common_args), collapse = ",\n"), ")"),
     gen = {
       ratio <- p$sm %in% RATIO_SM
       use_ci <- "ci_lower" %in% need
       te <- if (ratio) sprintf("log(%s)", colref(map$effect)) else colref(map$effect)
-      se <- if (use_ci) {
-        if (ratio) sprintf("(log(%s) - log(%s)) / (2 * qnorm(0.975))", colref(map$ci_upper), colref(map$ci_lower))
-        else sprintf("(%s - %s) / (2 * qnorm(0.975))", colref(map$ci_upper), colref(map$ci_lower))
-      } else colref(map$se)
+      se_ci <- if (ratio) sprintf("(log(%s) - log(%s)) / (2 * qnorm(0.975))", colref(map$ci_upper), colref(map$ci_lower))
+               else sprintf("(%s - %s) / (2 * qnorm(0.975))", colref(map$ci_upper), colref(map$ci_lower))
+      se <- if (use_ci && "se" %in% need) sprintf("ifelse(is.na(%s) | is.na(%s), %s, %s)  # the SE (of the log, for ratios) when a study gives no CI", colref(map$ci_lower), colref(map$ci_upper), colref(map$se), se_ci)
+            else if (use_ci) se_ci else colref(map$se)
       c(sprintf("te <- %s", te), sprintf("se_te <- %s", se),
         "m <- metagen(",
         paste0("  ", c("TE = te", "seTE = se_te", "studlab = study",
@@ -367,13 +404,23 @@ build_code <- function(p, map, need, group_col = "", year_col = "") {
   wcols <- c(if (cmn) "w.common", if (rnd) "w.random")
   rightcols <- if (p$weights) c("effect", "ci", wcols) else c("effect", "ci")
   sortarg <- switch(p$sort,
-    year = if (use_year) "sortvar = yr",
+    year_asc = "sortvar = yr",
+    year_desc = "sortvar = -yr",
+    name_asc = "sortvar = rank(tolower(study), ties.method = \"first\")",
+    name_desc = "sortvar = -rank(tolower(study), ties.method = \"first\")",
     effect = "sortvar = TE",
     weight = sprintf("sortvar = -%s", if (rnd) "w.random" else "w.common"),
     NULL)
+  # with "Show study weights" off, the weight column is also taken out of the left side (the Default and RevMan 5 styles put it there)
+  leftarg <- if (!p$weights && p$layout %in% c("meta", "RevMan5")) {
+    lc <- switch(type, dich = c("studlab", "event.e", "n.e", "event.c", "n.c"), cont = c("studlab", "n.e", "mean.e", "sd.e", "n.c", "mean.c", "sd.c"),
+                 prop = c("studlab", "event", "n"), c("studlab", "TE", "seTE"))
+    if (p$layout == "RevMan5") lc <- c(lc, "effect.ci")
+    sprintf("leftcols = c(%s)", paste(vapply(lc, q, ""), collapse = ", "))
+  }
   fargs <- c(
     sprintf("layout = %s", q(p$layout)),
-    sortarg,
+    sortarg, leftarg,
     sprintf("rightcols = c(%s)", paste(vapply(rightcols, q, ""), collapse = ", ")),
     sprintf("hetstat = %s", rbool(p$het)),
     sprintf("test.overall = %s", rbool(p$overall_p)),
@@ -381,21 +428,38 @@ build_code <- function(p, map, need, group_col = "", year_col = "") {
     if (grp) "sep.subgroup = \"\"",
     if (nzchar(p$left)) sprintf("label.left = %s", q(p$left)),
     if (nzchar(p$right)) sprintf("label.right = %s", q(p$right)),
-    if (nzchar(p$smlab)) sprintf("smlab = %s", q(p$smlab))
+    if (nzchar(p$smlab)) sprintf("smlab = %s", q(p$smlab)),
+    sprintf("col.square = %s", q(p$sq_col)), sprintf("col.square.lines = %s", q(p$sq_col))
   )
   forest <- c("forest(m,", paste0("  ", fargs, collapse = ",\n"), ")")
   dims <- sub("^forest\\(", "forest_dims(", forest)
+  # the title is drawn by hand, centred at the top, so it shows with every version of meta and every style
+  if (nzchar(p$title %||% ""))
+    forest <- c(forest, sprintf("grid::grid.text(%s, x = 0.5, y = grid::unit(1, \"npc\") - grid::unit(1.1, \"lines\"), gp = grid::gpar(fontface = \"bold\", cex = 1.3))", q(p$title)))
 
   loo_pooled <- if (rnd) "random" else "common"
+  # leave-one-out follows the same study order as the forest plot
+  loo_sort <- switch(p$sort,
+    year_asc = "sortvar = yr", year_desc = "sortvar = -yr",
+    name_asc = "sortvar = rank(tolower(study), ties.method = \"first\")",
+    name_desc = "sortvar = -rank(tolower(study), ties.method = \"first\")",
+    effect = "sortvar = m$TE",
+    weight = sprintf("sortvar = -m$%s", if (rnd) "w.random" else "w.common"),
+    NULL)
   loo_args <- c("details = FALSE",
                 if (nzchar(p$left)) sprintf("label.left = %s", q(p$left)),
                 if (nzchar(p$right)) sprintf("label.right = %s", q(p$right)))
-  loo <- c(sprintf("inf <- metainf(m, pooled = %s)", q(loo_pooled)),
+  loo <- c(sprintf("inf <- metainf(m, pooled = %s%s)", q(loo_pooled), if (!is.null(loo_sort)) paste0(", ", loo_sort) else ""),
            sprintf("forest(inf, %s)", paste(loo_args, collapse = ", ")))
   loo_dims <- sub("forest\\(inf", "forest_dims(inf", loo[2])
+  # the outcome's title above every figure of that outcome, centred on the whole figure
+  if (nzchar(p$title %||% ""))
+    loo <- c(loo, sprintf("grid::grid.text(%s, x = 0.5, y = grid::unit(1, \"npc\") - grid::unit(1.1, \"lines\"), gp = grid::gpar(fontface = \"bold\", cex = 1.3))", q(p$title)))
 
   funnel <- if (p$trimfill) c("tf <- trimfill(m)", "funnel(tf)") else "funnel(m)"
+  if (nzchar(p$title %||% "")) funnel <- c("par(oma = c(0, 0, 1.8, 0))", funnel, sprintf("mtext(%s, side = 3, outer = TRUE, line = 0.2, font = 2, cex = 1.25)", q(p$title)))
   bias <- sprintf("metabias(m, method.bias = %s, k.min = 3)", q(p$bias))
+  if (p$trimfill && (p$prop_method %||% "") == "GLMM") funnel <- sub("tf <- trimfill\\(m\\)", "tf <- trimfill(update(m, method = \"Inverse\", method.tau = \"REML\"))", funnel)
 
   list(prepare = paste(unlist(prepare), collapse = "\n"),
        model = paste(model, collapse = "\n"),
@@ -442,7 +506,8 @@ build_script <- function(code, p, csv_name, sep, enc, width_in, height_in) {
     code$forest, "dev.off()",
     sprintf("pdf(\"forest_plot.pdf\", width = %s, height = %s)", width_in, height_in),
     code$forest, "dev.off()",
-    sprintf("svg(\"forest_plot.svg\", width = %s, height = %s)", width_in, height_in),
+    "# SVG: svglite if installed (base svg() needs Cairo, which macOS R gets from XQuartz)",
+    svg_device_code("forest_plot.svg", width_in, height_in),
     code$forest, "dev.off()",
     "",
     "# 7. Optional: sensitivity and publication bias",
@@ -455,6 +520,12 @@ build_script <- function(code, p, csv_name, sep, enc, width_in, height_in) {
     script_versions_code("meta")
   )
 }
+
+# Line that opens an SVG device in an exported script: svglite when installed,
+# otherwise base svg() (which silently writes nothing when Cairo cannot load)
+svg_device_code <- function(file, width, height) sprintf(
+  "if (requireNamespace(\"svglite\", quietly = TRUE)) svglite::svglite(\"%1$s\", width = %2$s, height = %3$s) else svg(\"%1$s\", width = %2$s, height = %3$s)",
+  file, width, height)
 
 # Lines that record the R and package versions used, at the end of an exported script
 script_versions_code <- function(pkgs) c(
@@ -469,15 +540,15 @@ plot_height_in <- function(k, n_sub = 0, pi = FALSE, het = TRUE, details = FALSE
   max(3.4, round(hdr + 0.27 * rows, 1))
 }
 
-methods_text <- function(p, k) {
+methods_text <- function(p, k, ai = FALSE) {
   rnd <- p$model %in% c("random", "both"); cmn <- p$model %in% c("common", "both")
   what <- SM_NAMES[[p$sm]]
   mod <- if (rnd && cmn) "common-effect and random-effects models"
          else if (rnd) "a random-effects model" else "a common-effect model"
   est <- if (rnd) sprintf(" The between-study variance was estimated with the %s estimator%s.",
-                          c(REML = "restricted maximum likelihood (REML)", DL = "DerSimonian-Laird",
+                          if (identical(p$prop_method, "GLMM")) "maximum likelihood (generalised linear mixed model)" else c(REML = "restricted maximum likelihood (REML)", DL = "DerSimonian-Laird",
                             PM = "Paule-Mandel")[[p$tau]],
-                          if (p$hk) " and confidence intervals used the Hartung-Knapp adjustment" else "") else ""
+                          if (p$hk && identical(p$prop_method, "GLMM")) " and confidence intervals used the Hartung-Knapp adjustment" else if (p$hk) " and confidence intervals used the Hartung-Knapp adjustment with the ad hoc variance correction (so the interval is never narrower than the standard one)" else "") else ""
   meth <- if (p$type == "dich" && cmn) sprintf(" The common-effect estimate used the %s method.",
                                               c(MH = "Mantel-Haenszel", Inverse = "inverse-variance", Peto = "Peto")[[p$method]]) else ""
   paste0("We pooled ", k, " studies using ", mod, ", with the ", what, " as the effect measure.", est, meth,
@@ -485,5 +556,7 @@ methods_text <- function(p, k) {
          if (rnd && p$pi) ", and a prediction interval is reported" else "",
          ". Analyses were performed in R (version ",
          paste(R.version$major, R.version$minor, sep = "."), ") with the meta package (version ",
-         as.character(utils::packageVersion("meta")), "). Adapt this paragraph to your protocol before use.")
+         as.character(utils::packageVersion("meta")), ").",
+         if (isTRUE(ai)) " Data were extracted with the help of a large language model (Claude, Anthropic) and checked by the authors against the source articles." else "",
+         " Adapt this paragraph to your protocol before use.")
 }

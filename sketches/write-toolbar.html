@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Write toolbar sketch</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F1B27;--text:#33424F;--faint:#7A8896;--line:#D9E0E7;--paper:#ECEFF2;--action:#1E3A5F;--ai:#2F62A8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:18px;margin:36px 0 4px;display:flex;align-items:center;gap:10px}.lead{color:var(--text);margin:0 0 14px;line-height:1.55;max-width:760px}
+.tag{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--action);border-radius:999px;padding:3px 10px}
+.col{width:568px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.page{height:190px;background:#F3F5F8;padding:16px;position:relative}
+.sheet{background:#fff;height:100%;box-shadow:0 1px 3px rgba(15,27,39,.18);padding:18px 26px;font-family:"Times New Roman",serif;font-size:12px;line-height:2;color:#111}
+.bar{display:flex;align-items:center;gap:1px;padding:5px 8px;border-bottom:1px solid var(--line);background:#fff}
+.b{flex:none;width:29px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:6px;color:var(--text);cursor:pointer}
+.b:hover{background:#EEF2F7;color:var(--action)} .b.on{background:#E6EDF5;color:var(--action)}
+.sep{flex:none;width:1px;height:20px;background:var(--line);margin:0 4px}
+.lab{flex:none;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 6px;border:0;background:none;border-radius:6px;font:inherit;font-size:13px;font-weight:700;color:var(--action);cursor:pointer}
+.lab:hover{background:#EEF2F7}
+.pill{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 8px;border:1.5px solid #C5CFDA;background:#fff;border-radius:10px;font:inherit;font-size:13px;font-weight:700;color:var(--action);cursor:pointer}
+.pill:hover{border-color:var(--action)}
+.fill{flex:1}
+.zoom{display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:var(--text)}
+.zoom .b{width:24px}
+.zoom .v{min-width:38px;text-align:center}
+.zl{border-left:1px solid var(--line);padding-left:6px;margin-left:4px}
+.float{position:absolute;right:26px;bottom:24px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(15,27,39,.12);padding:2px}
+.sel{flex:none;height:30px;border:1.5px solid #C5CFDA;border-radius:10px;padding:0 28px 0 10px;font:inherit;font-size:13px;font-weight:700;color:var(--text);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2333424F' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none}
+.sel.st{width:84px}.sel.zs{width:72px;margin-left:2px}
+.note{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;font-size:14px;color:var(--text);line-height:1.5;max-width:760px}
+.note div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.note b{color:var(--ink)}
+svg{display:block}
+@media(max-width:700px){.note{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>A barra do Write</h1>
+<p class="lead">Três jeitos de desenhar a barra, todos com os mesmos ícones desenhados no lugar dos caracteres de texto. Os três cabem numa linha na largura da coluna do Write. Passe o mouse sobre os botões para ver o nome de cada um.</p>
+
+<h2><span class="tag">A</span>Só ícones, zoom no fim da barra</h2>
+<p class="lead">É a mais compacta: tudo vira ícone, inclusive Reference e Figure. Para saber o que cada um faz, é preciso passar o mouse.</p>
+<div class="col"><div class="bar" id="barA"></div><div class="page"><div class="sheet">Introduction…</div></div></div>
+
+<h2><span class="tag">B</span>Ícones para formatar, botões com nome para inserir (recomendada)</h2>
+<p class="lead">Formatar (negrito, listas) fica em ícones. As duas ações próprias do app, <b>Cite</b> e <b>Figure</b>, ficam como botões com nome à direita. O zoom vai para um controle pequeno no canto da folha, fora da barra.</p>
+<div class="col"><div class="bar" id="barB"></div><div class="page"><div class="sheet">Introduction…</div><div class="float zoom" id="zoomB"></div></div></div>
+
+<h2><span class="tag">C</span>Estilo de editor de texto</h2>
+<p class="lead">O "Text / Subheading" vira um menu de estilo, como no Word e no Google Docs, o que libera espaço. Cite e Figure ficam com nome, e o zoom vira um menu pequeno no fim da barra.</p>
+<div class="col"><div class="bar" id="barC"></div><div class="page"><div class="sheet">Introduction…</div></div></div>
+
+<div class="note">
+  <div><b>Nos três:</b> as setas de voltar e avançar viram ícones de verdade, alinhados com os outros. Todos os botões têm o mesmo tamanho (32 px), e os grupos ficam separados por uma linha fina.</div>
+  <div><b>O que muda entre eles:</b> quanto fica escrito (A: nada; B e C: Cite e Figure) e onde fica o zoom (A: na barra; B: no canto da folha; C: um menu na barra).</div>
+</div>
+</div>
+<script>
+var I={undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+bold:'<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',italic:'<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>',
+underline:'<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/>',
+sup:'<path d="m4 19 8-8"/><path d="m12 19-8-8"/><path d="M20 12h-4c0-1.5.44-2 1.5-2.5S20 8.33 20 7c0-.47-.17-.93-.48-1.29a2.1 2.1 0 0 0-2.62-.44c-.42.24-.74.61-.9 1.06"/>',
+sub:'<path d="m4 5 8 8"/><path d="m12 5-8 8"/><path d="M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.1 2.1 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07"/>',
+text:'<path d="M13 4v16"/><path d="M17 4v16"/><path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/>',heading:'<path d="M6 12h12"/><path d="M6 20V4"/><path d="M18 20V4"/>',
+list:'<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+olist:'<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+quote:'<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
+image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+clear:'<path d="M4 7V4h16v3"/><path d="M5 20h6"/><path d="M13 4 8 20"/><path d="m15 15 5 5"/><path d="m20 15-5 5"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>'};
+function ic(k,s){return '<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+I[k]+'</svg>'}
+function b(k,t){return '<button class="b" title="'+t+'">'+ic(k)+'</button>'}
+var S='<span class="sep"></span>', hist=b('undo','Undo')+b('redo','Redo'), fmt=b('bold','Bold')+b('italic','Italic')+b('underline','Underline')+b('sup','Superscript')+b('sub','Subscript'),
+ par=b('text','Normal text')+b('heading','Subheading')+b('list','Bulleted list')+b('olist','Numbered list'), lists=b('list','Bulleted list')+b('olist','Numbered list');
+function zoom(){return '<span class="b" title="Smaller">'+ic('minus',16)+'</span><span class="v" title="Fit the page">69%</span><span class="b" title="Larger">'+ic('plus',16)+'</span>'}
+document.getElementById('barA').innerHTML=hist+S+fmt+S+par+S+b('quote','Cite a reference')+b('image','Cite a figure or table')+b('clear','Clear formatting')+'<span class="fill"></span><span class="zoom zl">'+zoom()+'</span>';
+document.getElementById('barB').innerHTML=hist+S+fmt+S+par+S+b('clear','Clear formatting')+'<span class="fill"></span><button class="pill" title="Cite a reference">'+ic('quote',15)+'Cite</button>&nbsp;<button class="pill" title="Cite a figure or table">'+ic('image',15)+'Figure</button>';
+document.getElementById('zoomB').innerHTML=zoom();
+document.getElementById('barC').innerHTML=hist+S+'<select class="sel st" title="Style"><option>Text</option><option>Subheading</option></select>'+S+b('bold','Bold')+b('italic','Italic')+b('underline','Underline')+b('sup','Superscript')+S+lists+'<span class="fill"></span><button class="lab" title="Cite a reference">'+ic('quote',15)+'Cite</button><button class="lab" title="Cite a figure or table">'+ic('image',15)+'Figure</button><select class="sel zs" title="Zoom"><option>69%</option><option>50%</option><option>75%</option><option>100%</option><option>125%</option><option>150%</option></select>';
+</script>
+</body></html>

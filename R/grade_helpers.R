@@ -19,7 +19,7 @@ GRADE_MAX_OUTCOMES <- 7L   # Cochrane Handbook 14.1.2: no more than seven outcom
 
 GRADE_MEASURES <- c("RR", "OR", "HR", "RD", "MD", "SMD", "Other")
 GRADE_MEASURE_NAMES <- c(RR = "risk ratio", OR = "odds ratio", HR = "hazard ratio", RD = "risk difference", MD = "mean difference",
-                         SMD = "standardised mean difference", Other = "effect")
+                         SMD = "standardized mean difference", Other = "effect")
 GRADE_DOMAINS <- c(rob = "risk of bias", inc = "inconsistency", ind = "indirectness", imp = "imprecision", pub = "publication bias")
 GRADE_UPS <- c(large = "large effect", dose = "dose-response gradient", conf = "plausible residual confounding that would reduce the effect")
 
@@ -118,24 +118,39 @@ grade_suggest <- function(m, bias_p = NA, control = NA_real_, rrr = 25, n_total 
     te <- m$TE[is.finite(m$TE)]
     opposite <- !prop && any(te < 0) && any(te > 0)
     band <- if (i2 < 40) "might not be important" else if (i2 < 60) "may be moderate" else if (i2 < 75) "may be substantial" else "may be considerable"
-    out$inconsistency <- if (i2 >= 75 && opposite) 2 else if (i2 >= 50) 1 else 0
+    # one level is the usual call; two levels (very serious) are kept for extreme cases and left to the reviewer (GRADE handbook 5.2.3)
+    out$inconsistency <- if (i2 >= 50 || (opposite && i2 >= 40)) 1 else 0
     rg <- sprintf("estimates range from %s to %s", .gf(bt(min(te))), .gf(bt(max(te))))
     out$inc_text <- if (out$inconsistency == 0) sprintf("I² = %.0f%% (heterogeneity %s); not rated down.", i2, band)
-                    else sprintf("I² = %.0f%%, heterogeneity %s; %s%s.", i2, band, rg, if (opposite) ", on both sides of no effect" else "")
+                    else sprintf("I² = %.0f%%, heterogeneity %s; %s%s.%s", i2, band, rg, if (opposite) ", on both sides of no effect" else "",
+                                 if (i2 >= 75 && opposite) " Consider rating down twice only if the inconsistency is large and unexplained." else "")
   }
 
-  # imprecision: does the CI include no effect, and appreciable benefit or harm? Is the sample below the optimal information size?
+  # imprecision (GRADE guidance 2021-2022): where does the CI lie against the thresholds of an important effect?
+  # Ratios: the smallest relative effect worth detecting (rrr, 25% by default: RR 0.75 and 1.25). SMD: 0.2 (a small effect).
+  # MD: the threshold depends on the outcome (its minimal important difference), so only the line of no effect is used.
   ois <- if (ratio && is.finite(.gv(control))) grade_ois(.gv(control) / 1000, rrr / 100) else NA_real_
   out$ois <- ois
   if (!prop && is.finite(lo) && is.finite(hi)) {
+    r <- .gv(rrr) / 100; if (!is.finite(r) || r <= 0 || r >= 1) r <- 0.25
+    thr <- if (ratio) c(log(1 - r), log(1 + r)) else if (identical(m$sm, "SMD")) c(-0.2, 0.2) else NULL
     crosses_null <- lo < 0 && hi > 0
-    spans <- ratio && lo < log(0.75) && hi > log(1.25)
     below_ois <- is.finite(ois) && is.finite(.gv(n_total)) && n_total < ois
-    out$imprecision <- if (crosses_null && (below_ois || spans)) 2 else if (crosses_null || below_ois) 1 else 0
-    bits <- c(if (crosses_null) "The 95% CI includes no effect" else "The 95% CI excludes no effect",
-              if (spans) " and both appreciable benefit and appreciable harm (RR 0.75 and 1.25 as a guide)",
-              if (below_ois) sprintf("; total participants (%s) are below the optimal information size (%s)", .gint(n_total), .gint(ois))
-              else if (is.finite(ois) && is.finite(.gv(n_total))) sprintf("; total participants (%s) reach the optimal information size (%s)", .gint(n_total), .gint(ois)))
+    lab <- if (ratio) sprintf("%s %.2f and %.2f", m$sm, exp(thr[1]), exp(thr[2])) else if (!is.null(thr)) "SMD -0.2 and 0.2" else ""
+    if (!is.null(thr)) {
+      within <- lo > thr[1] && hi < thr[2]
+      spans <- lo < thr[1] && hi > thr[2]
+      out$imprecision <- if (spans) 2 else if (within) (if (below_ois) 1 else 0) else if (crosses_null) 1 else if (below_ois) 1 else 0
+      bits <- c(if (within) sprintf("The 95%% CI excludes an important benefit and an important harm (thresholds %s)", lab)
+                else if (spans) sprintf("The 95%% CI includes both an important benefit and an important harm (thresholds %s)", lab)
+                else if (crosses_null) sprintf("The 95%% CI includes no effect and an important effect (thresholds %s)", lab)
+                else "The 95% CI excludes no effect",
+                if (below_ois) sprintf("; total participants (%s) are below the optimal information size (%s)", .gint(n_total), .gint(ois))
+                else if (is.finite(ois) && is.finite(.gv(n_total))) sprintf("; total participants (%s) reach the optimal information size (%s)", .gint(n_total), .gint(ois)))
+    } else {
+      out$imprecision <- if (crosses_null) 1 else 0
+      bits <- c(if (crosses_null) "The 95% CI includes no effect. Compare both limits with the minimal important difference of this outcome: if neither limit reaches it, the evidence is precise" else "The 95% CI excludes no effect. Check that the limits are clinically important with the minimal important difference of this outcome")
+    }
     out$imp_text <- paste0(paste(bits, collapse = ""), ".")
   }
 
@@ -175,6 +190,8 @@ grade_rob_suggest <- function(m, rob, tool, design = GRADE_DESIGN_RCT, rnd = TRU
 # An outcome is a list: name, time, importance, design, k, n, measure, est, lo, hi, control, source, cmean, unit, comment, rrr,
 # and for each domain d in rob, inc, ind, imp, pub: o[[d]] (level) and o[[paste0(d, "_t")]] (explanation); upgrades large, dose, conf likewise.
 
+# what the screens show: "Not rated yet" until the five domains are chosen
+grade_cert_show <- function(o) if (isFALSE(o$rated)) "Not rated yet" else grade_cert_of(o)
 grade_cert_of <- function(o) grade_certainty(o$design %||% GRADE_DESIGN_RCT, o$rob, o$inc, o$ind, o$imp, o$pub, o$large, o$dose, o$conf)
 
 # Reasons for rating down or up, in the order of the Handbook, each with the explanation the person typed
@@ -231,9 +248,10 @@ grade_issues <- function(outs) {
       if (lo > est || est > hi) w <- c(w, sprintf("%s: the estimate lies outside its confidence interval.", tag))
       if ((o$measure %||% "RR") %in% c("RR", "OR", "HR") && lo <= 0) w <- c(w, sprintf("%s: ratio estimates must be greater than 0.", tag))
     }
+    if (isFALSE(o$rated)) w <- c(w, sprintf("%s: choose the five domains. Until then it is not rated.", tag))
     rs <- grade_reasons(o)
     miss <- vapply(rs, function(r) !nzchar(.gt(o[[paste0(r$domain, "_t")]])), TRUE)
-    if (any(miss)) w <- c(w, sprintf("%s: explain every rating (%s). Each judgement below high certainty needs a footnote.", tag, paste(vapply(rs[miss], function(r) c(GRADE_DOMAINS, GRADE_UPS)[[r$domain]], ""), collapse = ", ")))
+    if (any(miss)) w <- c(w, sprintf("%s: explain every rating (%s). Each judgment below high certainty needs a footnote.", tag, paste(vapply(rs[miss], function(r) c(GRADE_DOMAINS, GRADE_UPS)[[r$domain]], ""), collapse = ", ")))
     down <- sum(vapply(names(GRADE_DOMAINS), function(d) .gn(o[[d]]), numeric(1)))
     ups <- sum(vapply(names(GRADE_UPS), function(d) .gn(o[[d]]), numeric(1)))
     if (identical(o$design, GRADE_DESIGN_NRS) && ups > 0 && down > 0) w <- c(w, sprintf("%s: rating up is not applied because another domain is rated down.", tag))
@@ -274,7 +292,7 @@ grade_header_block <- function(q, ncol) {
 
 .gabbr <- function(outs) {
   ms <- unique(vapply(outs, function(o) o$measure %||% "RR", ""))
-  full <- c(RR = "RR: risk ratio", OR = "OR: odds ratio", HR = "HR: hazard ratio", RD = "RD: risk difference", MD = "MD: mean difference", SMD = "SMD: standardised mean difference")
+  full <- c(RR = "RR: risk ratio", OR = "OR: odds ratio", HR = "HR: hazard ratio", RD = "RD: risk difference", MD = "MD: mean difference", SMD = "SMD: standardized mean difference")
   paste(c("CI: confidence interval", unname(full[intersect(names(full), ms)])), collapse = "; ")
 }
 
@@ -306,7 +324,7 @@ grade_sof_html <- function(q, outs) {
       cells_abs,
       tags$td(grade_effect_text(o)),
       tags$td(grade_study_label(o)),
-      tags$td(class = "sof-cert", tags$div(class = "sym", GRADE_SYM[[cert]]), tags$div(cert, .gsup(cert_marks))),
+      if (isFALSE(o$rated)) tags$td(class = "sof-cert na", "Not rated yet") else tags$td(class = "sof-cert", tags$div(class = "sym", GRADE_SYM[[cert]]), tags$div(cert, .gsup(cert_marks))),
       tags$td(.gt(o$comment)))
   })
   tbl <- tags$table(class = "sof",
@@ -326,7 +344,7 @@ grade_sof_html <- function(q, outs) {
 
 grade_profile_html <- function(q, outs) {
   fn <- grade_footnoter()
-  lv_txt <- function(lv) c("Not serious", "Serious", "Very serious", "Extremely serious")[lv + 1]
+  lv_txt <- function(lv) if (is.na(lv)) "Not rated yet" else c("Not serious", "Serious", "Very serious", "Extremely serious")[lv + 1]
   rows <- lapply(outs, function(o) {
     cert <- grade_cert_of(o); rs <- grade_reasons(o)
     mk <- function(d) { r <- Filter(function(x) x$domain == d, rs); .gsup(vapply(r, function(x) fn$add(x$note), "")) }
@@ -337,11 +355,11 @@ grade_profile_html <- function(q, outs) {
     tags$tr(
       tags$td(class = "sof-out", tags$b(if (nzchar(.gt(o$name))) .gt(o$name) else "Outcome"), if (nzchar(.gt(o$time))) tags$div(class = "sof-time", .gt(o$time))),
       tags$td(.gt(if (is.finite(.gv(o$k))) .gint(.gv(o$k)) else "")),
-      tags$td(if (identical(o$design, GRADE_DESIGN_RCT)) "Randomised trials" else "Observational studies"),
-      tags$td(lv_txt(.gn(o$rob)), mk("rob")), tags$td(lv_txt(.gn(o$inc)), mk("inc")), tags$td(lv_txt(.gn(o$ind)), mk("ind")), tags$td(lv_txt(.gn(o$imp)), mk("imp")),
+      tags$td(if (identical(o$design, GRADE_DESIGN_RCT)) "Randomized trials" else "Observational studies"),
+      tags$td(lv_txt(.gv(o$rob)), mk("rob")), tags$td(lv_txt(.gv(o$inc)), mk("inc")), tags$td(lv_txt(.gv(o$ind)), mk("ind")), tags$td(lv_txt(.gv(o$imp)), mk("imp")),
       tags$td(if (length(other)) tagList(paste(other, collapse = "; "), mk("pub"), .gsup(vapply(ups, function(x) fn$add(x$note), ""))) else "None"),
       tags$td(grade_effect_text(o)), tags$td(abs_txt),
-      tags$td(class = "sof-cert", tags$div(class = "sym", GRADE_SYM[[cert]]), tags$div(cert)),
+      if (isFALSE(o$rated)) tags$td(class = "sof-cert na", "Not rated yet") else tags$td(class = "sof-cert", tags$div(class = "sym", GRADE_SYM[[cert]]), tags$div(cert)),
       tags$td(c("Critical", "Important")[match(o$importance %||% "Critical", c("Critical", "Important"))]))
   })
   tags$table(class = "sof ep",
@@ -361,7 +379,7 @@ grade_csv <- function(outs) {
     data.frame(Outcome = .gt(o$name), `Time frame` = .gt(o$time), Importance = o$importance %||% "Critical", Design = o$design %||% GRADE_DESIGN_RCT,
                `Studies` = .gt(o$k), Participants = .gt(o$n), `Relative effect (95% CI)` = grade_effect_text(o),
                `Risk with comparator` = if (is.null(ab)) "" else ab$control, `Risk with intervention` = if (is.null(ab)) "" else ab$int,
-               `Risk difference` = if (is.null(ab)) "" else ab$diff, Certainty = cert, Reasons = paste(vapply(rs, function(r) r$note, ""), collapse = " "),
+               `Risk difference` = if (is.null(ab)) "" else ab$diff, Certainty = grade_cert_show(o), Reasons = paste(vapply(rs, function(r) r$note, ""), collapse = " "),
                Comments = .gt(o$comment), check.names = FALSE, stringsAsFactors = FALSE)
   }))
 }
@@ -370,17 +388,19 @@ grade_methods_text <- function(outs) {
   nrs <- any(vapply(outs, function(o) !identical(o$design, GRADE_DESIGN_RCT), TRUE))
   robins <- any(vapply(outs, function(o) identical(o$design, GRADE_DESIGN_ROBINS), TRUE))
   paste0("We assessed the certainty of the evidence for each outcome with the GRADE approach, following Chapter 14 of the Cochrane Handbook for Systematic Reviews of Interventions. ",
-         "Evidence from randomised trials started at high certainty",
-         if (nrs) if (robins) ", and evidence from non-randomised studies assessed with ROBINS-I also started at high certainty and was rated down for confounding and selection bias where appropriate"
-                 else ", and evidence from non-randomised studies started at low certainty" else "",
+         "Evidence from randomized trials started at high certainty",
+         if (nrs) if (robins) ", and evidence from non-randomized studies assessed with ROBINS-I also started at high certainty and was rated down for confounding and selection bias where appropriate"
+                 else ", and evidence from non-randomized studies started at low certainty" else "",
          ". We considered five domains for rating down: risk of bias, inconsistency, indirectness, imprecision and publication bias. ",
          "We rated down by one level when a concern was serious and by two levels when it was very serious",
          if (nrs && !robins) ", and we considered rating up for a large effect, a dose-response gradient, and plausible residual confounding that would reduce the effect" else "",
-         ". Certainty was graded as high, moderate, low or very low. We justified every judgement in the footnotes of the summary of findings table. ",
+         ". Certainty was graded as high, moderate, low or very low. We justified every judgment in the footnotes of the summary of findings table. ",
          "Adapt this paragraph to your protocol (for example, who graded the evidence and how disagreements were resolved).")
 }
 
 grade_result_sentences <- function(outs) {
+  outs <- Filter(function(o) !isFALSE(o$rated), outs)   # an outcome gets its sentence once it is rated
+  if (!length(outs)) return("Rate the five domains of an outcome and its sentence appears here.")
   vapply(outs, function(o) {
     cert <- grade_cert_of(o); rs <- grade_reasons(o)
     why <- if (length(rs)) paste0(", ", paste(vapply(rs, function(r) sprintf("%s by %s for %s", if (r$kind == "down") "downgraded" else "upgraded", .glevel(r$level),
@@ -388,8 +408,8 @@ grade_result_sentences <- function(outs) {
     nm <- if (nzchar(.gt(o$name))) .gt(o$name) else "this outcome"
     est <- .gv(o$est); lo <- .gv(o$lo); hi <- .gv(o$hi)
     k <- .gv(o$k); n <- .gv(o$n)
-    lab <- if (identical(o$design, GRADE_DESIGN_RCT)) "randomised trial" else "observational stud"
-    size <- paste(c(if (is.finite(k)) sprintf("%s %s", .gint(k), if (lab == "randomised trial") (if (k == 1) lab else "randomised trials") else (if (k == 1) "observational study" else "observational studies")),
+    lab <- if (identical(o$design, GRADE_DESIGN_RCT)) "randomized trial" else "observational stud"
+    size <- paste(c(if (is.finite(k)) sprintf("%s %s", .gint(k), if (lab == "randomized trial") (if (k == 1) lab else "randomized trials") else (if (k == 1) "observational study" else "observational studies")),
                     if (is.finite(n)) sprintf("%s participants", .gint(n))), collapse = ", ")
     eff <- if (all(is.finite(c(est, lo, hi)))) sprintf(" (%s %s, 95%% CI %s to %s%s)", o$measure %||% "RR", .gf(est), .gf(lo), .gf(hi), if (nzchar(size)) paste0("; ", size) else "") else ""
     sprintf("For %s%s, we judged the certainty of the evidence as %s%s%s.", nm, if (nzchar(.gt(o$time))) paste0(" (", .gt(o$time), ")") else "", tolower(cert), why, eff)
@@ -418,4 +438,29 @@ grade_word_doc <- function(tbl, title = "Summary of findings") {
   html <- as.character(htmltools::renderTags(tbl)$html)
   paste0("<html xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:w=\"urn:schemas-microsoft-com:office:word\" xmlns=\"http://www.w3.org/TR/REC-html40\">",
          "<head><meta charset=\"utf-8\"><title>", title, "</title><style>@page { size: landscape; } body { font-family: Calibri, Arial, sans-serif; }\n", GRADE_TABLE_CSS, "</style></head><body>", html, "</body></html>")
+}
+
+# ---- The .docx download of a GRADE table: the table of the app (header rows shaded, merged cells kept as blanks)
+# followed by its notes, built with the same writer as the manuscript of Writing
+grade_docx <- function(path, tbl, title = "Summary of findings") {
+  html <- as.character(htmltools::renderTags(tbl)$html)
+  doc <- xml2::read_html(paste0("<html><body>", html, "</body></html>"))
+  txt <- function(n) trimws(gsub("\\s+", " ", xml2::xml_text(n)))
+  run <- function(x, b = FALSE) list(list(x = x, b = b))
+  blocks <- list(list(t = "h", l = 1, runs = run(title), nonum = TRUE))
+  for (tb in xml2::xml_find_all(doc, "//table")) {
+    rows <- lapply(xml2::xml_find_all(tb, ".//tr"), function(tr) {
+      cells <- xml2::xml_find_all(tr, "./th|./td")
+      unlist(lapply(cells, function(cl) {
+        span <- suppressWarnings(as.integer(xml2::xml_attr(cl, "colspan"))); if (is.na(span) || span < 1) span <- 1L
+        hd <- xml2::xml_name(cl) == "th" || length(xml2::xml_find_first(cl, "ancestor::thead")) > 0
+        c(list(list(runs = run(txt(cl), hd), head = hd)), rep(list(list(runs = run(""), head = hd)), span - 1L))
+      }), recursive = FALSE)
+    })
+    blocks <- c(blocks, list(list(t = "tbl", rows = Filter(length, rows))))
+  }
+  for (n in xml2::xml_find_all(doc, "//*[self::p or self::li or (self::div and not(*))][not(ancestor::table)]")) {
+    x <- txt(n); if (nzchar(x)) blocks <- c(blocks, list(list(t = "p", runs = run(x))))
+  }
+  wr_docx(path, blocks, list(font = "Calibri", size = 10, lh = 1, margin = 0.6, align = "left", pages = FALSE, lines = FALSE, numbered = FALSE), title = title)
 }

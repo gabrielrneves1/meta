@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steps sketches</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0f1b27; --ink:#16212c; --sub:#52606d; --rule:#e3e8ee; --red:#b01e32; --rose:#fde8eb; --g:#2f9e63; --g3:#1e7a47; --gs:#e3f5ec; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eceff2; color: var(--ink); font: 400 16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font: 400 46px/1.05 "Instrument Serif", serif; margin: 0 0 6px; } h1 em { color: var(--red); }
+  .sub { color: var(--sub); margin: 0; }
+  .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; margin-top: 56px; padding-top: 40px; border-top: 1px solid #d6dde4; }
+  .lab { font: 600 13px/1 "Instrument Sans"; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+  .row h2 { font: 400 38px/1.05 "Instrument Serif", serif; margin: 10px 0 0; } .row h2 em { color: var(--red); }
+  .row p { color: #33424f; margin: 12px 0 0; }
+  .row button { margin-top: 18px; border: 1px solid rgb(15 27 39 / .25); background: #fff; border-radius: 10px; font: 600 14px "Instrument Sans"; padding: 10px 16px; cursor: pointer; }
+  .card { position: relative; border-radius: 20px; background: #fff; height: 520px; padding: 22px; box-shadow: 0 30px 60px -30px rgb(15 27 39 / .45), 0 0 0 1px rgb(15 27 39 / .06); overflow: hidden; }
+  .tag { position: absolute; left: 22px; bottom: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: var(--gs); color: var(--g3); font: 600 14.5px/1 "Instrument Sans"; opacity: 0; transform: translateY(6px); transition: .5s; }
+  .done .tag { opacity: 1; transform: none; }
+  .cur { position: absolute; left: 0; top: 0; width: 22px; height: 26px; z-index: 9; pointer-events: none; opacity: 0; transform: translate(var(--x, 300px), var(--y, 260px)); transition: transform .55s cubic-bezier(.45,0,.2,1), opacity .3s; }
+  .cur svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .3)); }
+  .press { transform: scale(.95); }
+
+  /* A: one number travels */
+  .a-col { display: grid; gap: 0; }
+  .a-box { border: 1px solid #dfe5eb; border-radius: 12px; padding: 10px 14px; background: #fafbfc; transition: border-color .4s, background .4s, box-shadow .4s; }
+  .a-box.lit { border-color: var(--g); background: #f2fbf6; box-shadow: 0 0 0 3px rgb(47 158 99 / .15); }
+  .a-cap { font: 600 11.5px/1 "Instrument Sans"; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); margin-bottom: 8px; }
+  .a-tab { display: grid; grid-template-columns: 1.4fr 1fr 1fr; font-size: 14px; } .a-tab span { padding: 4px 6px; } .a-tab .h { color: var(--sub); font-size: 12.5px; }
+  .a-fld { border: 1px solid #cfd7df; border-radius: 6px; background: #fff; min-height: 28px; font: 500 14px "JetBrains Mono", monospace; }
+  .a-fld.typing { border-color: var(--red); }
+  .a-pipe { position: relative; height: 34px; margin-left: 28px; border-left: 2px dashed #c9d2db; }
+  .a-pipe i { position: absolute; left: -6px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--g); opacity: 0; }
+  .a-pipe.go i { animation: aDrop .6s ease-in forwards; } @keyframes aDrop { 0% { opacity: 1; top: -4px; } 100% { opacity: 1; top: 30px; } }
+  .a-pipe.go { border-left-color: var(--g); border-left-style: solid; }
+  .a-fp { display: grid; grid-template-columns: 110px 1fr 54px; align-items: center; gap: 8px; font-size: 13.5px; height: 26px; white-space: nowrap; opacity: 0; transition: opacity .4s; } .a-fp.on { opacity: 1; }
+  .a-fp svg { width: 100%; height: 14px; } .a-fp b { font-weight: 600; }
+  .a-gr { display: flex; justify-content: space-between; font-size: 14px; opacity: 0; transition: opacity .4s; } .a-gr.on { opacity: 1; } .a-gr em { font-style: normal; color: var(--g3); letter-spacing: 2px; }
+  .a-ms { font: 400 14px/1.5 "Instrument Sans"; min-height: 42px; color: #33424f; } .a-ms mark { background: #d8f2e3; color: var(--g3); border-radius: 3px; padding: 0 2px; }
+  .a-once { position: absolute; right: 36px; top: 32px; padding: 6px 10px; border-radius: 99px; background: var(--rose); color: #a3122a; font: 600 12.5px/1 "Instrument Sans"; opacity: 0; transition: .3s; } .a-once.on { opacity: 1; }
+
+  /* B: windows become one */
+  .b-stage { position: absolute; inset: 22px 22px 70px; }
+  .b-win { position: absolute; width: 150px; height: 100px; border-radius: 10px; background: #fff; border: 1px solid #d6dde4; box-shadow: 0 10px 24px -14px rgb(15 27 39 / .5); transition: transform .9s cubic-bezier(.6,0,.3,1), opacity .6s; overflow: hidden; }
+  .b-win p { margin: 0; height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: #f3f5f8; border-bottom: 1px solid #e3e8ee; font: 600 11.5px "Instrument Sans"; color: #33424f; }
+  .b-win p i { width: 6px; height: 6px; border-radius: 50%; background: #c9d2db; }
+  .b-win div { margin: 10px; display: grid; gap: 6px; } .b-win div s { height: 6px; border-radius: 3px; background: #e3e8ee; text-decoration: none; }
+  .b-file { position: absolute; padding: 4px 9px; border-radius: 99px; background: var(--rose); color: #a3122a; font: 600 12px "JetBrains Mono", monospace; transition: opacity .4s; animation: bPulse 1.2s ease-in-out infinite; }
+  @keyframes bPulse { 50% { transform: translateY(-3px); } }
+  .merge .b-win { transform: translate(var(--mx), var(--my)) scale(.3); opacity: 0; } .merge .b-file { opacity: 0; }
+  .b-one { position: absolute; left: 50%; top: 50%; width: 460px; height: 330px; margin: -165px 0 0 -230px; border-radius: 14px; background: #fff; border: 1px solid #d6dde4; box-shadow: 0 24px 50px -24px rgb(15 27 39 / .55); display: grid; grid-template-columns: 170px 1fr; grid-template-rows: 34px 1fr; overflow: hidden; opacity: 0; transform: scale(.6); transition: opacity .5s .5s, transform .7s cubic-bezier(.34,1.4,.64,1) .5s; }
+  .merge .b-one { opacity: 1; transform: none; }
+  .b-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--navy); color: #fff; font: 400 17px "Instrument Serif"; }
+  .b-side { border-right: 1px solid #e3e8ee; padding: 10px 8px; display: grid; gap: 3px; align-content: start; }
+  .b-side span { display: flex; align-items: center; gap: 7px; font-size: 13px; padding: 5px 6px; border-radius: 6px; color: #33424f; }
+  .b-side span i { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #c9d2db; flex: none; display: grid; place-items: center; transition: .3s; }
+  .b-side span.ok i { background: var(--g); border-color: var(--g); } .b-side span.ok i::after { content: ""; width: 6px; height: 3px; border-left: 1.6px solid #fff; border-bottom: 1.6px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+  .b-main { padding: 16px; display: grid; gap: 8px; align-content: start; } .b-main s { height: 8px; border-radius: 4px; background: #eef1f4; text-decoration: none; }
+
+  /* C: a tour of the app */
+  .c-win { position: absolute; inset: 22px 22px 70px; border-radius: 14px; border: 1px solid #d6dde4; display: grid; grid-template-columns: 168px 1fr; grid-template-rows: 34px 1fr 34px; overflow: hidden; }
+  .c-top { grid-column: 1 / -1; display: flex; align-items: center; padding: 0 12px; background: var(--navy); color: #fff; font: 400 17px "Instrument Serif"; }
+  .c-side { grid-row: 2 / 4; border-right: 1px solid #e3e8ee; padding: 10px 8px; display: grid; gap: 2px; align-content: start; background: #fafbfc; }
+  .c-side span { display: flex; align-items: center; gap: 7px; font-size: 13px; padding: 7px 8px; border-radius: 7px; color: #33424f; transition: background .25s, color .25s; }
+  .c-side span i { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #c9d2db; flex: none; display: grid; place-items: center; transition: .3s; }
+  .c-side span.on { background: #fdf1f3; color: var(--red); font-weight: 600; }
+  .c-side span.ok i { background: var(--g); border-color: var(--g); } .c-side span.ok i::after { content: ""; width: 6px; height: 3px; border-left: 1.6px solid #fff; border-bottom: 1.6px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+  .c-main { position: relative; }
+  .c-scr { position: absolute; inset: 14px; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+  .c-scr.on { opacity: 1; transform: none; }
+  .c-scr h4 { margin: 0 0 10px; font: 400 21px/1.1 "Instrument Serif"; }
+  .c-prog { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-top: 1px solid #e3e8ee; font-size: 12.5px; color: var(--sub); }
+  .c-prog b { flex: 1; height: 6px; border-radius: 99px; background: #eef1f4; overflow: hidden; } .c-prog b i { display: block; height: 100%; width: var(--p, 0%); background: var(--g); border-radius: inherit; transition: width .5s; }
+  .mini-rec { border: 1px solid #dfe5eb; border-radius: 10px; padding: 10px 12px; font-size: 13px; } .mini-rec s { display: block; height: 7px; border-radius: 4px; background: #eef1f4; margin-top: 6px; text-decoration: none; }
+  .mini-btns { display: flex; gap: 8px; margin-top: 10px; } .mini-btns span { padding: 6px 12px; border-radius: 8px; font: 600 12.5px "Instrument Sans"; } .mi { background: var(--gs); color: var(--g3); } .me { background: var(--rose); color: #a3122a; }
+  .mini-tab { width: 100%; border-collapse: collapse; font-size: 12.5px; } .mini-tab td, .mini-tab th { border-bottom: 1px solid #eef1f4; padding: 5px 4px; text-align: left; } .mini-tab th { color: var(--sub); font-weight: 500; }
+  .tl-grid { display: grid; grid-template-columns: 90px repeat(5, 18px); gap: 6px; align-items: center; font-size: 12.5px; } .tl-grid i { width: 16px; height: 16px; border-radius: 50%; } .lg { background: #2f9e63; } .ly { background: #e8b931; } .lr { background: #d64545; }
+  .ms-l { height: 7px; border-radius: 4px; background: #eef1f4; margin-top: 8px; } .ms-l.k { background: #d8f2e3; width: 60%; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Less time, <em>three ways to show it</em></h1>
+  <p class="sub">Each card plays once when you scroll to it. The button under each title plays it again. The card is the size it has on the page.</p>
+
+  <!-- A -->
+  <section class="row">
+    <div><span class="lab">Idea A</span><h2>A number, <em>typed once</em></h2><p>One study's numbers are typed in the data table. The same numbers light up in the forest plot, the GRADE row and the manuscript sentence.</p><button type="button" data-replay="a">Play again</button></div>
+    <div class="card" id="a">
+      <span class="a-once">Typed once</span>
+      <div class="a-col">
+        <div class="a-box" data-a="0"><p class="a-cap">Data collection</p>
+          <div class="a-tab"><span class="h">Study</span><span class="h">Treatment</span><span class="h">Control</span><span>Trial A 2009</span><span class="a-fld" data-a-type="12 / 120"></span><span class="a-fld" data-a-type="18 / 118"></span></div></div>
+        <div class="a-pipe" data-p="0"><i></i></div>
+        <div class="a-box" data-a="1"><p class="a-cap">Forest plot</p>
+          <div class="a-fp"><b>Trial A 2009</b><svg viewBox="0 0 200 14"><line x1="100" y1="0" x2="100" y2="14" stroke="#16212c"/><line x1="50" y1="7" x2="120" y2="7" stroke="#16212c" stroke-width="1.6"/><rect x="76" y="3" width="8" height="8" fill="#1f3fbf"/></svg><span>0.66</span></div>
+          <div class="a-fp"><b>Pooled</b><svg viewBox="0 0 200 14"><line x1="100" y1="0" x2="100" y2="14" stroke="#16212c"/><polygon points="76,7 84,1 92,7 84,13" fill="#0f1b27"/></svg><span>0.73</span></div></div>
+        <div class="a-pipe" data-p="1"><i></i></div>
+        <div class="a-box" data-a="2"><p class="a-cap">GRADE</p><div class="a-gr"><span>Mortality, RR 0.73 (0.66 to 0.79)</span><em>⊕⊕⊕◯</em></div></div>
+        <div class="a-pipe" data-p="2"><i></i></div>
+        <div class="a-box" data-a="3"><p class="a-cap">Manuscript</p><div class="a-ms" data-a-ms></div></div>
+      </div>
+      <span class="tag">✓ Typed once, used everywhere</span>
+      <span class="cur"><svg viewBox="0 0 20 24"><path d="M2 2l15 11-7 1.4L13.5 22l-3.2 1.3L7 15.6 2 20z" fill="#0f1b27" stroke="#fff" stroke-width="1.4"/></svg></span>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="row">
+    <div><span class="lab">Idea B</span><h2>Many programs, <em>one window</em></h2><p>Separate programs pass files back and forth. They fold into one Ponderis window, and its steps tick one by one.</p><button type="button" data-replay="b">Play again</button></div>
+    <div class="card" id="b">
+      <div class="b-stage">
+        <div class="b-win" style="left:10px;top:10px;--mx:170px;--my:150px"><p><i></i><i></i><i></i>Screening</p><div><s></s><s></s><s></s></div></div>
+        <div class="b-win" style="left:200px;top:0;--mx:-10px;--my:160px"><p><i></i><i></i><i></i>Spreadsheet</p><div><s></s><s></s><s></s></div></div>
+        <div class="b-win" style="right:10px;top:20px;--mx:-180px;--my:150px"><p><i></i><i></i><i></i>R code</p><div><s></s><s></s><s></s></div></div>
+        <div class="b-win" style="left:20px;top:250px;--mx:160px;--my:-90px"><p><i></i><i></i><i></i>Plot digitizer</p><div><s></s><s></s><s></s></div></div>
+        <div class="b-win" style="left:205px;top:280px;--mx:-10px;--my:-120px"><p><i></i><i></i><i></i>GRADE tables</p><div><s></s><s></s><s></s></div></div>
+        <div class="b-win" style="right:10px;top:250px;--mx:-180px;--my:-90px"><p><i></i><i></i><i></i>Word processor</p><div><s></s><s></s><s></s></div></div>
+        <span class="b-file" style="left:150px;top:50px">.ris</span><span class="b-file" style="left:350px;top:60px">.csv</span>
+        <span class="b-file" style="left:440px;top:160px">.R</span><span class="b-file" style="left:100px;top:180px">.png</span>
+        <span class="b-file" style="left:265px;top:200px">.xlsx</span><span class="b-file" style="left:370px;top:320px">.docx</span>
+        <div class="b-one"><div class="b-top">Ponderis</div>
+          <div class="b-side"><span><i></i>Search results</span><span><i></i>Screening</span><span><i></i>Data collection</span><span><i></i>Forest plots</span><span><i></i>Survival curves</span><span><i></i>Risk of bias</span><span><i></i>GRADE</span><span><i></i>Manuscript</span></div>
+          <div class="b-main"><s style="width:70%"></s><s></s><s style="width:85%"></s><s style="width:60%"></s><s></s></div></div>
+      </div>
+      <span class="tag">✓ 8 programs, now 1 window</span>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="row">
+    <div><span class="lab">Idea C</span><h2>The whole review, <em>one click at a time</em></h2><p>A Ponderis window. The cursor clicks each step in the sidebar and the screen changes; the progress bar fills.</p><button type="button" data-replay="c">Play again</button></div>
+    <div class="card" id="c">
+      <div class="c-win">
+        <div class="c-top">Ponderis</div>
+        <div class="c-side"><span><i></i>Search results</span><span><i></i>Screening</span><span><i></i>Data collection</span><span><i></i>Forest plots</span><span><i></i>Survival curves</span><span><i></i>Risk of bias</span><span><i></i>GRADE</span><span><i></i>Manuscript</span></div>
+        <div class="c-main">
+          <div class="c-scr"><h4>Search results</h4><table class="mini-tab"><tr><th>Database</th><th>Records</th></tr><tr><td>Database 1</td><td>612</td></tr><tr><td>Database 2</td><td>438</td></tr><tr><td>Database 3</td><td>190</td></tr><tr><td><b>Duplicates removed</b></td><td><b>1,240</b></td></tr></table></div>
+          <div class="c-scr"><h4>Screening</h4><div class="mini-rec"><b>Trial A 2009</b><s></s><s style="width:80%"></s><s style="width:60%"></s></div><div class="mini-btns"><span class="mi">Include</span><span class="me">Exclude</span></div></div>
+          <div class="c-scr"><h4>Data collection</h4><table class="mini-tab"><tr><th>Study</th><th>Treatment</th><th>Control</th></tr><tr><td>Trial A 2009</td><td>12 / 120</td><td>18 / 118</td></tr><tr><td>Trial B 2011</td><td>21 / 210</td><td>28 / 206</td></tr><tr><td>Trial C 2012</td><td>8 / 95</td><td>13 / 97</td></tr></table></div>
+          <div class="c-scr"><h4>Forest plots</h4><svg viewBox="0 0 300 130" width="100%"><line x1="170" y1="4" x2="170" y2="110" stroke="#16212c"/><g stroke="#16212c" stroke-width="1.6"><line x1="90" y1="14" x2="200" y2="14"/><line x1="110" y1="40" x2="190" y2="40"/><line x1="80" y1="66" x2="205" y2="66"/></g><g fill="#1f3fbf"><rect x="132" y="10" width="8" height="8"/><rect x="141" y="35" width="10" height="10"/><rect x="128" y="62" width="7" height="7"/></g><polygon points="126,96 140,88 154,96 140,104" fill="#0f1b27"/></svg></div>
+          <div class="c-scr"><h4>Survival curves</h4><svg viewBox="0 0 300 130" width="100%"><path d="M10 10H50V22H90V36H140V52H190V66H240V78H290" fill="none" stroke="#0f1b27" stroke-width="2"/><path d="M10 10H60V18H110V28H160V40H210V50H260V58H290" fill="none" stroke="#2f9e63" stroke-width="2"/><line x1="10" y1="120" x2="290" y2="120" stroke="#c9d2db"/></svg></div>
+          <div class="c-scr"><h4>Risk of bias</h4><div class="tl-grid"><span>Trial A</span><i class="lg"></i><i class="lg"></i><i class="ly"></i><i class="lg"></i><i class="lg"></i><span>Trial B</span><i class="lg"></i><i class="ly"></i><i class="lg"></i><i class="lg"></i><i class="lr"></i><span>Trial C</span><i class="lg"></i><i class="lg"></i><i class="lg"></i><i class="ly"></i><i class="lg"></i></div></div>
+          <div class="c-scr"><h4>GRADE</h4><table class="mini-tab"><tr><th>Outcome</th><th>Effect</th><th>Certainty</th></tr><tr><td>Mortality</td><td>RR 0.73</td><td style="color:#1e7a47">⊕⊕⊕◯ Moderate</td></tr><tr><td>Hospital stay</td><td>MD −1.2 d</td><td style="color:#1e7a47">⊕⊕◯◯ Low</td></tr></table></div>
+          <div class="c-scr"><h4>Manuscript</h4><div class="ms-l" style="width:90%"></div><div class="ms-l"></div><div class="ms-l k"></div><div class="ms-l" style="width:75%"></div><div class="ms-l" style="width:85%"></div></div>
+        </div>
+        <div class="c-prog"><b><i></i></b><span data-c-n>0 of 8 steps</span></div>
+      </div>
+      <span class="tag">✓ Every step, one project</span>
+      <span class="cur"><svg viewBox="0 0 20 24"><path d="M2 2l15 11-7 1.4L13.5 22l-3.2 1.3L7 15.6 2 20z" fill="#0f1b27" stroke="#fff" stroke-width="1.4"/></svg></span>
+    </div>
+  </section>
+</div>
+<script>
+(function () {
+  function rig(card, play) {
+    var timers = [];
+    function later(ms, f) { timers.push(setTimeout(f, ms)); }
+    function run() { timers.forEach(clearTimeout); timers = []; card.classList.remove("done"); play(later); }
+    document.querySelector('[data-replay="' + card.id + '"]').addEventListener("click", run);
+    var seen = false;
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (!seen && e.intersectionRatio >= 0.5) { seen = true; run(); } }); }, { threshold: [0, .5] }).observe(card);
+  }
+  function point(card, cur, t) { var w = card.getBoundingClientRect(), r = t.getBoundingClientRect(); cur.style.setProperty("--x", (r.left - w.left + Math.min(40, r.width / 2)) + "px"); cur.style.setProperty("--y", (r.top - w.top + r.height / 2 - 4) + "px"); }
+
+  // A
+  var A = document.getElementById("a");
+  rig(A, function (later) {
+    var cur = A.querySelector(".cur"), boxes = A.querySelectorAll(".a-box"), pipes = A.querySelectorAll(".a-pipe"), flds = A.querySelectorAll("[data-a-type]"), ms = A.querySelector("[data-a-ms]");
+    boxes.forEach(function (b) { b.classList.remove("lit"); }); pipes.forEach(function (p) { p.classList.remove("go"); });
+    flds.forEach(function (f) { f.textContent = ""; f.classList.remove("typing"); }); A.querySelectorAll(".a-fp, .a-gr").forEach(function (x) { x.classList.remove("on"); });
+    ms.innerHTML = ""; A.querySelector(".a-once").classList.remove("on"); cur.style.opacity = 0;
+    var at = 300;
+    later(at, function () { point(A, cur, flds[0]); cur.style.opacity = 1; }); at += 600;
+    flds.forEach(function (f) {
+      later(at, function () { point(A, cur, f); f.classList.add("typing"); }); at += 400;
+      var s = f.dataset.aType; for (var i = 1; i <= s.length; i++) (function (i) { later(at + i * 70, function () { f.textContent = s.slice(0, i); }); })(i);
+      at += s.length * 70 + 150; later(at, function () { f.classList.remove("typing"); });
+    });
+    later(at, function () { cur.style.opacity = 0; boxes[0].classList.add("lit"); A.querySelector(".a-once").classList.add("on"); }); at += 600;
+    later(at, function () { pipes[0].classList.add("go"); }); at += 600;
+    later(at, function () { boxes[0].classList.remove("lit"); boxes[1].classList.add("lit"); A.querySelectorAll(".a-fp")[0].classList.add("on"); }); at += 500;
+    later(at, function () { A.querySelectorAll(".a-fp")[1].classList.add("on"); }); at += 700;
+    later(at, function () { pipes[1].classList.add("go"); }); at += 600;
+    later(at, function () { boxes[1].classList.remove("lit"); boxes[2].classList.add("lit"); A.querySelector(".a-gr").classList.add("on"); }); at += 1000;
+    later(at, function () { pipes[2].classList.add("go"); }); at += 600;
+    later(at, function () { boxes[2].classList.remove("lit"); boxes[3].classList.add("lit"); });
+    var sent = "Mortality was lower with treatment (risk ratio <mark>0.73</mark>, 95% CI <mark>0.66 to 0.79</mark>; moderate certainty).";
+    var plain = sent.replace(/<[^>]+>/g, "");
+    for (var c = 1; c <= plain.length; c++) (function (c) { later(at + c * 22, function () {
+      var out = "", seen = 0, i = 0; while (i < sent.length && seen < c) { if (sent[i] === "<") { var j = sent.indexOf(">", i); out += sent.slice(i, j + 1); i = j + 1; continue; } out += sent[i]; i++; seen++; }
+      if ((out.match(/<mark>/g) || []).length > (out.match(/<\/mark>/g) || []).length) out += "</mark>"; ms.innerHTML = out; }); })(c);
+    at += plain.length * 22 + 400;
+    later(at, function () { A.classList.add("done"); });
+  });
+
+  // B
+  var B = document.getElementById("b");
+  rig(B, function (later) {
+    var side = B.querySelectorAll(".b-side span");
+    B.querySelector(".b-stage").classList.remove("merge"); side.forEach(function (s) { s.classList.remove("ok"); });
+    later(2600, function () { B.querySelector(".b-stage").classList.add("merge"); });
+    side.forEach(function (s, i) { later(3900 + i * 260, function () { s.classList.add("ok"); }); });
+    later(3900 + 8 * 260 + 300, function () { B.classList.add("done"); });
+  });
+
+  // C
+  var C = document.getElementById("c");
+  rig(C, function (later) {
+    var cur = C.querySelector(".cur"), side = C.querySelectorAll(".c-side span"), scr = C.querySelectorAll(".c-scr"), bar = C.querySelector(".c-prog i"), n = C.querySelector("[data-c-n]");
+    side.forEach(function (s) { s.classList.remove("on", "ok"); }); scr.forEach(function (s) { s.classList.remove("on"); }); bar.style.setProperty("--p", "0%"); n.textContent = "0 of 8 steps"; cur.style.opacity = 0;
+    var at = 300; later(at, function () { point(C, cur, side[0]); cur.style.opacity = 1; }); at += 500;
+    side.forEach(function (s, i) {
+      later(at, function () { point(C, cur, s); }); at += 550;
+      later(at, function () { side.forEach(function (x) { x.classList.remove("on"); }); s.classList.add("on"); scr.forEach(function (x) { x.classList.remove("on"); }); scr[i].classList.add("on"); }); at += 750;
+      later(at, function () { s.classList.add("ok"); bar.style.setProperty("--p", ((i + 1) / 8 * 100) + "%"); n.textContent = (i + 1) + " of 8 steps"; }); at += 150;
+    });
+    later(at, function () { cur.style.opacity = 0; C.classList.add("done"); });
+  });
+})();
+</script>
+</body>
+</html>

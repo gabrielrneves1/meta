@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page 2 connector sketches</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a131c; color: #eef2f6; font: 400 16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+  .page { max-width: 1320px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font: 400 46px/1.05 "Instrument Serif", serif; margin: 0 0 6px; } h1 em { color: #ff6f84; }
+  .sub { color: #9fb2c5; margin: 0; max-width: 84ch; }
+  .opt { margin-top: 44px; } .bar { margin-bottom: 12px; } .bar b { font-size: 18px; font-weight: 600; } .bar span { color: #9fb2c5; font-size: 15px; }
+  .fit { position: relative; width: 100%; aspect-ratio: 1440 / 640; border-radius: 14px; overflow: hidden; background: #0f1b27; box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
+  .st { position: absolute; left: 0; top: 0; width: 1440px; height: 640px; transform-origin: 0 0; transform: scale(var(--k, 1)); }
+  .card { position: absolute; width: 210px; height: 180px; border-radius: 16px; background: #fff; border: 1.5px dashed #9aa8b5; color: #0f1b27; padding: 18px 18px; box-shadow: 0 8px 20px -10px rgb(0 0 0 / .6); }
+  .card i { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #eceff2; color: #52606d; font: 600 15px/1 "Instrument Sans"; font-style: normal; }
+  .card b { display: block; margin-top: 10px; font: 500 22px/1.15 "Instrument Sans"; }
+  .card p { margin: 8px 0 0; font-size: 17px; line-height: 1.35; color: #52606d; }
+  svg.w { position: absolute; left: 0; top: 0; width: 1440px; height: 640px; overflow: visible; }
+  .lab { position: absolute; translate: -50% -50%; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+  .lab svg { width: 18px; height: 18px; flex: none; }
+  /* S1: solid red pill */
+  .s1 .lab { padding: 10px 15px; border-radius: 99px; background: #b01e32; color: #fff; font: 600 19px/1 "Instrument Sans"; box-shadow: 0 0 0 6px #0f1b27; }
+  /* S2: outlined pill, red text, on a dashed line */
+  .s2 .lab { padding: 9px 14px; border-radius: 99px; background: #0f1b27; color: #ff8597; border: 2px solid #e5566b; font: 600 19px/1 "Instrument Sans"; }
+  /* S3: text only, above a solid arrow */
+  .s3 .lab { color: #ff8597; font: 600 21px/1 "Instrument Sans"; translate: -50% -100%; margin-top: -14px; }
+  .s3 .lab svg { width: 20px; height: 20px; }
+  .note { color: #9fb2c5; font-size: 14px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Page 2: <em>the hand-offs between tools</em></h1>
+  <p class="sub">Three ways to show the hand-off between two tools, with larger type: 20 to 21 px labels with an icon, and larger card titles. The cards are narrower and taller so a large label fits between two of them without touching either. Static here; on the site each hand-off appears with its card.</p>
+  <div id="slots"></div>
+  <p class="note">Sketches only. The chosen style replaces the hand-offs on page 2.</p>
+</div>
+<script>
+(function () {
+  var CARDS = [["1", "Screening tool", "Decisions kept in a separate file."], ["2", "Spreadsheet", "Numbers retyped from each paper."], ["3", "R scripts", "Code for every change."], ["4", "Plot digitizer", "Points clicked one by one."],
+               ["5", "Bias forms", "One form per study."], ["6", "GRADE in a document", "Tables typed by hand."], ["7", "Paid summary software", "One more license to pay."], ["8", "Word processor", "Results typed again."]];
+  var I = {
+    out: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v12h12v-4"/><path d="M11 3h6v6M17 3l-8 8"/></svg>',
+    copy: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg>',
+    key: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8.5h1M8 8.5h1M11 8.5h1M14 8.5h1M6 11.5h8"/></svg>',
+    up: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V3M5.5 7.5L10 3l4.5 4.5M3 17h14"/></svg>',
+    paste: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="12" height="14" rx="2"/><rect x="7" y="2" width="6" height="4" rx="1"/></svg>'
+  };
+  var HO = [["export CSV", "out"], ["copy, paste", "copy"], ["export plot", "out"], ["retype", "key"], ["copy", "copy"], ["upload", "up"], ["paste", "paste"]];
+  var STY = [["s1", "S1 · Solid red pill", "the current style, larger, with an icon for each action"],
+             ["s2", "S2 · Outlined pill on a dashed line", "lighter: the label is a red outline on the navy ground"],
+             ["s3", "S3 · Words above an arrow", "no pill at all: the action is written above a solid arrow from one tool to the next"]];
+  var W = 1440, M = 48, CW = 210, gap = (W - 2 * M - 4 * CW) / 3, Y = [60, 400], CH = 180;
+  var X = [0, 1, 2, 3].map(function (c) { return M + c * (CW + gap); });
+  var slots = document.getElementById("slots");
+  STY.forEach(function (s) {
+    var html = '<section class="opt ' + s[0] + '"><div class="bar"><b>' + s[1] + '</b> <span>' + s[2] + '</span></div><div class="fit"><div class="st">';
+    var d = [], dash = s[0] === "s3" ? "" : ' stroke-dasharray="8 9"';
+    var labs = [];
+    [0, 1].forEach(function (r) {
+      [0, 1, 2].forEach(function (c) {
+        var x1 = X[c] + CW + 8, x2 = X[c + 1] - 10, y = Y[r] + CH / 2;
+        d.push('<path d="M' + x1 + " " + y + "H" + x2 + '" marker-end="url(#a' + s[0] + ')"/>');
+        labs.push([(x1 + x2) / 2, y, HO[r === 0 ? c : c + 4]]);
+      });
+    });
+    var ax = X[3] + CW / 2, ay = Y[0] + CH + 10, bx = X[0] + CW / 2, by = Y[1] - 12;
+    d.push('<path d="M' + ax + " " + ay + "C" + ax + " " + (ay + 110) + " " + bx + " " + (by - 110) + " " + bx + " " + by + '" marker-end="url(#a' + s[0] + ')"/>');
+    labs.push([W / 2, (Y[0] + CH + Y[1]) / 2, HO[3]]);
+    html += '<svg class="w" aria-hidden="true"><defs><marker id="a' + s[0] + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#e5566b" stroke-width="1.8" stroke-linecap="round"/></marker></defs><g fill="none" stroke="#e5566b" stroke-width="' + (s[0] === "s3" ? 2.5 : 2.2) + '" stroke-linecap="round"' + dash + '>' + d.join("") + "</g></svg>";
+    CARDS.forEach(function (k, i) { html += '<div class="card" style="left:' + X[i % 4] + "px;top:" + Y[Math.floor(i / 4)] + 'px"><i>' + k[0] + "</i><b>" + k[1] + "</b><p>" + k[2] + "</p></div>"; });
+    labs.forEach(function (l) { html += '<span class="lab" style="left:' + l[0] + "px;top:" + l[1] + 'px">' + I[l[2][1]] + l[2][0] + "</span>"; });
+    slots.insertAdjacentHTML("beforeend", html + "</div></div></section>");
+  });
+  function fit() { document.querySelectorAll(".fit").forEach(function (f) { f.firstElementChild.style.setProperty("--k", f.clientWidth / 1440); }); }
+  addEventListener("resize", fit); fit();
+})();
+</script>
+</body>
+</html>

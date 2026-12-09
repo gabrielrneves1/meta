@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponderis: animation sketches</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0f1b27;--navy2:#14263a;--line:#2a3b4d;--paper:#eceff2;--ink:#ECEFF2;--muted:#9fb2c5;--red:#b01e32;--r1:#A8364A;--r2:#E5566B;--blue:#4d8fd6;--green:#3fae74}
+  *{box-sizing:border-box} body{margin:0;background:var(--navy);color:#eef2f6;font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif}
+  .page{max-width:1280px;margin:0 auto;padding:48px 32px 96px}
+  h1{font:400 52px/1.05 "Instrument Serif",serif;margin:0 0 8px} h1 em,h2 em{color:#ff6f84}
+  h2{font:400 36px/1.1 "Instrument Serif",serif;margin:72px 0 6px}
+  .sub{color:var(--muted);margin:0 0 24px;max-width:70ch}
+  .sk{position:relative;margin-top:24px;border-radius:20px;overflow:hidden;background:#17283a;box-shadow:inset 0 0 0 1px rgb(255 255 255/.06)}
+  .sk--light{background:var(--paper);color:var(--navy)}
+  .sk__bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;border-bottom:1px solid rgb(255 255 255/.07)}
+  .sk--light .sk__bar{border-color:rgb(15 27 39/.08)}
+  .sk__bar b{font-weight:600} .sk__bar span{color:var(--muted);font-size:14px} .sk--light .sk__bar span{color:#52606d}
+  .replay{flex:none;border:0;border-radius:10px;background:var(--red);color:#fff;font:600 14px "Instrument Sans";padding:10px 16px;cursor:pointer;transition:transform .15s,filter .15s}
+  .replay:hover{transform:translateY(-1px);filter:brightness(1.08)} .replay:active{transform:translateY(1px)}
+  .fit{position:relative;width:100%;overflow:hidden}
+  .st{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--s,1))}
+  .note{color:var(--muted);font-size:14px;margin:12px 0 0}
+  @media (max-width:900px){.sk__bar span{display:none} .page{padding:32px 16px 64px}}
+
+  /* ================= PAGE 2 · B refined ================= */
+  #b .fit{aspect-ratio:1424/520;background:var(--paper)}
+  #b .sk__bar{background:var(--paper)}
+  #b .st{width:1424px;height:520px}
+  .p2{position:absolute;left:40px;top:40px;width:1344px;height:440px}
+  .p2-card{position:absolute;width:270px;height:150px;border-radius:16px;background:#fff;border:1.5px dashed #9aa8b5;box-shadow:0 6px 16px rgba(15,27,39,.08);display:flex;gap:12px;align-items:center;padding:16px;color:var(--navy);
+    opacity:0;transition:transform 1s cubic-bezier(.6,0,.25,1),opacity .45s ease,filter .8s,border-radius .8s;will-change:transform}
+  .p2-card b{display:block;font:500 17px/1.25 "Instrument Sans"} .p2-card p{margin:4px 0 0;font-size:14px;color:#52606d;line-height:1.35}
+  .p2-n{flex:none;width:36px;height:36px;border-radius:10px;background:var(--paper);color:#52606d;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px}
+  .p2-card.in{opacity:1;animation:cardin .55s cubic-bezier(.22,1,.36,1) both}
+  @keyframes cardin{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+  .p2-ho{position:absolute;translate:-50% -50%;background:#fff;border:1.5px solid var(--red);color:var(--red);font:700 13px/1 "Instrument Sans";padding:7px 12px;border-radius:99px;white-space:nowrap;opacity:0;transform:scale(.6);transition:opacity .35s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+  .p2-ho.in{opacity:1;transform:none}
+  #b.go1 .p2-ho{opacity:0;transform:scale(.4);transition-duration:.25s}
+  #b.go1 .p2-card{opacity:0;filter:blur(1.5px);border-radius:40px}
+  /* the glow and the real logo, built exactly as on the loading screen */
+  .p2-night{position:absolute;left:-40px;top:-40px;width:1424px;height:520px;background:radial-gradient(ellipse at 712px 150px,#16283a 0%,#0f1b27 60%);clip-path:circle(0px at 712px 150px);transition:clip-path 1.3s cubic-bezier(.65,0,.35,1) .35s}
+  #b.go1 .p2-night{clip-path:circle(900px at 712px 150px)}
+  .p2-clip{position:absolute;left:0;right:0;top:-40px;bottom:-40px;overflow:hidden;pointer-events:none}
+  .p2-glow{position:absolute;left:672px;top:150px;width:900px;height:560px;margin:-280px 0 0 -450px;border-radius:50%;background:radial-gradient(ellipse at center,#1d3550 0%,rgb(29 53 80/0) 62%);opacity:0;transform:scale(.4);transition:opacity 1.2s,transform 1.6s cubic-bezier(.22,1,.36,1)}
+  #b.go2 .p2-glow{opacity:1;transform:none}
+  .p2-logo{position:absolute;left:0;right:0;top:22px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+  #b.go2 .p2-logo{pointer-events:auto}
+  .p2-logo .sym{width:168px;height:175px;overflow:visible;display:block}
+  .p2-logo .wm{width:290px;height:auto;margin-top:20px;overflow:visible;display:block}
+  .p2-logo .ink{fill:#ECEFF2} .p2-logo .stroke{stroke:#ECEFF2} .p2-logo .r1{fill:#A8364A} .p2-logo .r2{fill:#E5566B}
+  .p2-logo .axis{stroke-dasharray:1;stroke-dashoffset:1}
+  .p2-logo .knob{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0)}
+  .p2-logo .beam-line{transform-box:fill-box;transform-origin:50% 50%;transform:scaleX(0)}
+  .p2-logo .weight{opacity:0;transform:translateY(-7px)}
+  .p2-logo .beam{transform-box:fill-box;transform-origin:50% 50%}
+  .p2-logo .plumb{transform-box:fill-box;transform-origin:50% 0%;opacity:0;transform:translateY(-10px) scale(.4)}
+  .p2-logo .shadow{fill:#E5566B;opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+  .p2-logo .wm path{opacity:0;transform:translateY(14px)}
+  .p2-logo .wm-dot{transform-box:fill-box;transform-origin:50% 0%;opacity:0;transform:translateY(-40px)}
+  #b.go2 .axis{animation:b-draw .9s cubic-bezier(.65,0,.35,1) .15s forwards}
+  #b.go2 .knob{animation:b-pop .45s cubic-bezier(.34,1.56,.64,1) .05s forwards}
+  #b.go2 .beam-line{animation:b-grow .6s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(.45s + var(--i)*.14s)}
+  #b.go2 .weight{animation:b-drop .5s cubic-bezier(.34,1.56,.64,1) forwards;animation-delay:calc(.8s + var(--i)*.14s)}
+  #b.go2 .beam{animation:b-weigh 3.6s ease-in-out infinite;animation-delay:calc(1.6s + var(--i)*.18s)}
+  #b.go2 .beam:nth-of-type(even){animation-direction:reverse}
+  #b.go2 .plumb{animation:b-plumb .7s cubic-bezier(.34,1.56,.64,1) 1.35s forwards,b-swing 3.6s ease-in-out 2.05s infinite}
+  #b.go2 .shadow{animation:b-shadow 3.6s ease-in-out 2.05s infinite}
+  #b.go2 .wm path{animation:b-up .6s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(1.5s + var(--i)*.06s)}
+  #b.go2 .wm-dot{animation:b-drop .6s cubic-bezier(.34,1.56,.64,1) 2.05s forwards}
+  @keyframes b-draw{to{stroke-dashoffset:0}} @keyframes b-pop{to{transform:scale(1)}} @keyframes b-grow{to{transform:scaleX(1)}}
+  @keyframes b-drop{to{opacity:1;transform:translateY(0)}} @keyframes b-up{to{opacity:1;transform:translateY(0)}}
+  @keyframes b-plumb{to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes b-weigh{0%,100%{transform:rotate(0)}25%{transform:rotate(3.5deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(.6deg)}}
+  @keyframes b-swing{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}60%{transform:rotate(5deg)}80%{transform:rotate(-1.5deg)}}
+  @keyframes b-shadow{0%,100%{opacity:.18;transform:scaleX(1)}25%{opacity:.1;transform:scaleX(.7) translateX(-3px)}60%{opacity:.12;transform:scaleX(.8) translateX(2px)}}
+  .p2-tag{margin:22px 0 0;font-size:19px;color:var(--muted);opacity:0;transform:translateY(8px);transition:opacity .7s,transform .7s cubic-bezier(.22,1,.36,1)}
+  .p2-tag em{font:italic 400 23px/1 "Instrument Serif";color:#ff8597}
+  .p2-go{margin-top:22px;display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;text-decoration:none;font:600 16px/1 "Instrument Sans";padding:15px 22px;border-radius:12px;
+    opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s cubic-bezier(.22,1,.36,1),background .2s,box-shadow .2s}
+  .p2-go span{transition:transform .2s} .p2-go:hover{background:#c2253b;box-shadow:0 10px 24px -10px rgb(229 86 107/.7)} .p2-go:hover span{transform:translateX(4px)} .p2-go:active{transform:translateY(1px)!important}
+  #b.go3 .p2-tag{opacity:1;transform:none} #b.go4 .p2-go{opacity:1;transform:none;animation:ring 1.4s ease-out .5s 1}
+  @keyframes ring{0%{box-shadow:0 0 0 0 rgb(229 86 107/.55)}100%{box-shadow:0 0 0 18px rgb(229 86 107/0)}}
+
+  /* ================= PAGE 3 · shared ================= */
+  .p3 .fit{aspect-ratio:1200/540;background:var(--navy)}
+  .p3 .st{width:1200px;height:540px}
+  .sw{position:absolute;right:28px;top:22px;display:flex;background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.1);border-radius:99px;padding:4px;z-index:5}
+  .sw button{border:0;background:transparent;color:var(--muted);font:600 14px/1 "Instrument Sans";padding:11px 16px;border-radius:99px;cursor:pointer;transition:background .3s,color .3s}
+  .sw button.on{background:#fff;color:var(--navy)}
+  .cap{position:absolute;left:40px;top:22px;font:400 30px/1.1 "Instrument Serif";color:#fff;transition:opacity .5s}
+  .cap em{color:#ff8597} .cap small{display:block;margin-top:6px;font:400 15px/1.4 "Instrument Sans";color:var(--muted)}
+  .chip{display:inline-block;font:600 11px/1 "Instrument Sans";letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border-radius:6px}
+  .chip--m{background:rgb(229 86 107/.16);color:#ff8597} .chip--t{background:rgb(77 143 214/.18);color:#8dbcf0}
+
+  /* ---------- A · the scale ---------- */
+  .sc-svg{position:absolute;left:0;top:0;width:1200px;height:540px;overflow:visible;z-index:2;pointer-events:none}
+  .sc-pan{position:absolute;width:300px;height:250px;z-index:1}
+  .sc-pan.thud{animation:thud .38s cubic-bezier(.3,1.5,.6,1)}
+  @keyframes thud{40%{translate:0 7px}}
+  .sc-pan>svg{position:absolute;left:0;top:0;width:300px;height:250px;overflow:visible}
+  .sc-stack{position:absolute;left:20px;right:20px;bottom:27px;display:flex;flex-direction:column-reverse;align-items:center;gap:3px}
+  .sc-w{display:flex;align-items:center;gap:8px;width:232px;height:27px;padding:0 6px 0 4px;border-radius:7px;background:#fff;color:var(--navy);font:500 13px/1 "Instrument Sans";white-space:nowrap;
+    box-shadow:0 1px 0 rgb(15 27 39/.08),0 6px 12px -6px rgba(0,0,0,.55);animation:drop .6s cubic-bezier(.3,1.35,.6,1) both}
+  .sc-w .tx{flex:1;min-width:0}
+  .ic{flex:none;width:20px;height:20px;border-radius:5px;display:grid;place-items:center}
+  .ic svg{display:block;width:14px;height:14px}
+  .ic--m{background:#fbe3e7;color:#b01e32} .ic--t{background:#e2edf9;color:#1e5a9a}
+  .sc-w .chip{padding:4px 6px;font-size:10px} .chip--m{background:#fbe3e7;color:#a01a2c} .chip--t{background:#e2edf9;color:#1e5a9a}
+  .sc-w.big{width:252px;height:44px;padding:0 10px;gap:10px;background:#1b3a5c;color:#fff;font:400 18px/1 "Instrument Serif";box-shadow:0 0 0 1px #4d8fd6,0 10px 24px -8px rgb(77 143 214/.6)}
+  .sc-w.big img{width:20px;height:20px;flex:none} .sc-w.big .chip{margin-left:auto;background:rgb(63 174 116/.2);color:#8be0b2;font-family:"Instrument Sans"}
+  @keyframes drop{from{opacity:0;transform:translateY(-240px)}55%{opacity:1}to{opacity:1;transform:none}}
+  .sc-lab{position:absolute;left:0;right:0;bottom:-34px;text-align:center;font:600 15px "Instrument Sans";color:#fff}
+  .sc-lab span{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+  .legend{display:flex;gap:18px;margin-top:12px;font:400 13px "Instrument Sans";color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:7px}
+  .sc-end{position:absolute;left:680px;right:40px;bottom:44px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;font:400 30px/1 "Instrument Serif";color:#fff;opacity:0;transform:translateY(8px);transition:opacity .7s,transform .7s}
+  .sc-go{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;text-decoration:none;font:600 16px/1 "Instrument Sans";padding:15px 22px;border-radius:12px;transition:background .2s,box-shadow .2s,transform .15s}
+  .sc-go span{transition:transform .2s} .sc-go:hover{background:#c2253b;box-shadow:0 10px 24px -10px rgb(229 86 107/.7)} .sc-go:hover span{transform:translateX(4px)} .sc-go:active{transform:translateY(1px)}
+  .p3.done .sc-go{animation:ring 1.4s ease-out .6s 1}
+  .sc-end em{color:#ff8597} .p3.done .sc-end{opacity:1;transform:none}
+
+  /* ---------- B · the calendar ---------- */
+  .cal{position:absolute;left:112px;top:128px;width:782px;height:376px}
+  .cal-h{position:absolute;left:112px;top:102px;width:782px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;font:600 12px "Instrument Sans";letter-spacing:.08em;text-transform:uppercase;color:#5f7489}
+  .wk{position:absolute;left:40px;width:60px;font:600 12px "Instrument Sans";letter-spacing:.06em;text-transform:uppercase;color:#5f7489;line-height:56px}
+  .cal-bg{position:absolute;width:150px;height:56px;border-radius:10px;background:rgb(255 255 255/.025);box-shadow:inset 0 0 0 1px rgb(255 255 255/.05)}
+  .cell{position:absolute;width:150px;height:56px;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;font:500 14px/1.2 "Instrument Sans";white-space:nowrap;
+    transition:left .8s cubic-bezier(.6,0,.25,1),top .8s cubic-bezier(.6,0,.25,1),opacity .4s,transform .45s cubic-bezier(.34,1.4,.64,1);opacity:0;transform:scale(.85)}
+  .cell small{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;opacity:.7;margin-bottom:3px}
+  .cell.on{opacity:1;transform:none}
+  .cell.w{background:linear-gradient(180deg,#235a92,#1d4a7a);color:#e3efff;box-shadow:inset 0 1px 0 rgb(255 255 255/.08)}
+  .cell.x{background:linear-gradient(180deg,#5e1f2d,#4e1925);color:#ffc2cc;box-shadow:inset 0 0 0 1px rgb(229 86 107/.3)}
+  .cell.x.pulse{animation:pulse .9s ease-in-out 2}
+  @keyframes pulse{50%{box-shadow:inset 0 0 0 2px #e5566b,0 0 24px -4px rgb(229 86 107/.6)}}
+  .cell.x.gone{opacity:0;transform:scale(.4) rotate(-4deg)}
+  .cell.fin{background:#eef3f8;color:var(--navy);box-shadow:0 8px 20px -10px rgb(0 0 0/.6)}
+  .cell.fin small{color:#1e7a47;opacity:1}
+  .cell.fin::after{content:"";position:absolute;right:12px;top:50%;width:16px;height:18px;margin-top:-9px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath d='M2 1v16' stroke='%230f1b27' stroke-width='1.8'/%3E%3Cpath d='M3 2h10l-2.5 3.5L13 9H3z' fill='%23b01e32'/%3E%3C/svg%3E")}
+  .cell.back{color:#8be0b2;box-shadow:inset 0 0 0 1.5px rgb(63 174 116/.5);background:repeating-linear-gradient(135deg,rgb(63 174 116/.1) 0 8px,transparent 8px 16px)}
+  .cell.ghost{background:transparent;color:#ff8597;border:1.5px dashed rgb(255 133 151/.6)}
+  .gap-arrow{position:absolute;height:2px;background:linear-gradient(90deg,#8be0b2,rgb(139 224 178/.2));transform-origin:0 50%;transform:scaleX(0);transition:transform 1s cubic-bezier(.22,1,.36,1)}
+  .gap-arrow.on{transform:scaleX(1)}
+  .tally{position:absolute;left:930px;top:128px;width:236px;display:grid;gap:24px}
+  .tally p{margin:0 0 8px;font:600 15px "Instrument Sans";color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tally p i{flex:none;width:10px;height:10px;border-radius:3px}
+  .tally p span{flex-basis:100%;font-weight:400;font-size:13px;color:var(--muted)}
+  .bar{height:12px;border-radius:6px;background:rgb(255 255 255/.06);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+  .bar.w i{background:#3d7cc2} .bar.x i{background:#c63a52} .bar.g i{background:var(--green)}
+  .tally .msg{font:400 28px/1.15 "Instrument Serif";color:#fff;opacity:0;transform:translateY(8px);transition:opacity .7s,transform .7s} .tally .msg em{color:#8be0b2}
+  .p3.done .tally .msg{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Animation <em>sketches</em></h1>
+  <p class="sub">Round 2. Page 2 is option B, now straight from the white cards to the real logo. Page 3 is idea A, the scale. The calendar is kept at the end for another page. Each one plays when it comes into view; "Play again" restarts it.</p>
+
+  <h2>Page 2, after the eight tools: <em>the Ponderis logo</em></h2>
+  <div class="sk sk--light" id="b"><div class="sk__bar"><div><b>B · The eight tools fold into the logo</b> <span>straight from the white cards: the hand-offs drop, the tools fold to the centre, the real logo builds as on the loading screen</span></div><button class="replay" data-play="b">Play again</button></div>
+    <div class="fit"><div class="st">
+      <div class="p2">
+        <div class="p2-night"></div>
+        <div class="p2-clip"><div class="p2-glow"></div></div>
+        <div class="p2-card" data-r="-1.4" style="left:0px;top:30px;transform:rotate(-1.4deg)"><span class="p2-n">1</span><div><b>Screening tool</b><p>Decisions kept in a separate file.</p></div></div>
+        <div class="p2-card" data-r="1.1" style="left:358px;top:30px;transform:rotate(1.1deg)"><span class="p2-n">2</span><div><b>Spreadsheet</b><p>Numbers retyped from each paper.</p></div></div>
+        <div class="p2-card" data-r="-0.8" style="left:716px;top:30px;transform:rotate(-0.8deg)"><span class="p2-n">3</span><div><b>R scripts</b><p>Code for every change.</p></div></div>
+        <div class="p2-card" data-r="1.3" style="left:1074px;top:30px;transform:rotate(1.3deg)"><span class="p2-n">4</span><div><b>Plot digitizer</b><p>Points clicked one by one.</p></div></div>
+        <div class="p2-card" data-r="-1.1" style="left:0px;top:256px;transform:rotate(-1.1deg)"><span class="p2-n">5</span><div><b>Bias forms</b><p>One form per study.</p></div></div>
+        <div class="p2-card" data-r="0.9" style="left:358px;top:256px;transform:rotate(0.9deg)"><span class="p2-n">6</span><div><b>GRADE in a document</b><p>Tables typed by hand.</p></div></div>
+        <div class="p2-card" data-r="-1.2" style="left:716px;top:256px;transform:rotate(-1.2deg)"><span class="p2-n">7</span><div><b>Paid summary software</b><p>One more license to pay.</p></div></div>
+        <div class="p2-card" data-r="1.0" style="left:1074px;top:256px;transform:rotate(1.0deg)"><span class="p2-n">8</span><div><b>Word processor</b><p>Results typed again.</p></div></div>
+        <span class="p2-ho" style="left:314px;top:105px">export CSV</span>
+        <span class="p2-ho" style="left:672px;top:105px">copy, paste</span>
+        <span class="p2-ho" style="left:1030px;top:105px">export plot</span>
+        <span class="p2-ho" style="left:672px;top:218px">retype</span>
+        <span class="p2-ho" style="left:314px;top:331px">copy</span>
+        <span class="p2-ho" style="left:672px;top:331px">upload</span>
+        <span class="p2-ho" style="left:1030px;top:331px">paste</span>
+        <div class="p2-logo">
+          <svg class="sym" viewBox="-8 -8 96 100" aria-hidden="true">
+            <line class="axis stroke" x1="40" y1="3.5" x2="40" y2="58" stroke-width="2" pathLength="1"/>
+            <circle class="knob ink" cx="40" cy="3.5" r="2.6"/>
+            <g class="beam" style="--i:0"><line class="beam-line stroke" style="--i:0" x1="30" y1="14" x2="50" y2="14" stroke-width="2.4"/><rect class="weight ink" style="--i:0" x="34.5" y="9.5" width="9" height="9"/></g>
+            <g class="beam" style="--i:1"><line class="beam-line stroke" style="--i:1" x1="22" y1="26" x2="58" y2="26" stroke-width="2.4"/><rect class="weight ink" style="--i:1" x="39.5" y="22.5" width="7" height="7"/></g>
+            <g class="beam" style="--i:2"><line class="beam-line stroke" style="--i:2" x1="14" y1="38" x2="66" y2="38" stroke-width="2.4"/><rect class="weight ink" style="--i:2" x="33" y="35" width="6" height="6"/></g>
+            <g class="beam" style="--i:3"><line class="beam-line stroke" style="--i:3" x1="6" y1="50" x2="74" y2="50" stroke-width="2.4"/><rect class="weight ink" style="--i:3" x="43.7" y="47.7" width="4.6" height="4.6"/></g>
+            <ellipse class="shadow" cx="40" cy="88" rx="7" ry="1.2"/>
+            <g class="plumb"><polygon class="r1" points="40,57 31,67 40,79"/><polygon class="r2" points="40,57 49,67 40,79"/></g>
+          </svg>
+          <svg class="wm" viewBox="0 -82 421 86" aria-hidden="true"><path class="ink" style="--i:0" d="M5.7 0V-3.8L11 -4.5Q12.9 -4.7 13.5 -5.7Q14.1 -6.7 14.1 -9.6V-62.1Q14.1 -64.6 13.5 -65.6Q12.9 -66.6 10.8 -66.8L5.7 -67.4V-71.2H32Q37.3 -71.2 41.6 -70.45Q45.9 -69.7 49.25 -68.15Q52.6 -66.6 54.8 -64.2Q57 -61.8 58.1 -58.6Q59.2 -55.4 59.2 -51.2Q59.2 -46.8 57.95 -43.25Q56.7 -39.7 54.4 -37Q52.1 -34.3 48.95 -32.55Q45.8 -30.8 42.05 -29.85Q38.3 -28.9 34.2 -28.9Q31.5 -28.9 29.3 -29.05Q27.1 -29.2 26.2 -29.4V-9.4Q26.2 -6.8 26.9 -5.7Q27.6 -4.6 30 -4.4L36.8 -3.8V0ZM31.5 -33.5Q38.9 -33.5 42.7 -37.85Q46.5 -42.2 46.5 -50.9Q46.5 -56.6 44.85 -60.1Q43.2 -63.6 39.8 -65.2Q36.4 -66.8 31 -66.8H26.2V-33.9Q27 -33.7 28.45 -33.6Q29.9 -33.5 31.5 -33.5Z"/><path class="ink" style="--i:1" d="M89 1.4Q81.3 1.4 75.7 -1.7Q70.1 -4.8 67.05 -10.6Q64 -16.4 64 -24.4Q64 -33.3 67.25 -39.55Q70.5 -45.8 76.45 -49.15Q82.4 -52.5 90.5 -52.5Q97.9 -52.5 103.35 -49.45Q108.8 -46.4 111.85 -40.7Q114.9 -35 114.9 -26.9Q114.9 -18.2 111.7 -11.85Q108.5 -5.5 102.7 -2.05Q96.9 1.4 89 1.4ZM90.5 -3.5Q94.5 -3.5 97.2 -5.75Q99.9 -8 101.25 -12.65Q102.6 -17.3 102.6 -24.5Q102.6 -30.5 101.65 -34.85Q100.7 -39.2 98.9 -42.05Q97.1 -44.9 94.55 -46.35Q92 -47.8 88.8 -47.8Q84.8 -47.8 82 -45.65Q79.2 -43.5 77.7 -39.05Q76.2 -34.6 76.2 -27.4Q76.2 -19.4 77.95 -14.05Q79.7 -8.7 82.9 -6.1Q86.1 -3.5 90.5 -3.5Z"/><path class="ink" style="--i:2" d="M121.6 0V-3.7L126.1 -4.4Q127.7 -4.7 128.2 -5.65Q128.7 -6.6 128.7 -9.2V-40.2Q128.7 -43.7 128.1 -44.9Q127.5 -46.1 125.3 -46.3L120.7 -46.9L121.1 -50.7L137.8 -51.8L138.8 -51.1L139.2 -41.7H139.4Q141.9 -46.9 146.55 -49.7Q151.2 -52.5 156.7 -52.5Q162.1 -52.5 165.7 -50.5Q169.3 -48.5 171.15 -44.65Q173 -40.8 173 -35.2V-8.5Q173 -6.3 173.55 -5.45Q174.1 -4.6 176 -4.3L180.4 -3.7V0H154.7V-3.6L158.6 -4.2Q160.5 -4.5 161.05 -5.35Q161.6 -6.2 161.6 -8.4V-33.6Q161.6 -38.1 160.75 -40.8Q159.9 -43.5 157.9 -44.7Q155.9 -45.9 152.5 -45.9Q148.9 -45.9 146.05 -44.25Q143.2 -42.6 141.65 -39.6Q140.1 -36.6 140.1 -32.5V-8.8Q140.1 -6.6 140.55 -5.65Q141 -4.7 142.5 -4.5L147.3 -3.6V0Z"/><path class="ink" style="--i:3" d="M206.2 1.4Q199.6 1.4 194.95 -1.5Q190.3 -4.4 187.85 -10.1Q185.4 -15.8 185.4 -24Q185.4 -32.8 188.4 -39.2Q191.4 -45.6 196.9 -49.05Q202.4 -52.5 210 -52.5Q213.4 -52.5 216.65 -51.65Q219.9 -50.8 222.2 -49.3V-66Q222.2 -69.3 221.45 -70.35Q220.7 -71.4 217.9 -71.7L213.5 -72.2L213.9 -76.1L232.6 -76.6L233.6 -75.7V-8.7Q233.6 -6.3 234.2 -5.4Q234.8 -4.5 236.8 -4.2L241.4 -3.6V0.1L224 0.9L222.8 -7.5H222.5Q220.7 -4.6 218.3 -2.6Q215.9 -0.6 212.9 0.4Q209.9 1.4 206.2 1.4ZM209.9 -5Q213.6 -5 216.3 -6.65Q219 -8.3 220.6 -11.4Q222.2 -14.5 222.2 -18.8V-43.1Q219.8 -45.1 216.75 -46.15Q213.7 -47.2 210.5 -47.2Q206 -47.2 203.15 -44.95Q200.3 -42.7 198.9 -37.8Q197.5 -32.9 197.5 -25.3Q197.5 -18.4 198.95 -13.9Q200.4 -9.4 203.2 -7.2Q206 -5 209.9 -5Z"/><path class="ink" style="--i:4" d="M270 1.4Q262.5 1.4 257.1 -1.7Q251.7 -4.8 248.8 -10.65Q245.9 -16.5 245.9 -24.6Q245.9 -33.4 249.1 -39.6Q252.3 -45.8 257.95 -49.15Q263.6 -52.5 271.1 -52.5Q276.9 -52.5 281.25 -50.3Q285.6 -48.1 287.95 -43.95Q290.3 -39.8 290.3 -34.3Q290.3 -32.4 290.1 -30.35Q289.9 -28.3 289.4 -26.2H258Q258 -19.8 259.9 -15.5Q261.8 -11.2 265.25 -9.05Q268.7 -6.9 273.3 -6.9Q277.4 -6.9 281.1 -8.35Q284.8 -9.8 288.2 -13L290.9 -10.3Q287.3 -4.6 281.85 -1.6Q276.4 1.4 270 1.4ZM258 -30.6H278.8Q279 -31.7 279.05 -32.9Q279.1 -34.1 279.1 -35.4Q279.1 -42.1 276.85 -45.2Q274.6 -48.3 270.1 -48.3Q266.6 -48.3 264.05 -46.4Q261.5 -44.5 259.95 -40.6Q258.4 -36.7 258 -30.6Z"/><path class="ink" style="--i:5" d="M296.8 0V-3.8L301.3 -4.5Q302.9 -4.7 303.4 -5.7Q303.9 -6.7 303.9 -9.3V-40.1Q303.9 -43.6 303.3 -44.85Q302.7 -46.1 300.5 -46.3L295.9 -46.9L296.3 -50.7L312.8 -51.8L313.8 -51.1L314.4 -41.6H314.7Q317.2 -46.9 321.1 -49.7Q325 -52.5 329.6 -52.5Q334.5 -52.5 337.4 -49.85Q340.3 -47.2 340.3 -42.8Q340.3 -40.3 339.5 -38.45Q338.7 -36.6 337.1 -35.65Q335.5 -34.7 333 -34.7Q329.9 -34.7 328.3 -36Q326.7 -37.3 326.7 -39.4Q326.7 -40.3 327 -41.2Q327.3 -42.1 327.95 -43.35Q328.6 -44.6 329.5 -46.2Q327.2 -47.1 324.7 -46.4Q322.2 -45.7 320.05 -43.65Q317.9 -41.6 316.6 -38.65Q315.3 -35.7 315.3 -32.1V-9.1Q315.3 -6.7 315.75 -5.8Q316.2 -4.9 317.9 -4.7L325.9 -3.7V0Z"/><path class="ink" style="--i:6" d="M343.6 0V-3.8L348.8 -4.5Q350.6 -4.8 351.1 -5.8Q351.6 -6.8 351.6 -9.5V-40Q351.6 -43.6 351 -44.8Q350.4 -46 348.1 -46.2L343.5 -46.8L344 -50.6L362 -51.6L363 -51V-9.1Q363 -6.7 363.6 -5.75Q364.2 -4.8 365.9 -4.6L371.2 -3.7V0Z"/><path class="ink" style="--i:7" d="M378.4 1.4 376.9 -16.4 381.3 -16.7Q382.8 -12 384.95 -9.05Q387.1 -6.1 390 -4.7Q392.9 -3.3 396.3 -3.3Q401 -3.3 403.6 -5.7Q406.2 -8.1 406.2 -12.2Q406.2 -14.8 404.85 -16.4Q403.5 -18 400.85 -19.1Q398.2 -20.2 394.1 -21.3Q390.5 -22.3 387.5 -23.55Q384.5 -24.8 382.3 -26.55Q380.1 -28.3 378.95 -30.85Q377.8 -33.4 377.8 -37Q377.8 -41.7 379.95 -45.15Q382.1 -48.6 386.1 -50.55Q390.1 -52.5 395.5 -52.5Q399.3 -52.5 402.4 -51.4Q405.5 -50.3 407.5 -48.9L408.5 -52.5H412L413.2 -36.1L408.8 -36.5Q407.2 -42.1 403.95 -45.15Q400.7 -48.2 395.8 -48.2Q391.6 -48.2 389.15 -46.25Q386.7 -44.3 386.7 -40.7Q386.7 -38.1 388.05 -36.5Q389.4 -34.9 392.05 -33.8Q394.7 -32.7 398.6 -31.6Q402.4 -30.5 405.45 -29.2Q408.5 -27.9 410.7 -26.1Q412.9 -24.3 414.05 -21.75Q415.2 -19.2 415.2 -15.6Q415.2 -10.4 412.8 -6.6Q410.4 -2.8 406.2 -0.7Q402 1.4 396.4 1.4Q392.4 1.4 389 0.4Q385.6 -0.6 383 -2.5L381.8 1.4Z"/><g class="wm-dot"><polygon class="r1" points="355.95,-77.78 355.95,-59.72 348.91,-68.75"/><polygon class="r2" points="355.95,-77.78 362.99,-68.75 355.95,-59.72"/></g></svg>
+          <p class="p2-tag">Every step of the review, <em>in one place.</em></p>
+          <a class="p2-go" href="workflow.html">See how it works <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <h2>Page 3, why it pays off: <em>money and time lost</em></h2>
+
+  <!-- A · the scale -->
+  <div class="sk p3" id="s"><div class="sk__bar"><div><b>A · The weight of a review</b> <span>a balance, like the logo: every license and every lost hour drops onto today's pan</span></div><button class="replay" data-play="s">Play again</button></div>
+    <div class="fit"><div class="st">
+      <div class="cap">What a review <em>weighs</em><small>Licenses to pay and hours lost between tools.</small>
+        <div class="legend"><span><i class="ic ic--m"><svg viewBox='0 0 16 16'><circle cx='5' cy='8' r='3' fill='none' stroke='currentColor' stroke-width='1.7'/><path d='M8 8h6.5M12.5 8v2.6M14.5 8v2' stroke='currentColor' stroke-width='1.7' fill='none'/></svg></i>a license</span><span><i class="ic ic--t"><svg viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='none' stroke='currentColor' stroke-width='1.7'/><path d='M8 4.6V8l2.4 1.5' stroke='currentColor' stroke-width='1.7' fill='none' stroke-linecap='round'/></svg></i>hours of work</span></div></div>
+      <div class="sw"><button data-ph="0" class="on">A review today</button><button data-ph="1">With Ponderis</button></div>
+      <svg class="sc-svg" aria-hidden="true">
+        <path d="M556 458h88l-26-22h-36z" fill="#1d3044"/><rect x="540" y="458" width="120" height="8" rx="4" fill="#2a3b4d"/>
+        <line x1="600" y1="150" x2="600" y2="438" stroke="#ECEFF2" stroke-width="4"/>
+        <g class="sc-beam"><line x1="270" y1="150" x2="930" y2="150" stroke="#ECEFF2" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="270" cy="150" r="7" fill="#ECEFF2"/><circle cx="930" cy="150" r="7" fill="#ECEFF2"/><circle cx="270" cy="150" r="2.4" fill="#0f1b27"/><circle cx="930" cy="150" r="2.4" fill="#0f1b27"/></g>
+        <g class="sc-plumb"><polygon points="600,162 588,178 600,198" fill="#A8364A"/><polygon points="600,162 612,178 600,198" fill="#E5566B"/></g>
+        <circle cx="600" cy="150" r="9" fill="#ECEFF2"/><circle cx="600" cy="150" r="3" fill="#0f1b27"/>
+      </svg>
+      <div class="sc-pan" data-side="L"><svg viewBox="0 0 300 250"><path d="M150 3L24 222M150 3L276 222" stroke="#8396aa" stroke-width="1.5" fill="none"/><path d="M8 222h284a142 22 0 0 1-284 0z" fill="#ECEFF2"/></svg><div class="sc-stack"></div><div class="sc-lab">A review today<span>separate tools</span></div></div>
+      <div class="sc-pan" data-side="R"><svg viewBox="0 0 300 250"><path d="M150 3L24 222M150 3L276 222" stroke="#8396aa" stroke-width="1.5" fill="none"/><path d="M8 222h284a142 22 0 0 1-284 0z" fill="#ECEFF2"/></svg><div class="sc-stack"></div><div class="sc-lab">With Ponderis<span>one project</span></div></div>
+      <div class="sc-end"><span>The same review, <em>a lighter load.</em></span><a class="sc-go" href="pays-off.html">See what it saves <span aria-hidden="true">→</span></a></div>
+    </div></div>
+  </div>
+
+  <h2>Saved for another page: <em>the calendar</em></h2>
+  <p class="sub">Not for page 3. Kept here to use somewhere else on the site.</p>
+  <!-- B · the calendar -->
+  <div class="sk p3" id="k"><div class="sk__bar"><div><b>Saved · Where the weeks go</b> <span>the review's calendar fills up; the red days are work between tools, they disappear and the finish moves forward</span></div><button class="replay" data-play="k">Play again</button></div>
+    <div class="fit"><div class="st">
+      <div class="cap">Where the <em>weeks</em> go<small>Each block is a working day. Illustrative.</small></div>
+      <div class="sw"><button data-ph="0" class="on">A review today</button><button data-ph="1">With Ponderis</button></div>
+      <div class="cal-h"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+      <div class="cal"></div>
+      <div class="tally">
+        <div><p><i style="background:#3d7cc2"></i>Review work <span>screening, data, analysis, writing</span></p><div class="bar w"><i></i></div></div>
+        <div><p><i style="background:#c63a52"></i>Between tools <span>exports, retyping, code</span></p><div class="bar x"><i></i></div></div>
+        <div><p><i style="background:#3fae74"></i>Time back <span>for the review itself</span></p><div class="bar g"><i></i></div></div>
+        <div class="msg">The same review, <em>finished weeks sooner.</em></div>
+      </div>
+    </div></div>
+  </div>
+
+  <p class="note">Sketches for choosing an idea: the timing and shapes are close to final; the chosen one gets built into the site.</p>
+</div>
+
+<script>
+(function () {
+  var timers = {};
+  function later(id, ms, f) { (timers[id] = timers[id] || []).push(setTimeout(f, ms)); }
+  function stop(id) { (timers[id] || []).forEach(clearTimeout); timers[id] = []; }
+  function reflow(el) { void el.offsetWidth; }
+
+  /* every stage keeps its design size and scales to the width */
+  function fitAll() { document.querySelectorAll(".fit").forEach(function (f) { var st = f.firstElementChild; f.style.setProperty("--s", f.clientWidth / parseFloat(getComputedStyle(st).width)); st.style.setProperty("--s", f.clientWidth / parseFloat(getComputedStyle(st).width)); }); }
+  addEventListener("resize", fitAll); fitAll();
+
+  function setPhase(el, ph) { el.querySelectorAll(".sw button").forEach(function (b) { b.classList.toggle("on", +b.dataset.ph === ph); }); }
+
+  /* ---------- page 2 · B ---------- */
+  function playB(el) {
+    stop("b");
+    var cards = el.querySelectorAll(".p2-card"), hos = el.querySelectorAll(".p2-ho");
+    el.classList.remove("go1", "go2", "go3", "go4");
+    cards.forEach(function (c) { c.style.transition = "none"; c.style.transitionDelay = ""; c.style.transform = "rotate(" + c.dataset.r + "deg)"; c.classList.remove("in"); });
+    hos.forEach(function (h) { h.classList.remove("in"); });
+    reflow(el);
+    cards.forEach(function (c) { c.style.transition = ""; });
+    // the eight tools are dealt as on page 2, each hand-off just after its tool
+    cards.forEach(function (c, i) {
+      later("b", 300 + i * 420, function () { c.classList.add("in"); });
+      if (hos[i]) later("b", 300 + i * 420 + 260, function () { hos[i].classList.add("in"); });
+    });
+    var dealt = 300 + cards.length * 420 + 1600;
+    later("b", dealt, function () { el.classList.add("go1"); });
+    later("b", dealt + 250, function () {
+      // each card folds to the centre of the symbol; the outer ones leave first
+      cards.forEach(function (c) {
+        var cx = c.offsetLeft + 135, cy = c.offsetTop + 75, dx = 672 - cx, dy = 110 - cy, d = Math.hypot(dx, dy);
+        c.style.transitionDelay = (Math.max(0, 640 - d) * .3) + "ms";
+        c.style.transform = "translate(" + dx + "px," + dy + "px) rotate(0deg) scale(.06)";
+      });
+    });
+    later("b", dealt + 1000, function () { el.classList.add("go2"); });
+    later("b", dealt + 3500, function () { el.classList.add("go3"); });
+    later("b", dealt + 4000, function () { el.classList.add("go4"); });
+  }
+
+  /* ---------- page 3 · A · the scale ---------- */
+  var KEY = "<svg viewBox='0 0 16 16'><circle cx='5' cy='8' r='3' fill='none' stroke='currentColor' stroke-width='1.7'/><path d='M8 8h6.5M12.5 8v2.6M14.5 8v2' stroke='currentColor' stroke-width='1.7' fill='none'/></svg>", CLOCK = "<svg viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='none' stroke='currentColor' stroke-width='1.7'/><path d='M8 4.6V8l2.4 1.5' stroke='currentColor' stroke-width='1.7' fill='none' stroke-linecap='round'/></svg>";
+  var sc = { th: 0, v: 0, target: 0, raf: 0 };
+  var TODAY = [["Screening software", "m", "license"], ["Learning R", "t", "weeks"], ["Retyping each table", "t", "hours"], ["Plot digitizer", "m", "license"],
+               ["Exports and pastes", "t", "hours"], ["Evidence summaries", "m", "license"], ["Rechecking numbers", "t", "hours"]];
+  function scLoop(el) {
+    var L = el.querySelector('[data-side="L"]'), R = el.querySelector('[data-side="R"]'), beam = el.querySelector(".sc-beam"), plumb = el.querySelector(".sc-plumb");
+    function step() {
+      sc.v += (sc.target - sc.th) * .04; sc.v *= .87; sc.th += sc.v;
+      var a = sc.th * Math.PI / 180, ex = 330 * Math.cos(a), ey = 330 * Math.sin(a);
+      beam.setAttribute("transform", "rotate(" + sc.th + " 600 150)");
+      plumb.setAttribute("transform", "rotate(" + (-sc.v * 6) + " 600 160)");
+      L.style.left = (600 - ex - 150) + "px"; L.style.top = (150 - ey) + "px";
+      R.style.left = (600 + ex - 150) + "px"; R.style.top = (150 + ey) + "px";
+      sc.raf = requestAnimationFrame(step);
+    }
+    cancelAnimationFrame(sc.raf); step();
+  }
+  function scAdd(el, side, html, cls) {
+    var w = document.createElement("div"); w.className = "sc-w" + (cls ? " " + cls : ""); w.innerHTML = html;
+    el.querySelector('[data-side="' + side + '"] .sc-stack').appendChild(w);
+  }
+  function thud(el, side) { var p = el.querySelector('[data-side="' + side + '"]'); p.classList.remove("thud"); reflow(p); p.classList.add("thud"); }
+  function playS(el, ph) {
+    stop("s"); el.classList.remove("done"); setPhase(el, 0);
+    el.querySelectorAll(".sc-stack").forEach(function (s) { s.innerHTML = ""; });
+    sc.target = 0; sc.th = 0; sc.v = 0; scLoop(el);
+    var n = 0, t0 = ph ? 0 : 600, gap = ph ? 0 : 800;
+    TODAY.forEach(function (it, i) {
+      later("s", t0 + i * gap, function () {
+        scAdd(el, "L", "<i class='ic ic--" + it[1] + "'>" + (it[1] === "m" ? KEY : CLOCK) + "</i><span class='tx'>" + it[0] + "</span><span class='chip chip--" + it[1] + "'>" + it[2] + "</span>");
+        later("s", 400, function () { n++; sc.target = -Math.min(9.5, n * 1.4); sc.v -= .35; thud(el, "L"); });
+      });
+    });
+    var t1 = t0 + TODAY.length * gap + (ph ? 400 : 1400);
+    later("s", t1, function () {
+      setPhase(el, 1);
+      scAdd(el, "R", "<img src='symbol-light.svg' alt=''><span>One Ponderis project</span><span class='chip'>all included</span>", "big");
+      later("s", 400, function () { sc.target = -Math.min(9.5, n * 1.4) + 1.2; sc.v += .5; thud(el, "R"); });
+    });
+    later("s", t1 + 1500, function () { el.classList.add("done"); });
+  }
+
+  /* ---------- page 3 · B · the calendar ---------- */
+  var DAYS = [["w", "Screening"], ["w", "Screening"], ["x", "Export CSV"], ["x", "Retype counts"], ["w", "Data"],
+              ["x", "Retype tables"], ["w", "Data"], ["x", "Learn R syntax"], ["x", "Learn R plots"], ["x", "Fix code errors"],
+              ["w", "Analysis"], ["x", "Digitize curves"], ["x", "Export plots"], ["w", "Risk of bias"], ["w", "Risk of bias"],
+              ["x", "Redraw figure"], ["w", "GRADE"], ["x", "Retype GRADE"], ["x", "License wait"], ["w", "Evidence"],
+              ["w", "Writing"], ["x", "Recheck numbers"], ["w", "Writing"], ["x", "Paste results"], ["w", "Writing"],
+              ["x", "Reformat figures"], ["x", "Recheck numbers"], ["f", "Submitted"]];
+  function cpos(i) { return { x: (i % 5) * 158, y: Math.floor(i / 5) * 64 }; }
+  function playK(el, ph) {
+    stop("k"); el.classList.remove("done"); setPhase(el, 0);
+    var cal = el.querySelector(".cal"), st = el.querySelector(".st"); cal.innerHTML = "";
+    st.querySelectorAll(".wk").forEach(function (w) { w.remove(); });
+    for (var r = 0; r < 6; r++) { var wk = document.createElement("div"); wk.className = "wk"; wk.textContent = "Week " + (r + 1); wk.style.top = (128 + r * 64) + "px"; st.appendChild(wk); }
+    for (var g = 0; g < 30; g++) { var b = document.createElement("div"); b.className = "cal-bg"; var p = cpos(g); b.style.left = p.x + "px"; b.style.top = p.y + "px"; cal.appendChild(b); }
+    var bars = el.querySelectorAll(".bar i"); bars.forEach(function (b) { b.style.width = 0; });
+    var cells = DAYS.map(function (d, i) {
+      var c = document.createElement("div"); c.className = "cell " + (d[0] === "f" ? "w fin" : d[0]); var p = cpos(i);
+      c.innerHTML = "<small>" + (d[0] === "x" ? "between tools" : d[0] === "f" ? "finish" : "review") + "</small>" + d[1];
+      c.style.left = p.x + "px"; c.style.top = p.y + "px"; cal.appendChild(c); return c;
+    });
+    var nw = 0, nx = 0, step = ph ? 0 : 140, t0 = ph ? 0 : 600;
+    cells.forEach(function (c, i) {
+      later("k", t0 + i * step, function () {
+        c.classList.add("on"); if (DAYS[i][0] === "x") nx++; else nw++;
+        bars[0].style.width = (nw / 28 * 100) + "%"; bars[1].style.width = (nx / 28 * 100) + "%";
+      });
+    });
+    var t1 = t0 + cells.length * step + 500;
+    later("k", t1, function () { cells.forEach(function (c, i) { if (DAYS[i][0] === "x") c.classList.add("pulse"); }); });
+    var t2 = t1 + (ph ? 0 : 2200);
+    later("k", t2, function () {
+      setPhase(el, 1);
+      cells.forEach(function (c, i) { if (DAYS[i][0] === "x") { c.classList.remove("pulse"); c.classList.add("gone"); } });
+      bars[1].style.width = 0;
+    });
+    later("k", t2 + 550, function () {
+      // the review days close ranks; the finish moves forward and leaves its old place behind
+      var k = 0;
+      cells.forEach(function (c, i) { if (DAYS[i][0] !== "x") { var p = cpos(k++); c.style.left = p.x + "px"; c.style.top = p.y + "px"; } });
+      var last = k, old = cpos(27), gh = document.createElement("div");
+      gh.className = "cell ghost"; gh.innerHTML = "<small>before</small>Submitted"; gh.style.left = old.x + "px"; gh.style.top = old.y + "px"; cal.appendChild(gh);
+      later("k", 900, function () {
+        gh.classList.add("on");
+        for (var j = last; j < 27; j++) (function (j) {
+          var b = document.createElement("div"); b.className = "cell back"; var p = cpos(j); b.style.left = p.x + "px"; b.style.top = p.y + "px";
+          b.innerHTML = "<small>free</small>Time back"; cal.appendChild(b);
+          later("k", 200 + (j - last) * 70, function () { b.classList.add("on"); bars[2].style.width = ((j - last + 1) / 28 * 100) + "%"; });
+        })(j);
+        later("k", 200 + (27 - last) * 70 + 400, function () { el.classList.add("done"); });
+      });
+    });
+  }
+
+  var plays = { b: playB, s: playS, k: playK };
+  document.querySelectorAll("[data-play]").forEach(function (b) { b.addEventListener("click", function () { plays[b.dataset.play](document.getElementById(b.dataset.play)); }); });
+  document.querySelectorAll(".p3 .sw button").forEach(function (b) {
+    b.addEventListener("click", function () { var el = b.closest(".sk"); plays[el.id](el, +b.dataset.ph); });
+  });
+  var seen = {};
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !seen[e.target.id]) { seen[e.target.id] = 1; plays[e.target.id](e.target); } }); }, { threshold: .35 });
+  ["b", "s", "k"].forEach(function (id) { io.observe(document.getElementById(id)); });
+})();
+</script>
+</body>
+</html>

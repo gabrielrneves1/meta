@@ -79,8 +79,14 @@
       ctx.beginPath(); ctx.arc(p.px * z, p.py * z, 3.2, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     });
     var n = $('dig_npts'); if (n) n.textContent = S.pts.length;
-    var cs = $('dig_calstate');
-    if (cs) cs.textContent = ['x1', 'x2', 'y1', 'y2'].map(function (k) { return (c[k] ? '✓ ' : '• ') + k.toUpperCase(); }).join('   ');
+    var cs = $('dig_calstate'), nset = ['x1', 'x2', 'y1', 'y2'].filter(function (k) { return c[k]; }).length;
+    if (cs) cs.textContent = nset + ' of 4 points set.';
+    // the four calibration rows: a check when set, and the first one still to do gets the strong button
+    var firstTodo = ['x1', 'x2', 'y1', 'y2'].filter(function (k) { return !c[k]; })[0];
+    ['x1', 'x2', 'y1', 'y2'].forEach(function (k, i) {
+      var n = document.querySelector('.dg-n[data-cal="' + k + '"]'); if (n) { n.classList.toggle('done', !!c[k]); n.textContent = c[k] ? '\u2713' : String(i + 1); }
+      var b = document.querySelector('[data-cal-btn="' + k + '"]'); if (b) { b.classList.toggle('dg-next', k === firstTodo); }
+    });
   }
 
   function fit() {
@@ -132,7 +138,7 @@
       if (isLog(k.charAt(0)) && v <= 0) { status('A logarithmic axis needs a value above zero.', 'err'); return; }
       S.cal[k] = { px: p.px, py: p.py, val: v };
       setMode('none'); draw();
-      status(calibrated() ? 'Axes calibrated. Next: trace the curve (step 3).' : 'Point ' + k.toUpperCase() + ' set.', 'ok');
+      status(calibrated() ? 'Axes calibrated. Next: trace the curve (Trace tab).' : 'Point ' + k.toUpperCase() + ' set.', 'ok');
     } else if (m === 'add') {
       if (!calibrated()) { status('Calibrate the four axis points first (step 2).', 'err'); return; }
       S.pts.push({ px: p.px, py: p.py }); draw();
@@ -143,7 +149,7 @@
     } else if (m === 'pick') {
       S.color = bestColor(p.px, p.py); S.startY = p.py; S.startX = p.px;
       var sw = $('dig_swatch'); sw.style.background = 'rgb(' + S.color.map(Math.round).join(',') + ')';
-      setMode('none'); status('Colour picked. Press "Trace by colour".', 'ok');
+      setMode('none'); status('Color picked. Press "Trace by color".', 'ok');
     } else if (m === 'box') {
       if (!S.boxFirst) { S.boxFirst = p; status('Now click the opposite corner of the plot area.'); }
       else {
@@ -183,7 +189,7 @@
     });
     if (canvas) canvas.style.cursor = m === 'none' ? 'default' : 'crosshair';
     var hints = { 'add': 'Click along the curve. Use Undo or Erase to fix mistakes.', 'erase': 'Click a point to remove it.',
-                  'pick': 'Click on the curve line to pick its colour.', 'box': 'Click one corner of the plot area, then the opposite corner.' };
+                  'pick': 'Click on the curve line to pick its color.', 'box': 'Click one corner of the plot area, then the opposite corner.' };
     if (hints[m]) status(hints[m]);
     else if (m.indexOf('cal-') === 0) status('Click the tick for ' + m.substr(4).toUpperCase() + ' on the figure.');
   }
@@ -220,7 +226,7 @@
   function trace() {
     if (!S.img) { status('Load an image first.', 'err'); return; }
     if (!calibrated()) { status('Calibrate the four axis points first (step 2).', 'err'); return; }
-    if (!S.color) { status('Press "Pick colour", then click on the curve line.', 'err'); return; }
+    if (!S.color) { status('Press "Pick color", then click on the curve line.', 'err'); return; }
     var tol = num('dig_tol'); if (isNaN(tol)) tol = 60;
     var d = S.imgData, W = d.width, H = d.height, c = S.cal;
     var xa = S.box ? S.box.x0 : Math.min(c.x1.px, c.x2.px), xb = S.box ? S.box.x1 : Math.max(c.x1.px, c.x2.px);
@@ -254,8 +260,43 @@
     for (var x4 = xa; x4 <= xb0; x4++) if (ac2[x4]) { axisCol[Math.max(xa, x4 - 1)] = true; axisCol[Math.min(xb0, x4 + 1)] = true; }
     var useMask = $('dig_mask') && $('dig_mask').checked && S.masks && S.masks.length, mhw = num('dig_maskw'); if (isNaN(mhw) || mhw < 0) mhw = 4;
     // where the curve begins: its top (survival curves start at the top of the scale), its bottom (cumulative incidence), or where you clicked
-    var sm = $('dig_start') ? $('dig_start').value : 'top', topRow = Math.min(c.y1.py, c.y2.py), botRow = Math.max(c.y1.py, c.y2.py);
+    // "auto" (the default) follows the type of figure: a falling curve (survival) begins at the top, a rising one (cumulative incidence) at the bottom
+    var smSel = $('dig_start') ? $('dig_start').value : 'auto', ctp = $('dig_ctype') ? $('dig_ctype').value : 'survival';
+    var sm = smSel === 'auto' ? (ctp === 'cumulative' ? 'bottom' : 'top') : smSel, topRow = Math.min(c.y1.py, c.y2.py), botRow = Math.max(c.y1.py, c.y2.py);
     var startPt = sm === 'click' && S.startY !== undefined ? { px: S.startX, py: S.startY } : { px: xa, py: sm === 'bottom' ? botRow : topRow };
+
+    // The legend sample, the printed percentages and other text can have exactly the colour of the curve. The curve is one long connected line:
+    // when such a line exists (it is at least a third of the plot wide), only the long pieces of the colour are kept, and the tracing begins at
+    // the left end of that line instead of at a corner of the plot. (Dashed curves have no long piece: nothing is dropped for them.)
+    var keep = null, RW = xbEnd - xa + 1, RH = yb - ya + 1, longPart = false;
+    if (!useMask && RW > 40 && RH > 20) {
+      var M = new Uint8Array(RW * RH), id = new Int32Array(RW * RH), any = false;
+      for (var cx = 0; cx < RW; cx++) { var gx = xa + cx; if (axisCol[gx]) continue;
+        for (var cy = 0; cy < RH; cy++) { var gy = ya + cy; if (axisRow[gy]) continue; if (match(gx, gy)) { M[cy * RW + cx] = 1; any = true; } } }
+      if (any) {
+        var comps = [], stack = new Int32Array(RW * RH), nid = 0;
+        for (var q0 = 0; q0 < RW * RH; q0++) {
+          if (!M[q0] || id[q0]) continue;
+          nid++; var sp = 0, mnx = RW, mxx = 0, cnt = 0; stack[sp++] = q0; id[q0] = nid;
+          while (sp) {
+            var q = stack[--sp], qx = q % RW, qy = (q - qx) / RW; cnt++; if (qx < mnx) mnx = qx; if (qx > mxx) mxx = qx;
+            for (var ddy = -1; ddy <= 1; ddy++) for (var ddx = -1; ddx <= 1; ddx++) {
+              var nx = qx + ddx, ny = qy + ddy; if (nx < 0 || ny < 0 || nx >= RW || ny >= RH) continue;
+              var nq = ny * RW + nx; if (M[nq] && !id[nq]) { id[nq] = nid; stack[sp++] = nq; }
+            }
+          }
+          comps[nid] = { w: mxx - mnx + 1, n: cnt };
+        }
+        var Lw = 0; comps.forEach(function (cp) { if (cp && cp.w > Lw) Lw = cp.w; });
+        if (Lw >= 0.35 * RW) {
+          longPart = true; keep = new Uint8Array(RW * RH);
+          var minKx = RW, sy = 0, sn = 0;
+          for (var q1 = 0; q1 < RW * RH; q1++) if (id[q1] && comps[id[q1]].w >= Math.max(0.2 * Lw, 12)) { keep[q1] = 1; var kx = q1 % RW; if (kx < minKx) minKx = kx; }
+          for (var q2 = 0; q2 < RW * RH; q2++) if (keep[q2]) { var kx2 = q2 % RW; if (kx2 <= minKx + 2) { sy += (q2 - kx2) / RW; sn++; } }
+          if (sn && sm !== 'click') startPt = { px: xa + minKx, py: ya + sy / sn };
+        }
+      }
+    }
 
     // pass 1: the runs of matching pixels in every column, with the saved curves' pixels (and the plot frame) left out
     var cols = [];
@@ -267,7 +308,7 @@
       for (var y = ya; y <= yb; y++) {
         if (axisRow[y]) continue;
         if (info.some(function (v) { return y >= v.a && y <= v.b; })) continue;
-        if (match(x, y)) { if (cur && y === cur.b + 1) cur.b = y; else { cur = { a: y, b: y }; runs.push(cur); } }
+        if (match(x, y) && (!keep || keep[(y - ya) * RW + (x - xa)])) { if (cur && y === cur.b + 1) cur.b = y; else { cur = { a: y, b: y }; runs.push(cur); } }
       }
       // a run that touches the masked band is a curve that is partly hidden behind the saved one
       runs.forEach(function (r) { r.cut = info.some(function (v) { return r.a === v.b + 1; }) ? 'top' : (info.some(function (v) { return r.b === v.a - 1; }) ? 'bottom' : null); });
@@ -331,19 +372,104 @@
       xx += steep ? 1 : step;
     }
     nFilled = out.filter(function (q) { return q.filled; }).length;
-    if (out.length < 5) { status('Too few pixels matched this colour. Pick the colour again on a thicker part of the line, or raise the tolerance.', 'err'); return; }
+    if (out.length < 5) { status('Too few pixels matched this color. Pick the color again on a thicker part of the line, or raise the tolerance.', 'err'); return; }
     // a survival curve never goes up (a cumulative incidence never goes down): where the trace jitters against that, hold the previous value
     if (sm === 'top' || sm === 'bottom') for (var k = 1; k < out.length; k++) { if (sm === 'top' && out[k].py < out[k - 1].py) out[k].py = out[k - 1].py; if (sm === 'bottom' && out[k].py > out[k - 1].py) out[k].py = out[k - 1].py; }
     S.pts = out; draw();
+    var cover = (out[out.length - 1].px - out[0].px) / Math.max(1, Math.abs(c.x2.px - c.x1.px));
+    var warn = cover < 0.5 ? ' Only part of the width was followed: the color may also be in the legend or the text. Draw a box around the plot area (More options), raise the tolerance, or pick the color again on the curve.' : '';
     status(out.length + ' points traced' + (nFilled ? ' (' + nFilled + ' in orange: the curve is hidden there, behind a saved curve or between dashes, so its position was estimated)' : '') +
-      '. Check them on the figure; use Erase for stray points (legend, censor marks), then Save this curve.', 'ok');
+      '. Check them on the figure; use Erase for stray points (legend, censor marks), then Save this curve.' +
+      (longPart ? '' : ' (No long continuous line of this color was found, so it was followed as a dashed or broken curve.)') +
+      (warn || (useMask ? '' : ' Another curve of the same color (for example a dashed one)? Save this one, then press "Same color: next curve".')), warn ? 'err' : 'ok');
+  }
+
+
+  // ---- guided tracing: click a few points along the curve, the app snaps them to the line of the picked colour ---------
+  // The search stays inside a narrow corridor around the clicked points, so curves that touch or cross, a curve of the same colour next to it,
+  // the legend and the text cannot pull the trace away. Gaps of a dashed line are filled between the pieces that were found.
+  function snap() {
+    if (!S.img) { status('Load an image first.', 'err'); return; }
+    if (!calibrated()) { status('Calibrate the four axis points first (Axes tab).', 'err'); return; }
+    var g = S.pts.filter(function (p) { return !p.filled; }).slice().sort(function (a, b) { return a.px - b.px; });
+    if (g.length < 2) { status('Click at least 3 points along the curve first (Add points), more where it bends. Then press "Snap to the line".', 'err'); return; }
+    var d = S.imgData, W = d.width, H = d.height, c = S.cal;
+    if (!S.color) { S.color = bestColor(g[0].px, g[0].py); var sw = $('dig_swatch'); if (sw) sw.style.background = 'rgb(' + S.color.map(Math.round).join(',') + ')'; }
+    var tol = num('dig_tol'); if (isNaN(tol)) tol = 60;
+    var tr = S.color[0], tg = S.color[1], tb = S.color[2];
+    function dist(x, y) { var i = (y * W + x) * 4, dr = d.data[i] - tr, dg = d.data[i + 1] - tg, db = d.data[i + 2] - tb; return Math.sqrt(dr * dr + dg * dg + db * db); }
+    var plotH = Math.abs(c.y2.py - c.y1.py), hw = Math.max(8, Math.round(plotH * 0.035));   // half width of the corridor, in pixels
+    var step = Math.max(1, Math.round(num('dig_step') || 3));
+    var x0 = Math.max(0, Math.round(g[0].px)), x1 = Math.min(W - 1, Math.round(g[g.length - 1].px));
+    function guideY(x) { var i = 0; while (i < g.length - 2 && g[i + 1].px < x) i++; var a = g[i], b = g[i + 1], t = (x - a.px) / ((b.px - a.px) || 1); t = Math.max(0, Math.min(1, t)); return a.py + (b.py - a.py) * t; }
+    // the frame of the plot (axes, box lines) has the colour of a black curve too: leave those rows and columns out
+    var fxa = Math.max(0, Math.floor(Math.min(c.x1.px, c.x2.px))), fxb = Math.min(W - 1, Math.ceil(Math.max(c.x1.px, c.x2.px)));
+    var fya = Math.max(0, Math.floor(Math.min(c.y1.py, c.y2.py) - 3)), fyb = Math.min(H - 1, Math.ceil(Math.max(c.y1.py, c.y2.py) + 3));
+    var tolF = tol * 1.5 + 10, rowHit = {}, colHit = {}, nC = fxb - fxa + 1, nR = fyb - fya + 1;
+    for (var yy = fya; yy <= fyb; yy++) for (var xx = fxa; xx <= fxb; xx++) if (dist(xx, yy) <= tolF) { rowHit[yy] = (rowHit[yy] || 0) + 1; colHit[xx] = (colHit[xx] || 0) + 1; }
+    var axR = {}, axC = {};
+    for (var ry in rowHit) if (nC > 20 && rowHit[ry] >= 0.7 * nC) { ry = +ry; axR[ry - 1] = axR[ry] = axR[ry + 1] = true; }
+    for (var cx in colHit) if (nR > 20 && colHit[cx] >= 0.7 * nR) { cx = +cx; axC[cx - 1] = axC[cx] = axC[cx + 1] = true; }
+    // curves already saved in the same colour: a small penalty for a line lying on one of them (the guide still wins if you clicked there)
+    var useMask = $('dig_mask') && $('dig_mask').checked && S.masks && S.masks.length, mhw = num('dig_maskw'); if (isNaN(mhw) || mhw < 0) mhw = 4;
+    function onMask(x, y) { if (!useMask) return false; for (var m = 0; m < S.masks.length; m++) { var mi = maskInfo(S.masks[m], x); if (mi && y >= mi.lo - mhw && y <= mi.hi + mhw) return true; } return false; }
+    // runs of the colour in each column of the corridor
+    var cols = [], th = [];
+    for (var x = x0; x <= x1; x += step) {
+      var ref = guideY(x), ya = Math.max(0, Math.floor(ref - hw)), yb = Math.min(H - 1, Math.ceil(ref + hw)), runs = [], cur = null;
+      if (!axC[x]) for (var y = ya; y <= yb; y++) { if (!axR[y] && dist(x, y) <= tol) { if (cur && y === cur.b + 1) cur.b = y; else { cur = { a: y, b: y }; runs.push(cur); } } }
+      cols.push({ px: x, ref: ref, runs: runs });
+      runs.forEach(function (r) { if (r.b - r.a + 1 <= 2.5 * hw) th.push(r.b - r.a + 1); });
+    }
+    var T = Math.max(1, median(th.length ? th : [1]));   // thickness of the line, so that a blob of two merged lines is not read as one
+    // each column offers the lines found (the point of each run nearest to the guide) and, always, "nothing here" at the guide
+    var MISS = 0.9, KS = 2.2, n = cols.length;
+    cols.forEach(function (co) {
+      co.cand = co.runs.map(function (r) {
+        var lo = r.a + T / 2, hi = r.b - T / 2, y = lo > hi ? (r.a + r.b) / 2 : Math.max(lo, Math.min(hi, co.ref));
+        return { y: y, cost: Math.abs(y - co.ref) / hw + (onMask(co.px, Math.round(y)) ? 0.7 : 0), real: true };
+      });
+      co.cand.push({ y: co.ref, cost: MISS, real: false });
+    });
+    // the best path through the columns (Viterbi): near the guide, and no jumps between neighbouring columns beyond what the guide itself does
+    var best = [];
+    for (var i = 0; i < n; i++) {
+      var co = cols[i]; best[i] = [];
+      co.cand.forEach(function (cd, j) {
+        var dev = cd.y - co.ref, tot = cd.cost, from = -1;
+        if (i > 0) {
+          var pv = cols[i - 1], bt = 1e9;
+          pv.cand.forEach(function (pc, k) { var tc = best[i - 1][k].tot + KS * Math.abs(dev - (pc.y - pv.ref)) / hw; if (tc < bt) { bt = tc; from = k; } });
+          tot += bt;
+        }
+        best[i][j] = { tot: tot, from: from };
+      });
+    }
+    var j2 = 0, bt2 = 1e9; best[n - 1].forEach(function (b, j) { if (b.tot < bt2) { bt2 = b.tot; j2 = j; } });
+    var res = new Array(n);
+    for (var i2 = n - 1; i2 >= 0; i2--) { var cd2 = cols[i2].cand[j2]; res[i2] = { px: cols[i2].px, py: cd2.real ? Math.round(cd2.y) : null }; j2 = best[i2][j2].from; }
+    var found = res.filter(function (q) { return q.py !== null; });
+    if (found.length < 3) { status('The color was not found near the points you clicked. Click exactly on the line, or pick the color on the curve again, or raise the tolerance (More options).', 'err'); return; }
+    var out = [], nf = 0;
+    for (var i3 = 0; i3 < res.length; i3++) {
+      var q = res[i3];
+      if (q.py !== null) { out.push({ px: q.px, py: q.py }); continue; }
+      var l = null, r2 = null; for (var a = i3 - 1; a >= 0; a--) if (res[a].py !== null) { l = res[a]; break; } for (var b2 = i3 + 1; b2 < res.length; b2++) if (res[b2].py !== null) { r2 = res[b2]; break; }
+      var py = l && r2 ? l.py + (r2.py - l.py) * (q.px - l.px) / ((r2.px - l.px) || 1) : (l ? l.py : r2.py);
+      out.push({ px: q.px, py: Math.round(py), filled: true }); nf++;
+    }
+    var sm2 = ($('dig_start') ? $('dig_start').value : 'auto'), ct2 = $('dig_ctype') ? $('dig_ctype').value : 'survival';
+    var mono = sm2 === 'auto' ? (ct2 === 'cumulative' ? 'bottom' : 'top') : sm2;
+    if (mono === 'top' || mono === 'bottom') for (var k = 1; k < out.length; k++) { if (mono === 'top' && out[k].py < out[k - 1].py) out[k].py = out[k - 1].py; if (mono === 'bottom' && out[k].py > out[k - 1].py) out[k].py = out[k - 1].py; }
+    S.pts = out; draw();
+    status(out.length + ' points snapped to the line' + (nf ? ' (' + nf + ' in orange: no line of this color there, for example between dashes, so they were filled in)' : '') + '. Check them, then Save this curve. Not on the curve somewhere? Add a click there and snap again.', 'ok');
   }
 
   // ---- saving ------------------------------------------------------------------------------
   function save() {
     if (!calibrated()) { status('Calibrate the axes first.', 'err'); return; }
     var study = $('dig_study').value.trim(), arm = $('dig_arm').value.trim();
-    if (!study || !arm) { status('Type the study name and the arm name (step 1).', 'err'); return; }
+    if (!study || !arm) { status(!study ? 'Pick the figure to trace in the Figure tab first: the study name comes from there.' : 'Type the arm name in the Trace tab.', 'err'); return; }
     if (S.pts.length < 5) { status('At least 5 points are needed; 20 or more is better.', 'err'); return; }
     var pts = S.pts.map(function (p) { return toData(p.px, p.py); }).filter(function (p) { return isLog('x') || p.x >= -1e-9; }).sort(function (a, b) { return a.x - b.x; });   // no time before 0
     var ymax = Math.max(Math.abs(S.cal.y1.val), Math.abs(S.cal.y2.val));
@@ -352,7 +478,7 @@
                 hr: fv('dig_hr'), hrlo: fv('dig_hrlo'), hrhi: fv('dig_hrhi') };
     if (window.Shiny && Shiny.setInputValue) {
       Shiny.setInputValue('dig_save', {
-        study: study, arm: arm, ymax: ymax, nonce: Math.random(), det: det,
+        study: study, arm: arm, outcome: ($('dig_outcome_t') || {}).value || '', role: S.role || '', ymax: ymax, nonce: Math.random(), det: det,
         time: pts.map(function (p) { return Math.round(p.x * 1000) / 1000; }),
         surv: pts.map(function (p) { return Math.round(p.y * 10000) / 10000; })
       }, { priority: 'event' });
@@ -365,6 +491,29 @@
       'Trace the next arm (change the arm name and the details) or load the next figure.', pts.length < 30 ? '' : 'ok');
   }
 
+  // ---- study (locked, comes from Data collection) and arm name (Trace tab)
+  function other() { window.digSetStudy(''); window.digSetArm(''); window.digSetOutcome(''); window.digSetRole(''); if (window.Shiny && Shiny.setInputValue) Shiny.setInputValue('dig_other', Math.random(), { priority: 'event' }); }
+  window.digSetStudy = function (v) {
+    ['dig_study', 'dig_study_t'].forEach(function (id) { var e = $(id); if (e) { e.value = v == null ? '' : v; } });
+  };
+  window.digSetOutcome = function (v) { var e = $('dig_outcome_t'); if (e) e.value = v == null ? '' : v; };
+  window.digSetRole = function (v) { S.role = v || ''; syncRole(); };
+  function syncRole() { document.querySelectorAll('#dig_role [data-dig-role]').forEach(function (b) { b.classList.toggle('active', (b.getAttribute('data-dig-role') || '') === (S.role || '')); }); }
+  setInterval(syncRole, 400);
+  window.digSetArm = function (v) { var e = $('dig_arm'); if (e) { e.value = v == null ? '' : v; e.dispatchEvent(new Event('input', { bubbles: true })); } syncChips(); };
+  function syncChips() {
+    var a = ($('dig_arm') || {}).value; a = (a || '').trim();
+    document.querySelectorAll('.dg-chip').forEach(function (c) { c.classList.toggle('on', a !== '' && c.getAttribute('data-arm') === a); });
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'dig_arm') syncChips(); });
+  setInterval(syncChips, 400);
+  function regStudy() {
+    if (regStudy.done || !(window.Shiny && Shiny.addCustomMessageHandler)) return; regStudy.done = true;
+    Shiny.addCustomMessageHandler('dig_study', function (m) { window.digSetStudy(m.v); });
+    Shiny.addCustomMessageHandler('dig_outcome', function (m) { window.digSetOutcome(m.v); });
+  }
+  document.addEventListener('shiny:connected', regStudy); regStudy(); setInterval(regStudy, 400);
+
   // ---- setup ------------------------------------------------------------------------------------
   function init() {
     canvas = $('dig_canvas'); if (!canvas) return;
@@ -373,14 +522,17 @@
     canvas.addEventListener('click', onClick);
     canvas.addEventListener('mousemove', onMove);
     canvas.addEventListener('mouseleave', onLeave);
-    $('dig_file').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) loadBlob(f, f.name); });
+    $('dig_file').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) { other(); loadBlob(f, f.name); } });
     document.addEventListener('click', function (e) {
+      var rb = e.target.closest ? e.target.closest('[data-dig-role]') : null; if (rb) { window.digSetRole(rb.getAttribute('data-dig-role')); return; }
       var b = e.target.closest ? e.target.closest('[data-dig-mode],[data-dig-act]') : null; if (!b) return;
       var m = b.getAttribute('data-dig-mode'), a = b.getAttribute('data-dig-act');
       if (m) setMode(S.mode === m ? 'none' : m);
       if (a === 'undo') { S.pts.pop(); draw(); }
       if (a === 'clear') { S.pts = []; draw(); }
       if (a === 'trace') trace();
+      if (a === 'snap') snap();
+      if (a === 'trace-next') { if (!(S.masks && S.masks.length)) { status('Save the first curve first. Then press this button to trace the next curve of the same color (for example the dashed one).', 'err'); } else { var mk = $('dig_mask'); if (mk) mk.checked = true; trace(); } }
       if (a === 'save') save();
       if (a === 'zoom-in') { S.zoom *= 1.25; draw(); }
       if (a === 'zoom-out') { S.zoom /= 1.25; draw(); }
@@ -392,13 +544,13 @@
     document.addEventListener('paste', function (e) {
       var items = (e.clipboardData || {}).items || [];
       for (var i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf('image') === 0) { var f = items[i].getAsFile(); if (f) { loadBlob(f, 'pasted image'); e.preventDefault(); } return; }
+        if (items[i].type.indexOf('image') === 0) { var f = items[i].getAsFile(); if (f) { other(); loadBlob(f, 'pasted image'); e.preventDefault(); } return; }
       }
     });
     ['dragover', 'drop'].forEach(function (ev) {
       wrap.addEventListener(ev, function (e) {
         e.preventDefault();
-        if (ev === 'drop' && e.dataTransfer.files.length) loadBlob(e.dataTransfer.files[0], e.dataTransfer.files[0].name);
+        if (ev === 'drop' && e.dataTransfer.files.length) { other(); loadBlob(e.dataTransfer.files[0], e.dataTransfer.files[0].name); }
       });
     });
     ['dig_xscale', 'dig_yscale'].forEach(function (id) {
@@ -417,5 +569,6 @@
     draw();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  S.loadBlob = loadBlob;
   window.KMDigitizer = S;   // handy for debugging and tests
 })();

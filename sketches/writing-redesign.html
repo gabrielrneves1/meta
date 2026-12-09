@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing redesign</title>
+<style>
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url("../www/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("../www/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Literata"; font-weight: 500; src: url("../www/fonts/literata-latin-500-normal.woff2") format("woff2"); }
+:root { --ink:#0F1B27; --ink2:#3C4C5C; --mut:#5A6878; --rule:#DDE3EA; --navy:#1E3A5F; --crim:#B01E32; --teal:#0E7C6B; --amber:#B7791F; --side:#111B26; --paper:#F2F4F7; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; color: var(--ink); background: var(--paper); font-size: 14.5px; line-height: 1.45; }
+button { font: inherit; }
+.app { display: grid; grid-template-columns: 220px minmax(0,1fr); min-height: 100vh; }
+.side { background: var(--side); color: #C9D3DD; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+.brand { font-family: "Literata", serif; font-size: 22px; color: #fff; padding: 2px 8px 14px; }
+.nav { padding: 8px 10px; border-radius: 10px; font-size: 14px; } .nav.on { background: #22364D; color: #fff; font-weight: 700; }
+.navh { font-size: 11px; letter-spacing: .6px; color: #7F91A4; padding: 12px 10px 4px; }
+.main { min-width: 0; }
+.top { background: #fff; border-bottom: 1px solid var(--rule); padding: 10px 28px; font-size: 13.5px; color: var(--ink2); }
+.wrap { padding: 18px 28px 40px; }
+/* sketch switcher (not part of the app) */
+.note { background: #FFF8E6; border: 1px dashed #E0B85C; color: #6B4A00; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 14px; }
+.tr { position: absolute; opacity: 0; pointer-events: none; }
+.vtabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.vtabs label { border: 1.5px solid #C5CFDA; background: #fff; border-radius: 99px; padding: 6px 14px; cursor: pointer; font-weight: 700; color: var(--navy); font-size: 13px; }
+#v1:checked ~ .vtabs [for=v1], #v2:checked ~ .vtabs [for=v2], #v3:checked ~ .vtabs [for=v3], #v4:checked ~ .vtabs [for=v4] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.view { display: none; }
+#v1:checked ~ #view1, #v2:checked ~ #view2, #v3:checked ~ #view3, #v4:checked ~ #view4 { display: block; }
+/* the new step bar: 4 steps, each says what it is for */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+.st { background: #fff; border: 1.5px solid var(--rule); border-radius: 14px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; }
+.st .n { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: #EEF1F5; color: var(--ink2); flex: none; }
+.st b { display: block; font-size: 14px; } .st small { display: block; font-size: 12px; color: var(--mut); }
+.st.on { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy); } .st.on .n { background: var(--navy); color: #fff; }
+.st.done .n { background: var(--teal); color: #fff; }
+.bar { height: 5px; background: #E6EBF0; border-radius: 99px; overflow: hidden; margin-top: 6px; } .bar i { display: block; height: 100%; background: var(--teal); }
+.card { background: #fff; border: 1px solid #E1E7EE; border-radius: 16px; padding: 16px 18px; }
+.h2 { font-family: "Literata", serif; font-size: 19px; font-weight: 500; margin: 0 0 4px; }
+.sub { color: var(--mut); font-size: 13px; }
+.g2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+.g3 { display: grid; grid-template-columns: 250px minmax(0,1fr) 320px; gap: 14px; align-items: start; }
+.pill { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+.p-auto { background: #E1F3EF; color: #0B5E51; } .p-you { background: #FDF1D6; color: #7A4F00; } .p-ev { background: #EFEAF8; color: #4A2F86; } .p-wait { background: #EEF1F5; color: #5A6878; } .p-done { background: #0E7C6B; color: #fff; }
+.btn { border: 1.5px solid #C5CFDA; background: #fff; color: var(--navy); border-radius: 10px; padding: 7px 13px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.btn.pri { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn.crim { background: var(--crim); color: #fff; border-color: var(--crim); }
+/* section list */
+.sec { padding: 8px 10px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+.sec.on { background: #EEF3F9; font-weight: 700; }
+.sec .c { margin-left: auto; font-size: 12px; color: var(--mut); }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; } .d-done { background: var(--teal); } .d-part { background: #E0A43A; } .d-none { background: #C5CFDA; }
+.parts { margin: 2px 0 8px 18px; border-left: 2px solid #E6EBF0; padding-left: 8px; }
+.part { font-size: 12.5px; color: var(--ink2); padding: 3px 0; display: flex; gap: 6px; align-items: center; } .part.on { color: var(--ink); font-weight: 700; }
+/* the page */
+.page { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 26px 34px; font-family: "Times New Roman", serif; font-size: 15px; line-height: 1.7; min-height: 520px; }
+.page h3 { font-size: 17px; margin: 18px 0 6px; } .page h4 { font-size: 15px; font-style: italic; margin: 14px 0 4px; font-weight: 400; }
+.para { border-radius: 6px; padding: 2px 6px; margin: 0 -6px; }
+.para.auto { background: #F1FAF7; } .para.ph { color: #8796A5; background: #FBF6EA; font-style: italic; }
+.para.cur { outline: 2px solid #9DB0C4; }
+.num { background: #E6EDF5; border-radius: 4px; padding: 0 3px; }
+/* guide panel */
+.gd h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: .4px; color: var(--crim); }
+.gd .blk { border-top: 1px solid #EEF1F5; padding: 12px 0; } .gd .blk:first-child { border-top: 0; padding-top: 0; }
+.chk { display: flex; gap: 8px; font-size: 13px; padding: 3px 0; } .ck { width: 16px; height: 16px; border-radius: 4px; flex: none; margin-top: 2px; border: 1.5px solid #9DB0C4; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+.ck.y { background: var(--teal); border-color: var(--teal); }
+.chip { display: inline-flex; gap: 6px; align-items: center; border: 1px solid #DCE4EF; background: #F7F9FC; border-radius: 8px; padding: 5px 8px; font-size: 12.5px; margin: 0 6px 6px 0; cursor: pointer; }
+.chip b { color: var(--navy); }
+.ex { font-size: 13px; color: var(--ink2); background: #F6F8FA; border-radius: 8px; padding: 8px 10px; font-family: "Times New Roman", serif; }
+/* plan */
+.row { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #EEF1F5; }
+.row:first-of-type { border-top: 0; }
+.row b { font-size: 13.5px; } .row small { display: block; color: var(--mut); font-size: 12px; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin: 6px 0 12px; }
+.ring { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; }
+.big { font-size: 26px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">Ponderis</div>
+    <div class="nav">Overview</div><div class="navh">WORKFLOW</div>
+    <div class="nav">Screening</div><div class="nav">Data collection</div><div class="nav">Study quality</div><div class="nav">Analysis</div><div class="nav">GRADE</div><div class="nav">Evidence</div>
+    <div class="nav on">Writing</div>
+  </aside>
+  <div class="main">
+    <div class="top">Total Body Perfusion versus Selective Cerebral Perfusion… / <b>Writing</b></div>
+    <div class="wrap">
+      <div class="note">Sketch only. The buttons below switch between the four screens of the proposal. Screen 1 uses your review as it is now; screens 2 to 4 show it further along, so their word counts and checks are examples.</div>
+      <input class="tr" type="radio" name="v" id="v1" checked><input class="tr" type="radio" name="v" id="v2"><input class="tr" type="radio" name="v" id="v3"><input class="tr" type="radio" name="v" id="v4">
+      <div class="vtabs"><label for="v1">1 · Plan</label><label for="v2">2 · Write (one section)</label><label for="v3">3 · Figures and supplement</label><label for="v4">4 · Format and submit</label></div>
+
+      <!-- ===================== 1 PLAN ===================== -->
+      <section class="view" id="view1">
+        <div class="steps">
+          <div class="st on"><span class="n">1</span><div><b>Plan</b><small>What the paper says, in what order</small></div></div>
+          <div class="st"><span class="n">2</span><div><b>Write</b><small>Section by section · 0 of 30 parts</small><div class="bar"><i style="width:0"></i></div></div></div>
+          <div class="st"><span class="n">3</span><div><b>Figures and supplement</b><small>What goes in the paper, what goes out</small></div></div>
+          <div class="st"><span class="n">4</span><div><b>Format and submit</b><small>Journal, check, download</small></div></div>
+        </div>
+        <div class="g2">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="h2">1. The one thing the paper says</div>
+              <div class="sub">One sentence. It opens the Discussion and becomes the conclusion.</div>
+              <div class="ex" style="margin-top:10px;color:#8796A5">In neonates and infants undergoing aortic surgery, total body perfusion…</div>
+            </div>
+            <div class="card">
+              <div class="h2">2. The outcomes, in order</div>
+              <div class="sub">The first is the primary one: it leads Methods, Results and the Discussion.</div>
+              <div class="row"><span>1</span><div><b>Early mortality</b><small>Primary · 0 of 9 studies with numbers</small></div><span class="pill p-wait">needs data</span></div>
+              <div class="row"><span>2</span><div><b>Neurological complications</b><small>In your PICOT, not defined yet</small></div><span class="btn">Define</span></div>
+            </div>
+            <div class="card">
+              <div class="h2">3. Your part, before you write</div>
+              <div class="sub">Five things only you can write. The rest is drafted from your project.</div>
+              <div class="row"><span>·</span><div><b>Background</b><small>Introduction · the condition and the treatments</small></div><span class="pill p-you">you write</span></div>
+              <div class="row"><span>·</span><div><b>What is known and missing</b><small>Introduction · helped by Evidence arguments</small></div><span class="pill p-ev">Evidence</span></div>
+              <div class="row"><span>·</span><div><b>Comparison with other studies</b><small>Discussion · helped by Evidence</small></div><span class="pill p-ev">Evidence</span></div>
+              <div class="row"><span>·</span><div><b>Implications for practice</b><small>Discussion</small></div><span class="pill p-you">you write</span></div>
+              <div class="row"><span>·</span><div><b>Implications for research</b><small>Discussion</small></div><span class="pill p-you">you write</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="h2">The paper at a glance</div>
+            <div class="sub">30 parts in the order PRISMA asks. Each colour says who writes it.</div>
+            <div class="legend"><span class="pill p-auto">from your project · 22</span><span class="pill p-ev">helped by Evidence · 3</span><span class="pill p-you">you write · 3</span><span class="pill p-wait">waits for data · 2</span></div>
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;text-align:center;font-size:12px">
+              <div><div class="big">3</div>Introduction<div class="bar"><i style="width:0"></i></div></div>
+              <div><div class="big">12</div>Methods<div class="bar"><i style="width:0"></i></div></div>
+              <div><div class="big">7</div>Results<div class="bar"><i style="width:0"></i></div></div>
+              <div><div class="big">7</div>Discussion<div class="bar"><i style="width:0"></i></div></div>
+              <div><div class="big">1</div>Conclusion<div class="bar"><i style="width:0"></i></div></div>
+            </div>
+            <div style="margin-top:16px" class="sub"><b style="color:var(--ink)">Methods · 12 parts</b> — all drafted from your project: protocol, eligibility, search, selection, data, risk of bias, effect measures, synthesis, subgroups, sensitivity, reporting bias, GRADE.</div>
+            <div style="margin-top:8px" class="sub"><b style="color:var(--ink)">Results · 7 parts</b> — drafted from Screening, Data collection, Study quality, Analysis and GRADE. Two wait for data: the pooled result and GRADE.</div>
+            <div style="display:flex;gap:8px;margin-top:16px"><button class="btn crim">Draft the whole paper from my project</button><button class="btn">Start with the Methods</button></div>
+            <div class="sub" style="margin-top:8px">Drafting adds what is missing and never removes your text. A part whose numbers change later is marked so you can update it.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 2 WRITE ===================== -->
+      <section class="view" id="view2">
+        <div class="steps">
+          <div class="st done"><span class="n">✓</span><div><b>Plan</b><small>Main message and outcomes set</small></div></div>
+          <div class="st on"><span class="n">2</span><div><b>Write</b><small>Methods · 4 of 12 parts</small><div class="bar"><i style="width:33%"></i></div></div></div>
+          <div class="st"><span class="n">3</span><div><b>Figures and supplement</b><small>3 figures, 2 tables</small></div></div>
+          <div class="st"><span class="n">4</span><div><b>Format and submit</b><small>Standard manuscript</small></div></div>
+        </div>
+        <div class="g3">
+          <div class="card" style="padding:12px">
+            <div class="sub" style="font-weight:700;letter-spacing:.4px;margin:2px 4px 6px">THE PAPER</div>
+            <div class="sec"><span class="dot d-part"></span>Title page<span class="c">2 to fill</span></div>
+            <div class="sec"><span class="dot d-none"></span>Abstract<span class="c">at the end</span></div>
+            <div class="sec"><span class="dot d-none"></span>Introduction<span class="c">0/3</span></div>
+            <div class="sec on"><span class="dot d-part"></span>Methods<span class="c">4/12</span></div>
+            <div class="parts">
+              <div class="part"><span class="dot d-done"></span>Protocol and registration</div>
+              <div class="part"><span class="dot d-done"></span>Eligibility criteria</div>
+              <div class="part"><span class="dot d-done"></span>Information sources</div>
+              <div class="part on"><span class="dot d-part"></span>Study selection</div>
+              <div class="part"><span class="dot d-none"></span>Data collection</div>
+              <div class="part"><span class="dot d-none"></span>Risk of bias</div>
+              <div class="part" style="color:var(--mut)">+ 6 more</div>
+            </div>
+            <div class="sec"><span class="dot d-none"></span>Results<span class="c">0/7</span></div>
+            <div class="sec"><span class="dot d-none"></span>Discussion<span class="c">0/7</span></div>
+            <div class="sec"><span class="dot d-none"></span>Conclusion<span class="c">0/1</span></div>
+            <div style="border-top:1px solid #EEF1F5;margin-top:10px;padding-top:10px" class="sub">Main text <b style="color:var(--ink)">612 / 4,000</b> words<div class="bar"><i style="width:15%"></i></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="sub">Showing</span><span class="pill p-wait" style="background:#fff;border:1px solid var(--rule)">Methods only</span><span class="sub">·</span><a class="sub" style="color:var(--navy);text-decoration:underline">whole paper</a><span style="margin-left:auto" class="sub">Saved</span></div>
+            <div class="page">
+              <h3>Methods</h3>
+              <h4>Protocol and registration</h4>
+              <p class="para auto">This review was reported following the PRISMA statement. The protocol was registered in PROSPERO (<span class="num">CRD420261382411</span>).</p>
+              <h4>Eligibility criteria</h4>
+              <p class="para auto">We included randomised trials and cohort studies of neonates and infants (younger than one year) undergoing aortic surgery that compared total body perfusion with selective cerebral perfusion…</p>
+              <h4>Information sources and search</h4>
+              <p class="para auto">We searched PubMed, Embase, Web of Science and the Cochrane Library from inception to <span class="num">[date of search]</span>.</p>
+              <h4>Study selection</h4>
+              <p class="para cur auto">Two reviewers independently screened <span class="num">318</span> titles and abstracts after removing <span class="num">288</span> duplicates…</p>
+              <h4>Data collection and data items</h4>
+              <p class="para ph">Not drafted yet — press “Draft this part” on the right.</p>
+            </div>
+          </div>
+
+          <div class="card gd">
+            <div class="blk">
+              <h4>THIS PART · STUDY SELECTION</h4>
+              <div style="font-size:13.5px">Who screened titles, abstracts and full texts, and how disagreements were resolved.</div>
+              <div style="margin-top:6px"><span class="pill p-auto">drafted from your project</span> <span class="pill p-wait">PRISMA 8</span></div>
+            </div>
+            <div class="blk">
+              <h4>IT MUST SAY</h4>
+              <div class="chk"><span class="ck y">✓</span>How many reviewers screened, and if independently</div>
+              <div class="chk"><span class="ck y">✓</span>The number of records at each stage</div>
+              <div class="chk"><span class="ck"></span>How disagreements were resolved</div>
+              <div class="chk"><span class="ck"></span>Any automation tool used (the AI triage)</div>
+            </div>
+            <div class="blk">
+              <h4>FROM YOUR PROJECT</h4>
+              <span class="chip"><b>318</b> records screened</span><span class="chip"><b>288</b> duplicates</span><span class="chip"><b>19</b> full texts</span><span class="chip"><b>1</b> reviewer</span><span class="chip">PRISMA flow chart</span>
+              <div class="sub">Click one to put it where your cursor is.</div>
+            </div>
+            <div class="blk">
+              <h4>AN EXAMPLE</h4>
+              <div class="ex">Disagreements were resolved by discussion or by a third reviewer. An AI tool proposed a probability of inclusion for each record; every decision was made by a reviewer.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri">Draft this part again</button><button class="btn">Ask the AI to improve it</button><button class="btn">Next part →</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 3 FIGURES ===================== -->
+      <section class="view" id="view3">
+        <div class="steps">
+          <div class="st done"><span class="n">✓</span><div><b>Plan</b><small>Done</small></div></div>
+          <div class="st done"><span class="n">✓</span><div><b>Write</b><small>30 of 30 parts</small><div class="bar"><i style="width:100%"></i></div></div></div>
+          <div class="st on"><span class="n">3</span><div><b>Figures and supplement</b><small>What goes in, what goes out</small></div></div>
+          <div class="st"><span class="n">4</span><div><b>Format and submit</b><small>Standard manuscript</small></div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="h2">In the paper</div>
+            <div class="sub">The journal allows 6 figures and tables. Drag to reorder; the numbering follows.</div>
+            <div class="row"><span class="ring" style="background:var(--navy)">F1</span><div><b>PRISMA flow chart</b><small>From Screening · cited in Results, Study selection</small></div><span class="pill p-done">ready</span></div>
+            <div class="row"><span class="ring" style="background:var(--navy)">T1</span><div><b>Characteristics of the included studies</b><small>From Data collection · 9 studies</small></div><span class="pill p-done">ready</span></div>
+            <div class="row"><span class="ring" style="background:var(--navy)">F2</span><div><b>Forest plot · Early mortality</b><small>From Analysis</small></div><span class="pill p-wait">needs data</span></div>
+            <div class="row"><span class="ring" style="background:var(--navy)">T2</span><div><b>Summary of findings (GRADE)</b><small>From GRADE</small></div><span class="pill p-wait">needs data</span></div>
+            <div class="row"><span class="ring" style="background:#9DB0C4">+</span><div><b>Add a figure or table</b><small>From your project or your own file</small></div><span></span></div>
+          </div>
+          <div class="card">
+            <div class="h2">In the supplement</div>
+            <div class="sub">What reviewers expect but the paper has no room for.</div>
+            <div class="row"><span class="ring" style="background:#5A6878">S1</span><div><b>Search strategies</b><small>4 databases · strings not pasted yet</small></div><span class="pill p-you">to fill</span></div>
+            <div class="row"><span class="ring" style="background:#5A6878">S2</span><div><b>PRISMA checklist</b><small>Filled from where each item is written</small></div><span class="pill p-auto">automatic</span></div>
+            <div class="row"><span class="ring" style="background:#5A6878">S3</span><div><b>Excluded full texts, with reasons</b><small>From Screening · 6 reports</small></div><span class="pill p-auto">automatic</span></div>
+            <div class="row"><span class="ring" style="background:#5A6878">S4</span><div><b>Risk of bias by domain</b><small>From Study quality</small></div><span class="pill p-wait">needs data</span></div>
+            <div class="sub" style="margin-top:10px">Suggested, not added: leave-one-out, funnel plot (needs 10 studies).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 4 FORMAT ===================== -->
+      <section class="view" id="view4">
+        <div class="steps">
+          <div class="st done"><span class="n">✓</span><div><b>Plan</b><small>Done</small></div></div>
+          <div class="st done"><span class="n">✓</span><div><b>Write</b><small>30 of 30 parts</small><div class="bar"><i style="width:100%"></i></div></div></div>
+          <div class="st done"><span class="n">✓</span><div><b>Figures and supplement</b><small>4 in the paper, 4 in the supplement</small></div></div>
+          <div class="st on"><span class="n">4</span><div><b>Format and submit</b><small>Journal, check, download</small></div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="h2">1. The journal</div>
+            <div class="sub">Pick it last: the text does not change, only the layout and the limits.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><span class="btn pri">Standard manuscript</span><span class="btn">J Thorac Cardiovasc Surg</span><span class="btn">Ann Thorac Surg</span><span class="btn">Eur J Cardiothorac Surg</span><span class="btn">+ Other</span></div>
+            <div class="row"><span>·</span><div><b>Abstract</b><small>Structured · 248 of 250 words</small></div><span class="pill p-done">fits</span></div>
+            <div class="row"><span>·</span><div><b>Main text</b><small>3,870 of 4,000 words</small></div><span class="pill p-done">fits</span></div>
+            <div class="row"><span>·</span><div><b>Figures and tables</b><small>4 of 6</small></div><span class="pill p-done">fits</span></div>
+            <div class="row"><span>·</span><div><b>References</b><small>Vancouver · 32</small></div><span class="pill p-done">fits</span></div>
+            <div class="sub" style="margin-top:8px">Font, margins and spacing: open “Page layout” only if the journal asks for something special.</div>
+          </div>
+          <div class="card">
+            <div class="h2">2. Check before you submit</div>
+            <div class="sub">Every number is compared with your project; PRISMA items with where they are written.</div>
+            <div class="row"><span class="ring" style="background:var(--teal)">✓</span><div><b>Numbers match your project</b><small>41 numbers checked</small></div><span></span></div>
+            <div class="row"><span class="ring" style="background:var(--amber)">!</span><div><b>2 PRISMA items not reported</b><small>Item 13d (synthesis model choice) · Item 24c (amendments)</small></div><span class="btn">Show</span></div>
+            <div class="row"><span class="ring" style="background:var(--teal)">✓</span><div><b>Every figure and table is cited</b><small>In order of first mention</small></div><span></span></div>
+            <div style="display:flex;gap:8px;margin-top:14px"><button class="btn crim">Download Word</button><button class="btn">Supplement (.docx)</button><button class="btn">PDF</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# Teaching panels ("How to read this") for the Survival curves area.
+# Teaching panels ("How to read this") for the Time-to-event area.
 # Same idea as R/howto.R: a short guide to the elements of the figure or table, and a reading of the user's own numbers.
 # The readings are built from the analysis objects; they describe direction and statistical significance and never go further.
 
@@ -47,7 +47,7 @@ guide_km_summary <- function() howto_list(
 guide_km_hr <- function() howto_list(
   list("Hazard ratio (HR)", "Compares how fast events happen in the treatment arm and in the control arm. 1 means no difference, below 1 means fewer events per unit of time with treatment, above 1 means more."),
   list("95% CI", "If it includes 1, the data are compatible with no difference. A narrow interval means a more precise estimate."),
-  list("Stratified Cox model", "One baseline hazard per study, one common treatment effect. This respects randomisation within each study."),
+  list("Stratified Cox model", "One baseline hazard per study, one common treatment effect. This respects randomization within each study."),
   list("Reconstructed / published", "Ratio of the HR you rebuilt to the one in the paper. Values close to 1 show that the reconstruction worked. The published adjusted HR is the better estimate when it exists."),
   list("Send to the forest plot", "Sends the study hazard ratios to the Forest plot so you can pool them with a random-effects model and read heterogeneity, prediction interval and bias."))
 
@@ -116,7 +116,7 @@ reading_km_study <- function(e, p) {
   hs <- hs[is.finite(hs$effect), , drop = FALSE]
   k <- nrow(hs)
   s1 <- if (k == 0) "No study-level hazard ratio could be estimated."
-        else sprintf("%d of %d studies have a hazard ratio below 1 (favouring %s), %d above 1. The study hazard ratios range from %.2f (%s) to %.2f (%s).",
+        else sprintf("%d of %d studies have a hazard ratio below 1 (favoring %s), %d above 1. The study hazard ratios range from %.2f (%s) to %.2f (%s).",
                      sum(hs$effect < 1), k, nm$tx, sum(hs$effect >= 1), min(hs$effect), hs$study_id[which.min(hs$effect)], max(hs$effect), hs$study_id[which.max(hs$effect)])
   s2 <- if (nrow(fd) == 0) "" else {
     bad <- fd[fd$mean_abs_diff > 0.02, , drop = FALSE]

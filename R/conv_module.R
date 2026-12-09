@@ -2,6 +2,7 @@
 
 conv_controls_ui <- function() {
   div(class = "controls",
+    rail_head("Calculator", "Convert and combine"),
     step("What to convert", help = "Choose the kind of conversion you need. The form below changes to match.",
       radioButtons("cv_dir", NULL, c("Median and quartiles (or range) to mean and SD" = "tomean",
                                      "Mean and SD to median and quartiles" = "tomedian",
@@ -119,7 +120,7 @@ conv_server <- function(input, output, session, forest_raw, forest_note) {
   output$cv_msg <- renderUI({
     if (!identical(input$cv_dir, "tomean")) return(NULL)
     if (is.na(num1(input$cv_n)) && is.na(num1(input$cv_med)) && !nzchar(input$cv_batch %||% ""))
-      div(class = "aside", "Type the numbers on the left, or paste a table of studies. The estimates appear here.")
+      div(class = "aside", "Type the numbers on the right, or paste a table of studies. The estimates appear here.")
   })
 
   output$cv_out <- renderUI({

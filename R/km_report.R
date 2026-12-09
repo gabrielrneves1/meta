@@ -56,17 +56,17 @@ km_methods_text <- function(p, e, x, v = NULL) {
 
   p2 <- sprintf(paste0(
     "The reconstructed data of all studies were pooled in a one-stage analysis. Kaplan-Meier curves were estimated for each group from its pooled patients, which describes the combined population and is not adjusted for study, ",
-    "and the effect of %s relative to %s was summarised as a hazard ratio (HR) from a Cox proportional hazards model stratified by study, ",
+    "and the effect of %s relative to %s was summarized as a hazard ratio (HR) from a Cox proportional hazards model stratified by study, ",
     "with a log-rank test stratified by study [3]. Proportional hazards were assessed with a global test based on scaled Schoenfeld residuals and with log-log plots. ",
-    "Median follow-up was estimated with the reverse Kaplan-Meier method. Restricted mean survival time (RMST) up to %s %s, and the difference in RMST between groups, ",
-    "were estimated as measures that do not depend on proportional hazards [4]; survival and its absolute difference were also estimated at %s."),
+    "Median follow-up was estimated with the reverse Kaplan-Meier method. Restricted mean survival time (RMST) up to %s %s was estimated as a measure that does not depend on proportional hazards [4]; ",
+    "the difference in RMST, the absolute difference in survival at %s and the incidence rate ratio were computed within each study and pooled across studies (inverse variance with a random-effects model for the differences, Mantel-Haenszel for the rate ratio), so that patients were only compared with patients of the same trial."),
     tx, ct, format(round(e$rmst$tau[1], 1)), u,
     if (length(p$landmarks)) paste(.rp_join(format(p$landmarks)), u) else "prespecified times")
 
   p3 <- sprintf(paste0(
     "Because the effect of treatment may change over follow-up, we also performed a landmark analysis at %s %s, estimating the hazard ratio from time zero to the landmark and, ",
     "among patients still at risk at the landmark, after it [5]. Hazard ratios were estimated within the intervals %s using patients at risk at the start of each interval. ",
-    "In addition, the hazard ratio was modelled as a continuous function of time with a Cox model including a natural-spline time-varying treatment effect (%d degrees of freedom), ",
+    "In addition, the hazard ratio was modeled as a continuous function of time with a Cox model including a natural-spline time-varying treatment effect (%d degrees of freedom), ",
     "and a Wald test of the time-varying terms was used to test whether the hazard ratio was constant."),
     format(x$lm_time), u, .rp_join(sub("^After", "after", x$piecewise$interval)), p$tv_df)
 
@@ -74,11 +74,11 @@ km_methods_text <- function(p, e, x, v = NULL) {
   p4 <- paste0(
     "Sensitivity analyses comprised: a Cox model not stratified by study and a model with study as a gamma frailty term; ",
     "a two-stage meta-analysis of the study-specific hazard ratios using common-effect and random-effects models, the latter with restricted maximum likelihood estimation of the ",
-    "between-study variance and the Hartung-Knapp adjustment [6,7]; leave-one-study-out analyses; ",
+    "between-study variance and the Hartung-Knapp adjustment with the ad hoc variance correction [6,7]; leave-one-study-out analyses; ",
     if (length(trunc_)) sprintf("restriction of follow-up to %s %s; ", .rp_join(format(trunc_)), u) else "",
     if (have_pub) "comparison of the reconstructed with the published hazard ratios, and a two-stage analysis using published hazard ratios where available; " else "",
     if (!is.null(v) && exists("variants_tab", envir = v, inherits = FALSE)) "and repeating the reconstruction without the reported total events and without the numbers at risk. " else "",
-    "These analyses use the same reconstructed patients and therefore assess dependence on modelling choices, not independent replication.")
+    "These analyses use the same reconstructed patients and therefore assess dependence on modeling choices, not independent replication.")
   p4 <- sub("; These analyses", ". These analyses", p4, fixed = TRUE)
   p4 <- sub(", and repeating", ", and repeating", p4, fixed = TRUE)
 

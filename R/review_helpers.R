@@ -1,7 +1,7 @@
-# Helpers for the "Review tools" mode: PRISMA 2020 flow diagram, risk-of-bias tables and plots, GRADE certainty of evidence.
+# Helpers for the "Review tools" mode: PRISMA flow chart, risk-of-bias tables and plots, GRADE certainty of evidence.
 # Plain functions (no Shiny) so they can be tested on their own.
 
-# =============================== PRISMA 2020 ===============================
+# =============================== PRISMA ===============================
 
 # Reasons for exclusion at full-text stage: one per line, "reason, n" or "reason: n" or "reason (n)". Returns data.frame(reason, n).
 prisma_parse_reasons <- function(txt) {
@@ -51,7 +51,7 @@ prisma_flow <- function(db, other = 0, dup = 0, auto = 0, other_removed = 0, exc
        errors = err, warnings = wrn)
 }
 
-# PRISMA 2020 flow diagram, drawn after the official template (yellow title banner, light-blue stage bands, black-outlined boxes, Arial-like text).
+# PRISMA flow chart, drawn after the official template (yellow title banner, light-blue stage bands, black-outlined boxes, Arial-like text).
 # bands = FALSE hides the Identification / Screening / Included side labels; banner = FALSE hides the title banner.
 prisma_plot <- function(fl, bands = TRUE, banner = TRUE) {
   if (length(fl$errors)) { plot.new(); text(0.5, 0.5, paste(strwrap(fl$errors[1], 50), collapse = "\n")); return(invisible()) }
@@ -73,7 +73,7 @@ prisma_plot <- function(fl, bands = TRUE, banner = TRUE) {
              if (!is.null(fl$removed_list)) paste0("   ", unlist(lapply(seq_len(nrow(fl$removed_list)), function(i) wrap(paste0(fl$removed_list$reason[i], " (n = ", fm(fl$removed_list$n[i]), ")"), 34))))
              else if (fl$other_removed > 0) paste0("   Removed for other reasons (n = ", fm(fl$other_removed), ")"))
   rs <- fl$reasons
-  l_exf <- c(paste0("Reports excluded (n = ", fm(fl$excl_full), "):"),
+  l_exf <- c(paste0("Reports excluded (n = ", fm(fl$excl_full), ")", if (nrow(rs)) ":" else ""),
              if (nrow(rs)) paste0("   ", unlist(lapply(seq_len(nrow(rs)), function(i) wrap(paste0(rs$reason[i], " (n = ", fm(rs$n[i]), ")"), 34)))))
   l_inc <- c("Studies included in review", paste0("(n = ", fm(fl$included), ")"),
              if (!is.na(fl$in_ma)) c("", "Included in meta-analysis", paste0("(n = ", fm(fl$in_ma), ")")))
@@ -126,14 +126,14 @@ prisma_plot <- function(fl, bands = TRUE, banner = TRUE) {
     iS <- which(ids == "screen"); iA <- which(ids == "assess"); iI <- which(ids == "incl")
     band(1, 1, "Identification"); band(iS, iA, "Screening"); band(iI, iI, "Included")
   }
-  text(98, 1.2, "PRISMA 2020 flow diagram. Page MJ, et al. BMJ 2021;372:n71", adj = c(1, 0), cex = 0.55, col = "grey35")
+  text(98, 1.2, "PRISMA flow chart. Page MJ, et al. BMJ 2021;372:n71", adj = c(1, 0), cex = 0.55, col = "grey35")
 }
 
 # =============================== Risk of bias ===============================
 
 ROB_TOOLS <- list(
   rob2 = list(name = "RoB 2 (randomized trials)",
-              domains = c("Randomisation process", "Deviations from intended interventions", "Missing outcome data",
+              domains = c("Randomization process", "Deviations from intended interventions", "Missing outcome data",
                           "Measurement of the outcome", "Selection of the reported result"),
               short = c("D1", "D2", "D3", "D4", "D5"),
               levels = c("Low", "Some concerns", "High")),
@@ -142,6 +142,11 @@ ROB_TOOLS <- list(
                             "Missing data", "Measurement of outcomes", "Selection of the reported result"),
                 short = c("D1", "D2", "D3", "D4", "D5", "D6", "D7"),
                 levels = c("Low", "Moderate", "Serious", "Critical", "No information")),
+  robins2 = list(name = "ROBINS-I V2 (non-randomized studies, 2025)",
+                 domains = c("Confounding", "Classification of interventions", "Selection of participants", "Missing data",
+                             "Measurement of outcomes", "Selection of the reported result"),
+                 short = c("D1", "D2", "D3", "D4", "D5", "D6"),
+                 levels = c("Low", "Moderate", "Serious", "Critical", "No information")),
   nos = list(name = "Newcastle-Ottawa Scale (cohort or case-control)",
              domains = c("Selection (0-4 stars)", "Comparability (0-2 stars)", "Outcome or exposure (0-3 stars)"),
              short = c("Sel", "Comp", "Out"), levels = NULL, max = c(4, 2, 3))
@@ -173,7 +178,7 @@ rob_overall <- function(d, tool) {
   rank <- setNames(seq_along(tl$levels), tl$levels)
   vapply(seq_len(nrow(d)), function(i) {
     v <- unlist(d[i, cols]); if (anyNA(v) || any(!nzchar(v))) return(NA_character_)
-    if (tool == "robins") {
+    if (tool %in% c("robins", "robins2")) {
       real <- v[v != "No information"]
       if (!length(real)) return("No information")
       worst <- names(rank)[max(rank[real])]

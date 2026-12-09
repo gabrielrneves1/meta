@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing panel sketch</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #F3F5F8; --rule: #D9E0E7; --rule2: #E6EBF0; --ink: #0F1B27; --sub: #4A5A6B; --mut: #7A8896; --navy: #1E3A5F; --dark: #0F1B27; --crim: #B01E32; --green: #0E7C6B; --amber: #B7791F; --strip: #E6EDF5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0B141D; color: #E3EAF1; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.wrap { max-width: 1340px; margin: 0 auto; padding: 40px 24px 80px; }
+h1 { font-family: Literata, serif; font-weight: 600; font-size: 36px; margin: 0 0 8px; color: #fff; }
+.lead { color: #9FB2C5; font-size: 16px; max-width: 900px; margin: 0 0 26px; line-height: 1.5; }
+h2 { font-family: Literata, serif; font-weight: 600; font-size: 24px; color: #fff; margin: 40px 0 6px; }
+.part > p { color: #9FB2C5; margin: 0 0 16px; font-size: 15px; max-width: 900px; line-height: 1.5; }
+.row { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.lab { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; } .lab.b { color: #FF8597; } .lab.a { color: #6FD39D; }
+.notes { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 10px; }
+.note { background: #13202D; border: 1px solid #2A3B4D; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: #C9D6E2; line-height: 1.45; }
+.note b { display: block; color: #fff; margin-bottom: 3px; font-size: 14.5px; }
+.stage { background: var(--bg); border-radius: 14px; padding: 16px; color: var(--ink); font-size: 14px; }
+.pan { width: 330px; background: #fff; border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; }
+
+/* now */
+.now .tabs { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #E3E8EE; }
+.now .tabs span { flex: 1; text-align: center; height: 32px; line-height: 32px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--navy); }
+.now .tabs span.on { background: #E6EDF5; border: 1.5px solid var(--navy); line-height: 29px; }
+.now .b { padding: 10px; }
+.now .ps { display: flex; gap: 3px; background: var(--bg); padding: 3px; border-radius: 10px; margin-bottom: 8px; }
+.now .ps span { flex: 1; text-align: center; font-size: 11px; padding: 4px 0; border-radius: 7px; color: #3C4C5C; } .now .ps span.on { background: #fff; font-weight: 700; color: var(--ink); }
+.now .c { display: flex; gap: 6px; border: 1px solid var(--rule); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
+.now .c div { flex: 1; } .now .c b { font-size: 12px; display: block; } .now .c small { font-size: 11px; color: var(--sub); display: block; line-height: 1.3; }
+.now .c .r { flex: none; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+.now .st { font-size: 10px; font-weight: 700; border-radius: 99px; padding: 1px 6px; } .now .st.dr { background: var(--strip); color: var(--navy); } .now .st.td { background: #FDF6E3; color: #8A5A00; }
+.now .to { font-size: 10px; font-weight: 700; color: var(--crim); border: 1.5px solid #EDB4BC; border-radius: 99px; padding: 1px 6px; }
+
+/* new */
+.seg { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 12px; margin: 12px 12px 0; }
+.seg span { flex: 1; text-align: center; border-radius: 9px; padding: 6px 4px; font-size: 13px; color: #3C4C5C; white-space: nowrap; }
+.seg span.on { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(15,27,39,.15); }
+.head { padding: 14px 14px 10px; border-bottom: 1px solid var(--rule2); }
+.head .nav { display: flex; align-items: center; gap: 8px; }
+.head .nav .ar { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #C5CFDA; display: grid; place-items: center; color: var(--navy); font-size: 13px; flex: none; }
+.head .nav b { font-family: Literata, serif; font-size: 20px; font-weight: 600; flex: 1; }
+.head .nav .dd { font-size: 12px; color: var(--sub); }
+.prog { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--sub); }
+.prog .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--rule2); overflow: hidden; } .prog .bar i { display: block; height: 100%; background: var(--green); }
+.body { padding: 10px 12px 12px; }
+.grp { font-size: 11px; letter-spacing: .09em; font-weight: 700; color: var(--sub); text-transform: uppercase; margin: 10px 2px 6px; display: flex; justify-content: space-between; }
+.grp small { letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--mut); }
+.next { border: 1.5px solid var(--navy); border-radius: 14px; padding: 12px; background: #F7F9FC; }
+.next .k { font-size: 11px; font-weight: 700; color: var(--crim); letter-spacing: .08em; }
+.next b { display: block; font-size: 15px; margin-top: 2px; } .next p { margin: 4px 0 10px; font-size: 12.5px; color: var(--sub); line-height: 1.4; }
+.next .src { font-size: 12px; color: var(--sub); margin-bottom: 10px; } .next .src i { font-style: normal; color: var(--green); font-weight: 700; }
+.btn { border: 1.5px solid #C5CFDA; background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; color: var(--navy); white-space: nowrap; display: inline-block; }
+.btn.pri { background: var(--navy); border-color: var(--navy); color: #fff; }
+.it { display: flex; align-items: center; gap: 9px; padding: 8px 6px; border-radius: 10px; }
+.it + .it { border-top: 1px solid var(--rule2); border-radius: 0; }
+.ic { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.ic.ok { background: var(--green); color: #fff; } .ic.me { background: #E1F3EF; color: var(--green); border: 1.5px solid var(--green); } .ic.todo { border: 1.5px solid #AEB8C3; } .ic.wait { border: 1.5px dashed #AEB8C3; }
+.it .t { flex: 1; min-width: 0; } .it .t b { font-size: 13px; display: block; } .it .t small { font-size: 11.5px; color: var(--mut); display: block; }
+.it .more { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--mut); font-weight: 700; letter-spacing: 1px; }
+.it .add { flex: none; font-size: 12px; font-weight: 700; color: var(--navy); border: 1.5px solid #C5CFDA; border-radius: 99px; padding: 3px 10px; }
+.it.wait .t b { color: var(--sub); } .it.wait small { color: var(--amber); }
+.menu { margin: -2px 6px 6px 35px; border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 20px rgba(15,27,39,.12); overflow: hidden; }
+.menu span { display: block; padding: 7px 10px; font-size: 12.5px; } .menu span + span { border-top: 1px solid var(--rule2); } .menu .red { color: var(--crim); }
+.foot { padding: 10px 12px; border-top: 1px solid var(--rule2); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--sub); }
+.foot a { color: var(--navy); font-weight: 700; text-decoration: none; }
+.og { border: 1px solid var(--rule); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+.og .oh { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg); font-size: 13px; font-weight: 700; } .og .oh i { width: 8px; height: 8px; border-radius: 50%; } .og .oh small { margin-left: auto; font-weight: 400; color: var(--sub); font-size: 11.5px; }
+.og .it { padding: 7px 10px; }
+.thumb { flex: none; width: 34px; height: 26px; border-radius: 5px; border: 1px solid var(--rule); background: linear-gradient(180deg, #fff 0 30%, #E6EBF0 30% 34%, #fff 34% 60%, #E6EBF0 60% 64%, #fff 64%); }
+.au { display: flex; align-items: center; gap: 8px; padding: 8px 6px; } .au + .au { border-top: 1px solid var(--rule2); }
+.au .n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--strip); color: var(--navy); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.au .t { flex: 1; } .au .t b { font-size: 13px; display: block; } .au .t small { font-size: 11.5px; color: var(--sub); }
+.au .star { color: #E0A21A; font-size: 15px; }
+.search { border: 1px solid #C5CFDA; border-radius: 10px; padding: 7px 10px; font-size: 13px; color: var(--mut); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>The right panel of Writing, sketch</h1>
+<p class="lead">Today every part has the same weight: a title, a sentence, a source, a coloured tag and a red “Take out”, repeated down the list, with the sections squeezed into small buttons. The new panel gives it a hierarchy: where you are, the one thing to do next, what is already in the text, and what is still missing. Actions you use often stay on the card; the rest go into a small menu. Nothing here is built yet.</p>
+
+<section class="part">
+<h2>Plan: now and new</h2>
+<p>The Results of PCI vs CABG as they are today: 5 of 7 parts in the text, subgroups and certainty still missing.</p>
+<div class="row">
+  <div class="col"><span class="lab b">Now</span>
+    <div class="stage"><div class="pan now">
+      <div class="tabs"><span class="on">Plan</span><span>Figures</span><span>Tables</span><span>Authors</span></div>
+      <div class="b"><div class="ps"><span>Intro</span><span>Methods</span><span class="on">Results</span><span>Discussion</span><span>Concl.</span></div>
+        <div class="c"><div><b>1 Study selection</b><small>Records found, screened and included, with the flow chart.</small><small>Drafted from your project</small></div><div class="r"><span class="st dr">Draft in the text</span><span class="to">Take out</span></div></div>
+        <div class="c"><div><b>2 Characteristics and risk of bias</b><small>Who was studied, and how trustworthy the studies are.</small><small>Drafted from your project</small></div><div class="r"><span class="st dr">Draft in the text</span><span class="to">Take out</span></div></div>
+        <div class="c"><div><b>3 Primary outcome: Mortality</b><small>The pooled result, its interval and heterogeneity.</small><small>Drafted from your project</small></div><div class="r"><span class="st dr">Draft in the text</span><span class="to">Take out</span></div></div>
+        <div class="c"><div><b>4 Secondary outcomes</b><small>Mechanical Ventilation, ME, mL/min, one paragraph each.</small><small>Drafted from your project</small></div><div class="r"><span class="st dr">Draft in the text</span><span class="to">Take out</span></div></div>
+        <div class="c"><div><b>5 Subgroups and meta-regression</b><small>Whether the effect differed between groups.</small><small>Run a subgroup analysis in Forest plot first.</small></div><div class="r"><span class="st td">To write</span><span class="to">Take out</span></div></div>
+        <div class="c"><div><b>6 Sensitivity and publication bias</b><small>Leave-one-out and small-study effects.</small></div><div class="r"><span class="st dr">Draft in the text</span><span class="to">Take out</span></div></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="col"><span class="lab a">New</span>
+    <div class="stage"><div class="pan">
+      <div class="seg"><span class="on">Plan</span><span>Figures and tables</span><span>Authors</span></div>
+      <div class="head">
+        <div class="nav"><span class="ar">‹</span><b>Results</b><span class="dd">Section 3 of 5 ▾</span><span class="ar">›</span></div>
+        <div class="prog"><div class="bar"><i style="width:71%"></i></div>5 of 7 parts written</div>
+      </div>
+      <div class="body">
+        <div class="grp">Next to do</div>
+        <div class="next"><div class="k">5 · SUBGROUPS AND META-REGRESSION</div><b>Whether the effect differed between groups</b>
+          <p>There is no subgroup analysis yet, so there is nothing to draft.</p>
+          <div class="src">Needs: <i>a subgroup analysis in Analysis</i></div>
+          <span class="btn pri">Open Analysis</span> <span class="btn">Write it myself</span> <span class="btn">Not in this paper</span></div>
+        <div class="grp">In the text <small>5</small></div>
+        <div class="it"><span class="ic ok">✓</span><span class="t"><b>Study selection</b><small>Draft from Screening · cites Figure 1</small></span><span class="more">⋯</span></div>
+        <div class="it"><span class="ic ok">✓</span><span class="t"><b>Characteristics and risk of bias</b><small>Draft from Data collection</small></span><span class="more">⋯</span></div>
+        <div class="it"><span class="ic me">✓</span><span class="t"><b>Primary outcome: Mortality</b><small>Edited by you</small></span><span class="more">⋯</span></div>
+        <div class="menu"><span>Go to it in the page</span><span>Restore the draft</span><span class="red">Take out of the text</span></div>
+        <div class="it"><span class="ic ok">✓</span><span class="t"><b>Secondary outcomes</b><small>Mechanical ventilation · ME, mL/min</small></span><span class="more">⋯</span></div>
+        <div class="it"><span class="ic ok">✓</span><span class="t"><b>Sensitivity and publication bias</b><small>Draft from Analysis</small></span><span class="more">⋯</span></div>
+        <div class="grp">Still missing <small>2</small></div>
+        <div class="it wait"><span class="ic wait"></span><span class="t"><b>Subgroups and meta-regression</b><small>Needs a subgroup analysis</small></span><span class="add">Add</span></div>
+        <div class="it wait"><span class="ic wait"></span><span class="t"><b>Certainty of the evidence</b><small>Needs the GRADE ratings</small></span><span class="add">Add</span></div>
+      </div>
+      <div class="foot"><a href="#">Add every missing part</a><span>Plan from the Outline</span></div>
+    </div></div>
+  </div>
+  <div class="notes">
+    <div class="note"><b>Where you are, in big letters</b>The section you are in, with arrows to the previous and next one and a menu of all of them, instead of five tiny buttons. A bar says how much of it is written. It follows the cursor in the page.</div>
+    <div class="note"><b>One thing to do next</b>The first part that is missing gets a card of its own, with what it needs and one main button: draft it, or open the step that makes it possible. “Not in this paper” takes it out of the plan.</div>
+    <div class="note"><b>What is done, in one line each</b>A green check for a draft, an outlined check when you edited it, and where it comes from. Take out, Restore and Go to it live in the ⋯ menu, so the list is calm.</div>
+    <div class="note"><b>What is missing, at the end</b>Dashed circles, with what each part waits for, and “Add” to put its subheading on the page and write it yourself.</div>
+  </div>
+</div>
+</section>
+
+<section class="part">
+<h2>Figures and tables</h2>
+<p>One tab instead of two, grouped by outcome, so “Forest plot: Mechanical ventilation” is next to its own leave-one-out and funnel plot. What came from other steps and what is in the supplement have their own groups.</p>
+<div class="row">
+  <div class="stage"><div class="pan">
+    <div class="seg"><span>Plan</span><span class="on">Figures and tables</span><span>Authors</span></div>
+    <div class="body">
+      <div class="grp">In the manuscript <small>Figures 5 · Tables 4</small></div>
+      <div class="og"><div class="oh"><i style="background:#9CC3F0"></i>Mortality<small>primary</small></div>
+        <div class="it"><span class="thumb"></span><span class="t"><b>Forest plot</b><small>Figure 2</small></span><span class="more">⋯</span></div>
+        <div class="it"><span class="thumb"></span><span class="t"><b>Leave-one-out</b><small>Figure 3</small></span><span class="more">⋯</span></div>
+        <div class="it"><span class="thumb"></span><span class="t"><b>Funnel plot</b><small>Figure 4</small></span><span class="more">⋯</span></div>
+        <div class="it"><span class="thumb"></span><span class="t"><b>Pooled result</b><small>Table 3</small></span><span class="more">⋯</span></div></div>
+      <div class="og"><div class="oh"><i style="background:#0E7C6B"></i>Mechanical ventilation<small>2 studies</small></div>
+        <div class="it"><span class="ic todo"></span><span class="t"><b>Forest plot</b><small>Not in the text</small></span><span class="add">Insert</span></div>
+        <div class="it wait"><span class="ic wait"></span><span class="t"><b>Leave-one-out, funnel plot</b><small>Need at least three studies</small></span></div></div>
+      <div class="og"><div class="oh"><i style="background:#B7791F"></i>ME, mL/min<small>2 studies</small></div>
+        <div class="it"><span class="ic todo"></span><span class="t"><b>Forest plot</b><small>Not in the text</small></span><span class="add">Insert</span></div></div>
+      <div class="og"><div class="oh">The review<small>Screening, Study quality, Data collection</small></div>
+        <div class="it"><span class="thumb"></span><span class="t"><b>PRISMA flow chart</b><small>Figure 1</small></span><span class="more">⋯</span></div>
+        <div class="it"><span class="thumb"></span><span class="t"><b>Table 1, Table 2</b><small>Study and patient characteristics</small></span><span class="more">⋯</span></div>
+        <div class="it wait"><span class="ic wait"></span><span class="t"><b>Risk-of-bias figure</b><small>Assess the studies in Study quality first</small></span></div></div>
+      <div class="og"><div class="oh">Sent from Analysis</div>
+        <div class="it"><span class="thumb"></span><span class="t"><b>Baujat plot: Mortality</b><small>Figure 5 · copy of 19 Nov, 14:02</small></span><span class="more">⋯</span></div></div>
+      <div class="grp">In the supplement, to cite</div>
+      <div class="it"><span class="ic ok">S</span><span class="t"><b>Table S1 · PRISMA checklist</b></span><span class="add">Cite</span></div>
+      <div class="it"><span class="ic ok">S</span><span class="t"><b>Table S2 · Search strategies</b></span><span class="add">Cite</span></div>
+    </div>
+  </div></div>
+  <div class="notes">
+    <div class="note"><b>Grouped by outcome</b>Each outcome has its own box with its colour, so you see at once which figures of each outcome are in the manuscript and which are not.</div>
+    <div class="note"><b>The number it has in the paper</b>“Figure 2”, “Table 3”, instead of a generic “In the text”; a small thumbnail beside it.</div>
+    <div class="note"><b>Quiet when it cannot be made</b>What needs more data is one grey line with the reason, not a disabled button.</div>
+    <div class="note"><b>Tables here too</b>Figures and Tables in one tab, so there are three tabs instead of four.</div>
+  </div>
+</div>
+</section>
+
+<section class="part">
+<h2>Authors</h2>
+<p>The authors of the paper first, then a search over the people you saved.</p>
+<div class="row">
+  <div class="stage"><div class="pan">
+    <div class="seg"><span>Plan</span><span>Figures and tables</span><span class="on">Authors</span></div>
+    <div class="body">
+      <div class="grp">On this paper <small>drag to reorder</small></div>
+      <div class="au"><span class="n">1</span><span class="t"><b>Ana Lima, MD, PhD</b><small>Cardiology, University Hospital</small></span><span class="star">★</span><span class="more">⋯</span></div>
+      <div class="au"><span class="n">2</span><span class="t"><b>João Prado, MSc</b><small>Cardiology, University Hospital</small></span><span class="more">⋯</span></div>
+      <div style="margin:8px 0 4px"><span class="btn pri">On the title page ✓</span></div>
+      <div class="grp">Add someone</div>
+      <div class="search">Search your saved people…</div>
+      <div class="it"><span class="t"><b>Rita Gomes, MD</b><small>Statistics Institute</small></span><span class="add">Add</span></div>
+      <div class="it"><span class="t"><b>+ New person</b><small>Saved in your account for every review</small></span></div>
+    </div>
+  </div></div>
+  <div class="notes">
+    <div class="note"><b>The paper first</b>The numbered list of authors, ★ for the corresponding author, and the title page already updated. Edit and remove go into the ⋯ menu.</div>
+    <div class="note"><b>Find, then add</b>A search over the people you saved, so a long list of colleagues stays short. “New person” opens the form only when you need it.</div>
+    <div class="note"><b>Names in this sketch are examples</b>In the app the list shows the people you saved.</div>
+  </div>
+</div>
+</section>
+</div>
+</body>
+</html>

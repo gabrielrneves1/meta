@@ -8,3 +8,13 @@ tests/out/
 # editors / OS
 .DS_Store
 node_modules/
+# the reviews of each user, with the PDFs of the studies: never in the repository
+projects/
+# local packages, backups and scratch folders
+*.tgz
+*.bak*
+_to_delete/
+Claude outputs/
+*.log
+# the browser profile used to check the site (session data)
+.taste-skill/

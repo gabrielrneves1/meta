@@ -325,7 +325,19 @@ tau <- %%TAU%%
 if (is.na(tau)) tau <- min(tapply(ipd$time, list(ipd$study_id, ipd$group), max), na.rm = TRUE)
 km_tab <- summary(km_fit, rmean = tau)$table
 rmst <- data.frame(group = c("control", "treatment"), rmst = km_tab[, "rmean"], se = km_tab[, "se(rmean)"], tau = tau)
-rmst_diff <- list(diff = rmst$rmst[2] - rmst$rmst[1], se = sqrt(rmst$se[1]^2 + rmst$se[2]^2))
+# the difference in RMST is computed inside each study and then pooled (inverse variance, random effects), so patients are only
+# compared with patients of their own trial; the RMST of each arm above describes the combined patients and is not adjusted for study
+rmst_by_study <- do.call(rbind, lapply(split(ipd, ipd$study_id), function(d) {
+  t_ <- tryCatch(summary(survfit(Surv(time, status) ~ group, data = d), rmean = tau)$table, error = function(e) NULL)
+  if (is.null(t_) || is.null(dim(t_)) || nrow(t_) < 2) return(NULL)
+  data.frame(study_id = as.character(d$study_id[1]), diff = unname(t_[2, "rmean"] - t_[1, "rmean"]),
+             se = unname(sqrt(t_[1, "se(rmean)"]^2 + t_[2, "se(rmean)"]^2)))
+}))
+rmst_meta <- if (!is.null(rmst_by_study) && nrow(rmst_by_study) >= 2)
+  tryCatch(meta::metagen(rmst_by_study$diff, rmst_by_study$se, studlab = rmst_by_study$study_id, common = FALSE, random = TRUE, method.tau = "REML"), error = function(e) NULL) else NULL
+rmst_diff <- if (!is.null(rmst_meta)) list(diff = rmst_meta$TE.random, se = rmst_meta$seTE.random, k = rmst_meta$k, i2 = rmst_meta$I2, pooled = TRUE) else
+  if (!is.null(rmst_by_study) && nrow(rmst_by_study) == 1) list(diff = rmst_by_study$diff, se = rmst_by_study$se, k = 1, i2 = NA, pooled = TRUE) else
+  list(diff = rmst$rmst[2] - rmst$rmst[1], se = sqrt(rmst$se[1]^2 + rmst$se[2]^2), k = NA, i2 = NA, pooled = FALSE)
 medians <- data.frame(group = c("control", "treatment"), median = km_tab[, "median"],
                       lower = km_tab[, "0.95LCL"], upper = km_tab[, "0.95UCL"])
 landmarks <- c(%%LANDMARKS%%)
@@ -346,11 +358,11 @@ km_reconstruct_code <- function(p) sub("(?s)\n# Pooled analysis.*$", "", km_anal
 km_plot_call <- function(p) {
   sprintf(paste0("km_plot(km_fit, hr = hr_pooled, lr_p = logrank_p, name_tx = %s, name_ctrl = %s,\n",
                  "        time_unit = %s, display = %s, conf = %s, marks = %s, risk_table = %s,\n",
-                 "        xmax = %s, ymin = %s, ypct = %s)"),
+                 "        xmax = %s, ymin = %s, ypct = %s, event = %s)"),
           q(if (nzchar(p$name_tx)) p$name_tx else "Treatment"), q(if (nzchar(p$name_ctrl)) p$name_ctrl else "Control"),
           q(if (nzchar(p$time_unit)) p$time_unit else "months"), q(p$display),
           rbool(p$conf), rbool(p$marks), rbool(p$risk_table),
-          if (is.na(p$xmax)) "NA" else format(p$xmax), format(p$ymin), rbool(p$ypct))
+          if (is.na(p$xmax)) "NA" else format(p$xmax), format(p$ymin), rbool(p$ypct), q(p$outcome %||% ""))
 }
 
 km_by_study_call <- function(p) {
@@ -417,7 +429,7 @@ km_build_script <- function(code, files, w, h, sizes = list(sens = 6, loo = 4, p
     "# 9. Save the figures",
     sprintf("png(\"km_pooled.png\", width = %s, height = %s, units = \"in\", res = 300)", w, h), code$plot, "dev.off()",
     sprintf("pdf(\"km_pooled.pdf\", width = %s, height = %s)", w, h), code$plot, "dev.off()",
-    sprintf("svg(\"km_pooled.svg\", width = %s, height = %s)", w, h), code$plot, "dev.off()",
+    svg_device_code("km_pooled.svg", w, h), code$plot, "dev.off()",
     "png(\"km_by_study.png\", width = 11, height = 3.8 * ceiling(nlevels(ipd$study_id) / 3), units = \"in\", res = 300)", code$by_study, "dev.off()",
     "png(\"km_landmark.png\", width = 9.5, height = 5.8, units = \"in\", res = 300)", code$calls$landmark, "dev.off()",
     "png(\"km_hazard_ratio_over_time.png\", width = 8.5, height = 5.4, units = \"in\", res = 300)", code$calls$tv, "dev.off()",
@@ -437,7 +449,7 @@ km_build_script <- function(code, files, w, h, sizes = list(sens = 6, loo = 4, p
 
 km_plot <- function(fit, hr = NULL, lr_p = NULL, name_tx = "Treatment", name_ctrl = "Control",
                     time_unit = "months", display = "survival", conf = TRUE, marks = FALSE,
-                    risk_table = TRUE, xmax = NA, ymin = 0, ypct = FALSE, tick_by = NA) {
+                    risk_table = TRUE, xmax = NA, ymin = 0, ypct = FALSE, tick_by = NA, event = "") {
   cols <- c(control = "#B23A48", treatment = "#2F5D8A")
   nm <- c(control = name_ctrl, treatment = name_tx)
   grp <- sub("^group=", "", names(fit$strata))
@@ -453,7 +465,9 @@ km_plot <- function(fit, hr = NULL, lr_p = NULL, name_tx = "Treatment", name_ctr
   if (risk_table) graphics::layout(matrix(1:2, ncol = 1), heights = c(3.6, 0.9 + 0.3 * length(grp)))
   graphics::par(mar = c(if (risk_table) 2.4 else 4.4, 6.5, 3.4, 1.5), las = 1, mgp = c(3.2, 0.8, 0))
   ylim <- if (flip) c(0, 1 - ymin) else c(ymin, 1)
-  ylab <- paste0(if (flip) "Cumulative incidence" else "Survival probability", if (ypct) " (%)" else "")
+  # "Survival" only when the event is death; any other event (reintervention, stroke...) is "event-free"
+  surv_lab <- if (!nzchar(trimws(event)) || grepl("death|mortal|surviv|dead|died", event, ignore.case = TRUE)) "Survival probability" else "Event-free probability"
+  ylab <- paste0(if (flip) "Cumulative incidence" else surv_lab, if (ypct) " (%)" else "")
   graphics::plot(NA, xlim = c(0, tmax), ylim = ylim, xaxs = "i", xaxt = "n", yaxt = "n", bty = "l",
                  xlab = if (risk_table) "" else paste0("Time (", time_unit, ")"), ylab = ylab)
   graphics::axis(1, at = ticks)

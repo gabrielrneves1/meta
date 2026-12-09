@@ -8,7 +8,7 @@
 
 howto_box <- function(key, guide, reading = NULL) {
   tags$details(class = "howto", `data-key` = key,
-    tags$summary(tags$span(class = "howto-mark", "?"), "How to read this"),
+    tags$summary("How to read this", tags$span(class = "howto-mark", "?")),
     div(class = "howto-body",
       if (!is.null(reading)) div(class = "howto-reading", div(class = "howto-label", "Your result"), reading),
       div(class = "howto-guide", div(class = "howto-label", "What you are looking at"), guide)))
@@ -32,8 +32,8 @@ guide_forest <- function(sm = "RR") {
     list("Each row is one study.", "The square is its estimate. The bigger the square, the more weight the study has in the pooled result. The horizontal line is its 95% confidence interval."),
     if (!prop) list("The vertical line is \"no effect\".", sprintf("It sits at %s for this measure. A confidence interval that touches or crosses the line means that the study alone is compatible with no effect.", null))
     else list("There is no \"no effect\" line.", "A single proportion has no null value. Read the diamond as the pooled percentage and compare the studies with it."),
-    list("The diamond is the pooled result.", "Its centre is the estimate and its width is the 95% confidence interval. A narrow diamond means a more precise result."),
-    if (!prop) list("Left and right.", "Which side is better depends on the outcome. The labels under the axis say what each side favours (for a harmful event such as death, the left side favours the treatment)."),
+    list("The diamond is the pooled result.", "Its center is the estimate and its width is the 95% confidence interval. A narrow diamond means a more precise result."),
+    if (!prop) list("Left and right.", "Which side is better depends on the outcome. The labels under the axis say what each side favors (for a harmful event such as death, the left side favors the treatment)."),
     list("I², τ² and the Q test.", "They measure how much the studies disagree. I² is the share of the variation that comes from real differences and not chance (about 25% is low, 50% moderate and 75% high). τ² is the variance of the true effects. A Q test with p below 0.10 suggests heterogeneity, but it has little power with few studies."),
     list("Prediction interval (if shown).", "The range where the effect of a new, similar study is expected to fall. It is wider than the confidence interval when the studies differ."))
 }
@@ -173,7 +173,7 @@ reading_funnel <- function(m, p) {
   mb <- tryCatch(meta::metabias(m, method.bias = p$bias, k.min = 3), error = function(e) NULL)
   pv <- if (is.null(mb)) NA_real_ else suppressWarnings(as.numeric((mb$pval %||% mb$p.value %||% NA)[1]))
   if (length(pv) == 1 && is.finite(pv)) {
-    nm <- c(Egger = "Egger", Begg = "Begg", Thompson = "Thompson-Sharp")[[p$bias]]
+    nm <- BIAS_NAMES[[p$bias]]
     out <- c(out, if (pv < 0.05)
       sprintf("The %s test is significant (p %s): the plot is asymmetric, so small studies show different results from large ones. Publication bias is one explanation, but heterogeneity or chance can also cause it.", nm, .hw_p(pv))
       else sprintf("The %s test does not show asymmetry (p %s). This is not proof that there is no bias.", nm, .hw_p(pv)))
@@ -231,7 +231,7 @@ code_tab_ui <- function() {
     uiOutput("code_software"),
     code_block("4. Complete script", "code_full",
       "The whole workflow in one file: reading the CSV, analysis, plots saved at publication size, and the versions used.",
-      extra = downloadButton("dl_script2", "Download .R", class = "btn-primary btn-sm"))
+      extra = downloadButton("dl_script2", "R script (.R)", class = "btn-primary btn-sm"))
   )
 }
 

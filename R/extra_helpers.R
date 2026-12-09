@@ -41,7 +41,7 @@ mr_run <- function(m, x, kind = "number", label = "covariate", tau = "REML", hk 
   if (kind == "number" && length(unique(x)) < 2) return(list(ok = FALSE, error = "The covariate has the same value in every study."))
   if (kind == "group" && nlevels(x) < 2) return(list(ok = FALSE, error = "The covariate has only one group among the studies."))
   tau <- if (tau %in% c("REML", "DL", "PM", "ML", "HE", "EB", "SJ", "HS")) tau else "REML"
-  fit <- tryCatch(suppressWarnings(metafor::rma(yi = y, sei = se, mods = ~ x, method = tau, test = if (isTRUE(hk)) "knha" else "z")),
+  fit <- tryCatch(suppressWarnings(metafor::rma(yi = y, sei = se, mods = ~ x, method = tau, test = if (isTRUE(hk)) "adhoc" else "z")),
                   error = function(e) e)
   if (inherits(fit, "error")) return(list(ok = FALSE, error = paste("The meta-regression could not be fitted:", conditionMessage(fit))))
   ratio <- m$sm %in% EXTRA_RATIO
@@ -75,12 +75,22 @@ mr_run <- function(m, x, kind = "number", label = "covariate", tau = "REML", hk 
   list(ok = TRUE, fit = fit, k = k, table = tab, ratio = ratio, kind = kind, label = label, r2 = r2, i2 = fit$I2, tau2 = fit$tau2,
        qm = fit$QM, qm_p = qm_p, text = txt, x = x, y = y, se = se,
        code = c("# Meta-regression (metafor), using the effects and standard errors of the model above",
-                sprintf("res <- metafor::rma(yi = m$TE, sei = m$seTE, mods = ~ %s, method = \"%s\", test = \"%s\")", if (kind == "number") label else paste0("factor(", label, ")"), tau, if (isTRUE(hk)) "knha" else "z"),
+                sprintf("res <- metafor::rma(yi = m$TE, sei = m$seTE, mods = ~ %s, method = \"%s\", test = \"%s\")", if (kind == "number") label else paste0("factor(", label, ")"), tau, if (isTRUE(hk)) "adhoc" else "z"),
                 "summary(res)",
                 sprintf("metafor::regplot(res%s)", if (ratio) ", transf = exp" else "")))
 }
 
-mr_plot <- function(r) {
+# The outcome's title above a base-graphics figure, centred on the whole figure
+with_title <- function(title, draw) {
+  title <- trimws(title %||% "")
+  if (!length(title) || !nzchar(title)) return(draw())
+  op <- par(oma = c(0, 0, 1.8, 0)); on.exit(par(op))
+  draw()
+  mtext(title, side = 3, outer = TRUE, line = 0.2, font = 2, cex = 1.25)
+}
+
+mr_plot <- function(r, title = "") with_title(title, function() mr_plot0(r))
+mr_plot0 <- function(r) {
   if (!isTRUE(r$ok)) { plot.new(); text(0.5, 0.5, r$error); return(invisible()) }
   op <- par(mar = c(4.5, 4.5, 2, 1)); on.exit(par(op))
   if (r$kind == "number") {
@@ -102,7 +112,7 @@ infl_run <- function(m, tau = "REML", hk = TRUE) {
   keep <- is.finite(m$TE) & is.finite(m$seTE)
   if (sum(keep) < 3) return(list(ok = FALSE, error = "Influence diagnostics need at least 3 studies."))
   tau <- if (tau %in% c("REML", "DL", "PM", "ML", "HE", "EB", "SJ", "HS")) tau else "REML"
-  fit <- tryCatch(suppressWarnings(metafor::rma(yi = m$TE[keep], sei = m$seTE[keep], method = tau, test = if (isTRUE(hk)) "knha" else "z",
+  fit <- tryCatch(suppressWarnings(metafor::rma(yi = m$TE[keep], sei = m$seTE[keep], method = tau, test = if (isTRUE(hk)) "adhoc" else "z",
                                                 slab = m$studlab[keep])), error = function(e) e)
   if (inherits(fit, "error")) return(list(ok = FALSE, error = paste("The influence analysis could not run:", conditionMessage(fit))))
   inf <- tryCatch(suppressWarnings(stats::influence(fit)), error = function(e) e)
@@ -117,23 +127,23 @@ infl_run <- function(m, tau = "REML", hk = TRUE) {
     if (is.null(f)) NA_real_ else f$I2 }, numeric(1))
   list(ok = TRUE, table = tab, fit = fit, inf = inf, k = sum(keep),
        code = c("# Influence diagnostics (metafor)",
-                sprintf("res <- metafor::rma(yi = m$TE, sei = m$seTE, method = \"%s\", test = \"%s\", slab = m$studlab)", tau, if (isTRUE(hk)) "knha" else "z"),
+                sprintf("res <- metafor::rma(yi = m$TE, sei = m$seTE, method = \"%s\", test = \"%s\", slab = m$studlab)", tau, if (isTRUE(hk)) "adhoc" else "z"),
                 "inf <- influence(res)", "print(inf)", "plot(inf)",
                 "meta::baujat(m)", "meta::radial(m)"))
 }
 
-infl_plot <- function(r) {
+infl_plot <- function(r, title = "") with_title(title, function() {
   if (!isTRUE(r$ok)) { plot.new(); text(0.5, 0.5, r$error); return(invisible()) }
   plot(r$inf)
-}
+})
 
-baujat_plot <- function(m) {
+baujat_plot <- function(m, title = "") with_title(title, function() {
   tryCatch(meta::baujat(m, pch = 19, col = "#2F5D8A"), error = function(e) { plot.new(); text(0.5, 0.5, paste("Baujat plot not drawn:", conditionMessage(e))) })
-}
+})
 
-radial_plot <- function(m) {
+radial_plot <- function(m, title = "") with_title(title, function() {
   tryCatch(meta::radial(m), error = function(e) { plot.new(); text(0.5, 0.5, paste("Galbraith plot not drawn:", conditionMessage(e))) })
-}
+})
 
 # One-line reading of the influence table, for people who do not know the statistics
 infl_note <- function(r) {

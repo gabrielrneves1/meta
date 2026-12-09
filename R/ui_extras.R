@@ -12,7 +12,7 @@ forest_preview_svg <- function() HTML('<svg viewBox="0 0 520 190" role="img" ari
 <g class="m" text-anchor="end"><text x="512" y="44">0.66 [0.33; 1.32]</text><text x="512" y="66">0.75 [0.45; 1.22]</text><text x="512" y="88">0.63 [0.28; 1.40]</text><text x="512" y="110">0.83 [0.52; 1.30]</text><text x="512" y="132">0.80 [0.42; 1.52]</text></g>
 <polygon points="256,152 276,144 296,152 276,160" fill="#B01E32"/>
 <text x="8" y="156" class="b">Random effects</text><text x="512" y="156" class="b" text-anchor="end">0.73 [0.66; 0.79]</text>
-<text x="276" y="182" text-anchor="middle" class="m">Favours treatment</text><text x="352" y="182" class="m">Favours control</text></svg>')
+<text x="276" y="182" text-anchor="middle" class="m">Favors treatment</text><text x="352" y="182" class="m">Favors control</text></svg>')
 
 km_preview_svg <- function() HTML('<svg viewBox="0 0 520 210" role="img" aria-label="Example of two pooled Kaplan-Meier curves with confidence bands">
 <style>text{font:12px "Atkinson Hyperlegible",sans-serif;fill:#52606D}</style>

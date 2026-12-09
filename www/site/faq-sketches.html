@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page 5 sketches</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0f1b27; --card:#14263a; --line:#2a3b4d; --muted:#9fb2c5; --soft:#c9d6e2; --red:#b01e32; --rose:#ff8597; --green:#8be0b2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a131c; color: #eef2f6; font: 400 16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+  .page { max-width: 1320px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font: 400 46px/1.05 "Instrument Serif", serif; margin: 0 0 6px; } h1 em { color: #ff6f84; }
+  .sub { color: var(--muted); margin: 0; max-width: 80ch; }
+  .opt { margin-top: 48px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+  .bar b { font-size: 18px; font-weight: 600; } .bar span { color: var(--muted); font-size: 15px; }
+  .fit { position: relative; width: 100%; aspect-ratio: 1440 / 900; border-radius: 14px; overflow: hidden; background: var(--navy); box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
+  .st { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: scale(var(--k, 1)); padding: 72px 64px 0; }
+  h2 { font: 400 54px/1.05 "Instrument Serif", serif; margin: 0; } h2 em { color: #ff6f84; }
+  .lead { margin: 12px 0 0; font-size: 19px; color: var(--soft); max-width: 46ch; }
+  .go { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 12px; background: var(--red); color: #fff; text-decoration: none; font: 600 16px/1 "Instrument Sans"; white-space: nowrap; }
+  .go span { transition: transform .2s; } .go:hover span { transform: translateX(4px); }
+  .note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+
+  /* the methods row, shared */
+  .mq { position: absolute; left: 0; right: 0; bottom: 48px; }
+  .mq p { margin: 0 64px 14px; font-size: 14px; color: var(--muted); }
+  .mq__rail { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .mq ul { display: flex; gap: 64px; margin: 0; padding: 0; list-style: none; width: max-content; animation: mq 40s linear infinite; }
+  .mq li { font: 400 40px/1 "Instrument Serif", serif; color: #eef2f6; white-space: nowrap; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+
+  /* A: accordion */
+  .a-grid { display: grid; grid-template-columns: 420px 1fr; gap: 72px; }
+  .a-grid .go { margin-top: 28px; }
+  .acc { border-top: 1px solid var(--line); }
+  .acc details { border-bottom: 1px solid var(--line); }
+  .acc summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 4px; font: 500 21px/1.3 "Instrument Sans"; }
+  .acc summary::-webkit-details-marker { display: none; }
+  .acc summary i { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #3a5470; display: grid; place-items: center; font-style: normal; color: var(--rose); transition: transform .3s, background .3s; }
+  .acc details[open] summary i { transform: rotate(45deg); background: rgb(229 86 107 / .14); }
+  .acc details p { margin: -6px 4px 20px; color: var(--soft); font-size: 17px; max-width: 60ch; }
+
+  /* B: question cards */
+  .b-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .cards { margin-top: 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .q { border-radius: 18px; background: var(--card); border: 1px solid var(--line); padding: 22px 24px; min-height: 172px; transition: transform .2s, border-color .2s; }
+  .q:hover { transform: translateY(-2px); border-color: #3a5470; }
+  .q b { display: block; font: 500 19px/1.3 "Instrument Sans"; } .q p { margin: 10px 0 0; color: var(--soft); font-size: 16px; }
+  .q small { display: block; margin-bottom: 12px; font: 600 12px/1 "Instrument Sans"; letter-spacing: .08em; text-transform: uppercase; color: var(--rose); }
+
+  /* C: a conversation */
+  .c-grid { display: grid; grid-template-columns: 420px 1fr; gap: 72px; }
+  .c-grid .go { margin-top: 28px; }
+  .chat { display: grid; gap: 12px; align-content: start; }
+  .msg { max-width: 78%; padding: 14px 18px; border-radius: 18px; font-size: 17px; line-height: 1.45; opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .45s cubic-bezier(.22,1,.36,1); }
+  .msg.on { opacity: 1; transform: none; }
+  .msg--q { justify-self: end; background: #eef2f6; color: #16212c; border-bottom-right-radius: 6px; font-weight: 500; }
+  .msg--a { justify-self: start; background: var(--card); border: 1px solid var(--line); color: var(--soft); border-bottom-left-radius: 6px; }
+  .msg--a b { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: #fff; font: 500 13px/1 "Instrument Sans"; }
+  .msg--a b img { width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Page 5: <em>questions</em></h1>
+  <p class="sub">Three layouts. The file types are gone, the pause button is gone from the methods row, and each layout has a button to the Questions page. Answers are the ones already on the site, plus one about the R script.</p>
+
+  <!-- A -->
+  <section class="opt"><div class="bar"><div><b>A · Open one at a time</b> <span>an accordion: the first answer is open, the others open on click</span></div></div>
+    <div class="fit"><div class="st">
+      <div class="a-grid">
+        <div><h2>Questions <em>before you start</em></h2><p class="lead">The ones reviewers ask first. The rest are on the questions page.</p><a class="go" href="questions.html">See all questions <span aria-hidden="true">→</span></a></div>
+        <div class="acc" data-faq></div>
+      </div>
+      <div class="mq"><p>Methods and standards inside Ponderis</p><div class="mq__rail"><ul data-mq></ul></div></div>
+    </div></div></section>
+
+  <!-- B -->
+  <section class="opt"><div class="bar"><div><b>B · Six question cards</b> <span>every answer visible at once, in a three-by-two grid</span></div></div>
+    <div class="fit"><div class="st">
+      <div class="b-head"><div><h2>Questions <em>before you start</em></h2><p class="lead">Short answers to what reviewers ask first.</p></div><a class="go" href="questions.html">See all questions <span aria-hidden="true">→</span></a></div>
+      <div class="cards" data-cards></div>
+      <div class="mq"><p>Methods and standards inside Ponderis</p><div class="mq__rail"><ul data-mq></ul></div></div>
+    </div></div></section>
+
+  <!-- C -->
+  <section class="opt"><div class="bar"><div><b>C · A short conversation</b> <span>questions and answers appear one after the other, like a chat</span></div></div>
+    <div class="fit"><div class="st" id="c">
+      <div class="c-grid">
+        <div><h2>Questions <em>before you start</em></h2><p class="lead">What reviewers usually ask, answered in a line.</p><a class="go" href="questions.html">See all questions <span aria-hidden="true">→</span></a></div>
+        <div class="chat" data-chat></div>
+      </div>
+      <div class="mq"><p>Methods and standards inside Ponderis</p><div class="mq__rail"><ul data-mq></ul></div></div>
+    </div></div></section>
+
+  <p class="note">Sketches only. The chosen one replaces page 5 of the home.</p>
+</div>
+<script>
+(function () {
+  var QA = [
+    ["Do I need to know R for a meta-analysis?", "No. You pick from menus; the R packages run behind the screen.", "Code"],
+    ["Can two reviewers screen the same review?", "Yes. Ponderis lists the conflicts and the agreement as Cohen's kappa.", "Screening"],
+    ["Can I see the R code behind a result?", "Yes. Every result comes with its script, ready to download and rerun.", "Code"],
+    ["Where are my review files kept?", "On the computer that runs Ponderis, with R 4.1 or later.", "Files"],
+    ["Which figure files does a review export?", "PNG and TIFF at 300 dpi, PDF and SVG.", "Figures"],
+    ["What is in the example review?", "A made-up review of PCI against CABG: 40 records, four trials, two outcomes.", "Example"]
+  ];
+  var M = ["PRISMA flow chart", "RoB 2", "ROBINS-I", "Newcastle-Ottawa", "GRADE", "Risk ratio", "Hazard ratio", "Kaplan-Meier", "Meta-regression", "Funnel plot", "Egger's test"];
+  document.querySelectorAll("[data-mq]").forEach(function (u) { u.innerHTML = M.concat(M).map(function (x) { return "<li>" + x + "</li>"; }).join(""); });
+  document.querySelector("[data-faq]").innerHTML = QA.slice(0, 5).map(function (q, i) { return "<details" + (i ? "" : " open") + "><summary>" + q[0] + "<i>+</i></summary><p>" + q[1] + "</p></details>"; }).join("");
+  document.querySelector("[data-cards]").innerHTML = QA.map(function (q) { return '<div class="q"><small>' + q[2] + "</small><b>" + q[0] + "</b><p>" + q[1] + "</p></div>"; }).join("");
+  var chat = document.querySelector("[data-chat]");
+  chat.innerHTML = QA.slice(0, 3).map(function (q) { return '<div class="msg msg--q">' + q[0] + '</div><div class="msg msg--a"><b><img src="favicon.svg" alt="">Ponderis</b>' + q[1] + "</div>"; }).join("");
+  function playChat() { var ms = chat.querySelectorAll(".msg"); ms.forEach(function (m) { m.classList.remove("on"); }); ms.forEach(function (m, i) { setTimeout(function () { m.classList.add("on"); }, 400 + i * 900); }); }
+  var seen = false;
+  new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !seen) { seen = true; playChat(); } }); }, { threshold: .5 }).observe(document.getElementById("c"));
+  function fit() { document.querySelectorAll(".fit").forEach(function (f) { f.firstElementChild.style.setProperty("--k", f.clientWidth / 1440); }); }
+  addEventListener("resize", fit); fit();
+})();
+</script>
+</body>
+</html>
