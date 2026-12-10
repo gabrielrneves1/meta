@@ -1,3 +1,4 @@
+const H = require('../browser_helpers');
 // Validation D: the in-browser digitizer, end to end, on synthetic figures with known curves.
 // Usage: start the app (shiny::runApp(".", port = 4760)), then: node tests/validation/val_digitizer.js http://127.0.0.1:4760
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -9,9 +10,9 @@ const cal = JSON.parse(fs.readFileSync('tests/out/valfig_cal.json'));
   const out = [];
   for (const k of Object.keys(cal)) {
     const c = cal[k];
-    const pg = await b.newPage({ viewport: { width: 1600, height: 1500 } });
+    const pg = await b.newPage({ viewport: { width: 1600, height: 1500 } }); await H.setup(pg);
     await pg.goto(url); await pg.waitForTimeout(2000);
-    await pg.click('.mode-bar span:has-text("Digitize")'); await pg.waitForTimeout(500);
+    await H.goMode(pg, 'dig'); await pg.waitForTimeout(500);
     await pg.setInputFiles('#dig_file', 'tests/out/' + c.file); await pg.waitForTimeout(1500);
     const at = async (px, py) => pg.evaluate(([px, py]) => { const cv = document.getElementById('dig_canvas'); cv.scrollIntoView({ block: 'center' });
       const r = cv.getBoundingClientRect(), z = window.KMDigitizer.zoom; return { x: r.left + px * z, y: r.top + py * z }; }, [px, py]);
@@ -27,7 +28,7 @@ const cal = JSON.parse(fs.readFileSync('tests/out/valfig_cal.json'));
     const curves = isLog ? [['Log-x curve', 0]] : [['Intervention', 0.025], ['Control', 0.045]];
     const truth = (rate, x) => isLog ? 0.9 - 0.25 * Math.log10(x) : Math.exp(-rate * x);
     for (const [arm, rate] of curves) {
-      await pg.fill('#dig_study', 'Fig ' + k); await pg.fill('#dig_arm', arm);
+      await H.digStudy(pg, 'Fig ' + k); await pg.fill('#dig_arm', arm);
       await pg.click('[data-dig-mode="pick"]');
       const fx = isLog ? Math.log10(10) / 3 : 8 / 60, px = c.x0 + (c.x60 - c.x0) * fx, py = c.y0 + (c.y1 - c.y0) * truth(rate, isLog ? 10 : 8);
       const p = await at(px, py); await pg.mouse.click(p.x, p.y);

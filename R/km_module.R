@@ -417,7 +417,7 @@ km_server <- function(input, output, session, forest_raw, forest_note) {
   save_dev <- function(file, ext, w, h) {
     switch(ext,
       png = ragg::agg_png(file, width = w, height = h, units = "in", res = 300),
-      pdf = grDevices::cairo_pdf(file, width = w, height = h),
+      pdf = pdf_dev(file, w, h),
       svg = svglite::svglite(file, width = w, height = h))
   }
 

@@ -1,3 +1,4 @@
+const H = require('./browser_helpers');
 // Browser test: every figure of the forest-plot area has its download buttons, they deliver real files, and "How to read this" sits between the figure and the buttons.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const URL = process.argv[2] || 'http://127.0.0.1:4747';
@@ -5,10 +6,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
-  const pg = await ctx.newPage(); pg.setDefaultTimeout(10000);
+  const pg = await ctx.newPage(); await H.setup(pg); pg.setDefaultTimeout(10000);
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.addInitScript(() => { setInterval(() => { const r = document.querySelector('input[name=mode]:checked'); const v = r && r.value; if (v !== window.__lm) { window.__lm = v; setTimeout(() => document.querySelectorAll('.step.collapsed .step-head').forEach(h => h.click()), 250); } }, 150); });
-  await pg.goto(URL); await pg.waitForTimeout(2500); await pg.click('.mode-bar span:has-text("Forest plot")'); await pg.waitForTimeout(600);
+  await pg.goto(URL); await pg.waitForTimeout(2500); await H.goMode(pg, 'forest'); await pg.waitForTimeout(600);
   await pg.click('#load_example2'); await pg.waitForTimeout(5000);
   const dl = async (id, minBytes = 2000) => {
     const [d] = await Promise.all([pg.waitForEvent('download', { timeout: 30000 }), pg.evaluate(i => document.getElementById(i).click(), id)]);

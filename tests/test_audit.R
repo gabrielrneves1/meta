@@ -48,6 +48,13 @@ ok(measure_label("RR") == "Risk ratio" && measure_label("PLOGIT") == "Proportion
    measure_label("IRFT") == "IRFT" && measure_label(NULL) == "Effect estimate" && measure_label(NA) == "Effect estimate", "measure_label never stops, whatever the measure")
 ok(all(vapply(unlist(SM_CHOICES), function(x) nzchar(measure_label(x)), TRUE)), "every measure the app offers has a label")
 
+# BUG 5 (found by the browser tests): every PDF download used cairo_pdf(), which fails on a Mac without XQuartz
+# although capabilities("cairo") says TRUE; the download answered 404. pdf_dev() falls back to base pdf().
+f <- tempfile(fileext = ".pdf"); pdf_dev(f, 6, 4); plot(1:3, main = "I\u00b2"); invisible(dev.off())
+ok(file.exists(f) && file.size(f) > 1000 && identical(readBin(f, "raw", 4), charToRaw("%PDF")), "pdf_dev always writes a PDF (Cairo or base pdf)")
+ok(!any(grepl("grDevices::cairo_pdf\\(", unlist(lapply(c("app.R", list.files("R", "\\.R$", full.names = TRUE)), readLines, warn = FALSE)))) |
+   identical(sum(grepl("grDevices::cairo_pdf\\(", readLines("R/helpers.R"))), 2L), "no download calls cairo_pdf directly (only pdf_dev does)")
+
 # BUG 2: PRISMA stopped with an R error ("invalid format '%d'") when a typed count had decimals and a step went negative
 fl <- tryCatch(prisma_flow(db = 10.5, excl_screen = 20), error = function(e) e)
 ok(!inherits(fl, "error") && length(fl$errors) >= 1 && grepl("-9.5", fl$errors[1], fixed = TRUE), "PRISMA: decimal counts give a readable error, not a crash")

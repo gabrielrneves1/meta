@@ -121,7 +121,7 @@ Rscript tests/run_all.R audit   # só os arquivos que casam com o padrão
 | 3 | **Alta** | médio × baixo | Regra de lint para `vetor_nomeado[[x]]` com `x` vindo de dados (classe de B2/B3); trocar por helper seguro. |
 | 4 | **Alta** | médio × médio | Testes de servidor para os fluxos de IA atuais (Evidence, Full text, RoB, Screening) com o `ponderis.ai_transport` falso, já suportado pelo código. |
 | 5 | Média | alto × médio | Fixar versões (`renv.lock` ou `DESCRIPTION`) — resultados estatísticos mudam entre versões do `meta`. |
-| 6 | Média | médio × médio | Testes Playwright no CI (subir o app, portas por variável, gerar os fixtures de `tests/out`). |
+| 6 | ~~Média~~ **Feito** | — | ~~Testes Playwright no CI~~ (seção 9). (subir o app, portas por variável, gerar os fixtures de `tests/out`). |
 | 7 | Média | médio × alto | Modularizar: `screen_module.R` (1.6 mil linhas), `app.R` (725), linhas muito longas; migrar para `moduleServer()` com namespaces. |
 | 8 | Média | médio × baixo | Observabilidade: log estruturado (ex. `logger`) nos `tryCatch` que hoje engolem erros; métricas de chamadas de IA/APIs. |
 | 9 | Média | médio × baixo | `shiny.maxRequestSize = 300 MB` + PDFs em `tempdir()`: limitar por usuário/sessão e limpar ao fim da sessão num deploy multiusuário. |
@@ -158,3 +158,25 @@ Rscript tests/run_all.R audit   # só os arquivos que casam com o padrão
 
 Testes: `tests/test_auth.R` (30 verificações: unidade + servidor com `testServer`, inclusive uma falha real de disco).
 Verificado também no navegador: cadastro, senha errada, login, falha de disco ao salvar, bloqueio de saída e recuperação.
+
+## 9. Terceira rodada: testes de navegador (Playwright) no CI
+
+- Os 9 testes estavam todos quebrados: navegavam por uma barra de menus que hoje só aparece dentro de uma revisão,
+  por etapas que viraram abas, e por telas que foram redesenhadas ou removidas.
+- `tests/browser_helpers.js` concentra a navegação; `tests/run_browser.sh` gera as figuras, sobe o app numa cópia
+  temporária e roda tudo; novo job `browser-tests` no CI (com cache dos pacotes R nos dois jobs).
+- Atualizados ao app atual: digitalizador (estudo escolhido pela lista, papel Treatment/Control ao salvar, análise
+  agrupada montada sozinha), Kaplan-Meier, revisão/GRADE (botões de avaliação), downloads.
+- Removido: `test_conv_browser.js` (a página "Calculator" não está mais montada no app; as contas seguem em
+  `test_conv.R`/`test_audit.R`). Partes removidas de outros testes: ida e volta de arquivo de projeto do digitalizador
+  e o construtor manual de comparações (substituídos por salvar na revisão e pela análise agrupada); PRISMA digitado
+  (hoje vem da Triagem; contas em `test_review.R`).
+- `test_dig_browser.js` só imprimia valores; agora tem asserções (erro de traçado < 0,02 e HR agrupado ≈ 0,556).
+
+**Bug encontrado pelos testes de navegador — B8: download em PDF dava erro 404 (Alto)**
+- Causa: todos os downloads em PDF (forest, leave-one-out, funil, influência, subgrupos, meta-regressão, KM, PRISMA,
+  risco de viés) usavam `cairo_pdf()`. Num Mac sem XQuartz, `capabilities("cairo")` diz TRUE mas o Cairo não carrega.
+- Correção: `pdf_dev()` em `R/helpers.R` testa o Cairo uma vez e cai para o `pdf()` do R quando ele não funciona.
+- Validar: `test_downloads_browser.js` (21 downloads, todos com arquivo real) e `test_audit.R`.
+
+Resultado: 8 de 8 arquivos de navegador passam (cerca de 85 verificações), além dos 18 arquivos R.

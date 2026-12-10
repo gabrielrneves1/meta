@@ -53,7 +53,7 @@ review_server <- function(input, output, session, fit, prefill = NULL, figs = NU
 
   save_plot <- function(file, ext, w, h, draw) {
     switch(ext, png = ragg::agg_png(file, width = w, height = h, units = "in", res = 300),
-                pdf = grDevices::cairo_pdf(file, width = w, height = h), svg = svglite::svglite(file, width = w, height = h))
+                pdf = pdf_dev(file, w, h), svg = svglite::svglite(file, width = w, height = h))
     on.exit(grDevices::dev.off()); draw()
   }
 
@@ -127,7 +127,7 @@ review_server <- function(input, output, session, fit, prefill = NULL, figs = NU
     } else { w <- rob_w() / 96; h <- rob_h() / 96; draw <- function() rob_traffic_plot(d, tool) }
     switch(ext, png = ragg::agg_png(file, width = w, height = h, units = "in", res = 300),
                 tiff = ragg::agg_tiff(file, width = w, height = h, units = "in", res = 300, compression = "lzw"),
-                pdf = grDevices::cairo_pdf(file, width = w, height = h))
+                pdf = pdf_dev(file, w, h))
     on.exit(grDevices::dev.off()); draw()
   }
   if (!is.null(figs)) figs$rob <- list(ok = function() nrow(complete_rows()) > 0, sig = function() wr_hash(paste(deparse(complete_rows()), rob_tool(), collapse = "")),

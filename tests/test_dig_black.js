@@ -1,3 +1,4 @@
+const H = require('./browser_helpers');
 // Digitizer on a black-and-white figure (solid curve and dashed curve that cross, grey grid lines).
 // Usage: start the app on port 4760, then: node tests/test_dig_black.js http://127.0.0.1:4760
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -11,10 +12,10 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
 const interp = (x, col) => { for (let i = 1; i < truth.length; i++) if (truth[i][0] >= x) { const a = truth[i - 1], b = truth[i]; return a[col] + (b[col] - a[col]) * (x - a[0]) / (b[0] - a[0] || 1); } return truth[truth.length - 1][col]; };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || process.env.CHROMIUM_PATH || undefined });
-  const pg = await b.newPage({ viewport: { width: 1600, height: 1500 } });
+  const pg = await b.newPage({ viewport: { width: 1600, height: 1500 } }); await H.setup(pg);
   await pg.addInitScript(() => { setInterval(() => { const r = document.querySelector('input[name=mode]:checked'); const v = r && r.value; if (v !== window.__lm) { window.__lm = v; setTimeout(() => document.querySelectorAll('.step.collapsed .step-head').forEach(h => h.click()), 250); } }, 150); });
   await pg.goto(url); await pg.waitForTimeout(2000);
-  await pg.click('.mode-bar span:has-text("Survival curves")'); await pg.waitForTimeout(500);
+  await H.goMode(pg, 'dig'); await pg.waitForTimeout(500);
   await pg.setInputFiles('#dig_file', 'tests/out/' + cal.file); await pg.waitForTimeout(1500);
   const at = async (px, py) => pg.evaluate(([px, py]) => { const cv = document.getElementById('dig_canvas'); cv.scrollIntoView({ block: 'center' });
     const r = cv.getBoundingClientRect(), z = window.KMDigitizer.zoom; return { x: r.left + px * z, y: r.top + py * z }; }, [px, py]);
@@ -23,7 +24,7 @@ const interp = (x, col) => { for (let i = 1; i < truth.length; i++) if (truth[i]
     await pg.click(`[data-dig-mode="${m}"]`); const p = await at(px, py); await pg.mouse.click(p.x, p.y);
   }
   const trace = async (COL, t0, name) => {
-    await pg.fill('#dig_study', 'Black'); await pg.fill('#dig_arm', name);
+    await H.digStudy(pg, 'Black'); await pg.fill('#dig_arm', name);
     await pg.click('[data-dig-mode="pick"]');
     const p = await at(cal.x0 + (cal.x20 - cal.x0) * t0 / 20, cal.y0 + AXIS_IN + (cal.y1 - cal.y0 - AXIS_IN) * interp(t0, COL)); await pg.mouse.click(p.x, p.y);
     await pg.click('[data-dig-act="trace"]'); await pg.waitForTimeout(300);

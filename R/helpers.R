@@ -331,6 +331,25 @@ validate_data <- function(d, type, map, p) {
 
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 
+# PDF device for every download. cairo_pdf embeds fonts and draws Unicode best, but on a Mac without XQuartz
+# capabilities("cairo") says TRUE and cairo_pdf() then fails to load ("failed to load cairo DLL"): the download
+# answered 404 and nothing was saved. It is tried once per R process; base pdf() is used when it does not work.
+.pdf_env <- new.env()
+cairo_pdf_ok <- function() {
+  if (is.null(.pdf_env$ok)) .pdf_env$ok <- isTRUE(tryCatch({
+    f <- tempfile(fileext = ".pdf"); before <- grDevices::dev.cur()
+    suppressWarnings(grDevices::cairo_pdf(f, width = 2, height = 2))
+    opened <- grDevices::dev.cur() != before && identical(names(grDevices::dev.cur()), "cairo_pdf")
+    if (opened) { graphics::plot.new(); grDevices::dev.off() }
+    opened && file.exists(f) && file.size(f) > 0
+  }, error = function(e) FALSE))
+  .pdf_env$ok
+}
+pdf_dev <- function(file, width, height) {
+  if (cairo_pdf_ok()) grDevices::cairo_pdf(file, width = width, height = height)
+  else grDevices::pdf(file, width = width, height = height, useDingbats = FALSE)
+}
+
 # p-value of the Q test as one number. A GLMM (metaprop with the logit) gives two, Wald and likelihood ratio:
 # the Wald one is used everywhere (as in the Writing results), so `if (p < ...)` never sees a vector.
 # Short name of the effect measure for the result card. `[[` on a named vector stops with "subscript out of bounds"

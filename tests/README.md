@@ -29,14 +29,18 @@ can be set in the environment. The runner exits with status 1 when a file fails,
 
 ## Browser tests (Playwright)
 
-They need the app running and Playwright installed:
-
 ```sh
-Rscript -e "shiny::runApp('.', port = 4747)" &     # some files use ports 4760-4763: start the app there too
-npm install playwright && npx playwright install chromium
-node tests/test_dig_browser.js
+npm install playwright && npx playwright install chromium    # once
+bash tests/run_browser.sh                                     # all browser tests
+bash tests/run_browser.sh dig_ review                         # only the files whose name matches
 ```
 
-`PLAYWRIGHT_MODULE` (or `PLAYWRIGHT_PATH`) points to a Playwright install elsewhere, and `CHROMIUM_PATH`
-(or `CHROME_PATH`) to a Chromium binary; by default the installed `playwright` package and its own browser are used.
-They are not in CI yet (see the backlog in the audit report).
+`run_browser.sh` makes the test figures (`tests/make_fig.R`, `tests/validation/make_figs.R`, `make_black_fig.R`),
+starts the app on port 4747 in a temporary copy (so test accounts and reviews never land in `./projects`), runs every
+browser test against it and prints a summary; a test that prints `FAIL` fails even when it forgets the exit code.
+`PORT`, `BROWSER_TEST_TIMEOUT` (seconds per file, default 300) and `PLAYWRIGHT_MODULE` (a Playwright install elsewhere)
+can be set. CI runs it in the `browser-tests` job of `.github/workflows/tests.yml`; on failure the screenshots and the
+app log are uploaded as the `browser-test-out` artifact.
+
+`tests/browser_helpers.js` holds the steps every browser test shares: `setup` (shows every step of the side panels,
+which became tabs), `goMode` (switches the area of the app), `digStudy`, `pick` (a Shiny select) and `digPair`.

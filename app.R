@@ -658,7 +658,7 @@ server <- function(input, output, session) {
     switch(ext,
       png = ragg::agg_png(file, width = w, height = h, units = "in", res = 300),
       tiff = ragg::agg_tiff(file, width = w, height = h, units = "in", res = 300, compression = "lzw"),
-      pdf = grDevices::cairo_pdf(file, width = w, height = h),
+      pdf = pdf_dev(file, w, h),
       svg = svglite::svglite(file, width = w, height = h))
     on.exit(grDevices::dev.off())
     eval(parse(text = f$code$forest), f$env)
@@ -671,7 +671,7 @@ server <- function(input, output, session) {
   save_sens <- function(file, ext, w, h, code, f) {
     switch(ext,
       png = ragg::agg_png(file, width = w, height = h, units = "in", res = 300),
-      pdf = grDevices::cairo_pdf(file, width = w, height = h),
+      pdf = pdf_dev(file, w, h),
       svg = svglite::svglite(file, width = w, height = h))
     on.exit(grDevices::dev.off())
     eval(parse(text = code), f$env)
@@ -691,7 +691,7 @@ server <- function(input, output, session) {
     withProgress(message = "Preparing the zip file", value = 0.1, {
       one <- function(nm, ext, w, h, draw) tryCatch({
         p <- file.path(d, "figures", paste0(nm, ".", ext))
-        switch(ext, png = ragg::agg_png(p, width = w, height = h, units = "in", res = 300), pdf = grDevices::cairo_pdf(p, width = w, height = h), svg = svglite::svglite(p, width = w, height = h))
+        switch(ext, png = ragg::agg_png(p, width = w, height = h, units = "in", res = 300), pdf = pdf_dev(p, w, h), svg = svglite::svglite(p, width = w, height = h))
         draw(); grDevices::dev.off()
       }, error = function(err) { while (grDevices::dev.cur() > 1) grDevices::dev.off() })
       for (ext in c("png", "pdf", "svg")) one("forest_plot", ext, f$w, f$h, function() eval(parse(text = f$code$forest), f$env))
