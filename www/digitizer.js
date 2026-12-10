@@ -259,6 +259,7 @@
     for (var y4 = ya; y4 <= yb; y4++) if (ar2[y4]) { axisRow[Math.max(ya, y4 - 1)] = true; axisRow[Math.min(yb, y4 + 1)] = true; }
     for (var x4 = xa; x4 <= xb0; x4++) if (ac2[x4]) { axisCol[Math.max(xa, x4 - 1)] = true; axisCol[Math.min(xb0, x4 + 1)] = true; }
     var useMask = $('dig_mask') && $('dig_mask').checked && S.masks && S.masks.length, mhw = num('dig_maskw'); if (isNaN(mhw) || mhw < 0) mhw = 4;
+    var anchored = false;
     // where the curve begins: its top (survival curves start at the top of the scale), its bottom (cumulative incidence), or where you clicked
     // "auto" (the default) follows the type of figure: a falling curve (survival) begins at the top, a rising one (cumulative incidence) at the bottom
     var smSel = $('dig_start') ? $('dig_start').value : 'auto', ctp = $('dig_ctype') ? $('dig_ctype').value : 'survival';
@@ -325,18 +326,21 @@
 
     // pass 2: follow the curve from its beginning. Every `step` columns, but column by column where the curve is steep
     // (the first months of a survival curve), so that the early drop is not reduced to two or three points
-    var out = [], pending = [], nFilled = 0, last = startPt, lastMid = null, started = false, steep = false;
+    var nFilled = 0;
     var colAt = {}; cols.forEach(function (cc) { colAt[cc.x] = cc; });
     function dist(r, ref) { return ref < r.a ? r.a - ref : (ref > r.b ? ref - r.b : 0); }   // a steep run that contains the expected position is at distance 0
-    for (var xx = xa; xx <= xbEnd;) {
+    // dir = 1: left to right from xFrom; dir = -1: right to left (used when the trace is anchored where you clicked)
+    function follow(dir, xFrom, xTo, init) {
+    var out = [], pending = [], last = init.last, lastMid = null, started = init.started, steep = false;
+    for (var xx = xFrom; dir > 0 ? xx <= xTo : xx >= xTo;) {
       var cc = colAt[xx];
-      if (!cc) { xx += 1; continue; }
+      if (!cc) { xx += dir; continue; }
       var runs = cc.runs, ref, ys = null, accepted = null;
       // while ignoring saved curves, the expected position keeps the same distance from the saved curve as the last point had
       // (a dashed curve can hide behind it for a long stretch)
       if (useMask) ref = (cc.mid !== null && lastMid !== null) ? cc.mid + (last.py - lastMid) : last.py; else ref = last.py;
       // runs too far from the expected position (legend, text, the frame) are refused; the allowance grows while no point is found
-      var allowed = started ? Math.min(80, 25 + 3 * Math.max(0, Math.round((cc.x - last.px) / step) - 1)) : 60;
+      var allowed = started ? Math.min(80, 25 + 3 * Math.max(0, Math.round(Math.abs(cc.x - last.px) / step) - 1)) : 60;
       // where the saved curve is steep, a curve a little to the side of it is far away vertically: allow for that
       if (useMask) allowed += Math.min(100, 8 * cc.sl);
       runs = runs.filter(function (r) { return dist(r, ref) <= allowed; });
@@ -369,7 +373,21 @@
         pending.push({ px: cc.x, py: Math.round(ref), mid: cc.mid, filled: true });
         steep = cc.msteep;   // also column by column where the saved curve (and so the hidden one) is steep
       } else steep = false;
-      xx += steep ? 1 : step;
+      xx += dir * (steep ? 1 : step);
+    }
+    return out;
+    }
+    var out = follow(1, xa, xbEnd, { last: startPt, started: false });
+    // The click that picked the colour also says WHICH curve to follow. Two curves of the same colour and style (two solid
+    // black lines, told apart only by their markers) begin together at the top left, and the trace from there can take the
+    // other one. When the trace does not pass where you clicked, it is traced again from the click: right, then left.
+    if (sm !== 'click' && S.startX !== undefined && out.length) {
+      var near = out.reduce(function (u, v) { return Math.abs(v.px - S.startX) < Math.abs(u.px - S.startX) ? v : u; });
+      if (Math.abs(near.px - S.startX) <= 2 * step && Math.abs(near.py - S.startY) > Math.max(2 * T, 6)) {
+        var cx0 = Math.round(S.startX), click = { px: cx0, py: S.startY };
+        var right = follow(1, cx0, xbEnd, { last: click, started: true }), left = follow(-1, cx0 - 1, xa, { last: click, started: true });
+        if (right.length + left.length >= 5) { out = left.reverse().concat(right); anchored = true; }
+      }
     }
     nFilled = out.filter(function (q) { return q.filled; }).length;
     if (out.length < 5) { status('Too few pixels matched this color. Pick the color again on a thicker part of the line, or raise the tolerance.', 'err'); return; }
@@ -381,6 +399,7 @@
     status(out.length + ' points traced' + (nFilled ? ' (' + nFilled + ' in orange: the curve is hidden there, behind a saved curve or between dashes, so its position was estimated)' : '') +
       '. Check them on the figure; use Erase for stray points (legend, censor marks), then Save this curve.' +
       (longPart ? '' : ' (No long continuous line of this color was found, so it was followed as a dashed or broken curve.)') +
+      (anchored ? ' Another curve of the same color starts at the same place: the trace follows the curve you clicked.' : '') +
       (warn || (useMask ? '' : ' Another curve of the same color (for example a dashed one)? Save this one, then press "Same color: next curve".')), warn ? 'err' : 'ok');
   }
 
