@@ -118,7 +118,7 @@ extra_server <- function(input, output, session, fit, raw, figs = NULL) {
   output$mr_code <- renderText({ r <- mr_res(); req(isTRUE(r$ok)); paste(r$code, collapse = "\n") })
 
   save_base <- function(file, ext, w, h, draw) {
-    if (ext == "png") ragg::agg_png(file, width = w, height = h, units = "in", res = 300) else grDevices::cairo_pdf(file, width = w, height = h)
+    if (ext == "png") ragg::agg_png(file, width = w, height = h, units = "in", res = 300) else pdf_dev(file, w, h)
     on.exit(grDevices::dev.off()); draw()
   }
   output$dl_mr_png <- downloadHandler("meta_regression.png", function(file) { r <- mr_res(); req(isTRUE(r$ok)); save_base(file, "png", 6.5, 4.8 + tt_in(), function() mr_plot(r, ttl())) })
@@ -205,7 +205,7 @@ extra_server <- function(input, output, session, fit, raw, figs = NULL) {
   output$sg_code <- renderText({ r <- sg_res(); req(isTRUE(r$ok)); sg_code_txt(r) })
   sg_save <- function(ext) function(file) {
     r <- sg_res(); req(isTRUE(r$ok))
-    switch(ext, png = ragg::agg_png(file, width = r$w, height = r$h, units = "in", res = 300), pdf = grDevices::cairo_pdf(file, width = r$w, height = r$h), svg = svglite::svglite(file, width = r$w, height = r$h))
+    switch(ext, png = ragg::agg_png(file, width = r$w, height = r$h, units = "in", res = 300), pdf = pdf_dev(file, r$w, r$h), svg = svglite::svglite(file, width = r$w, height = r$h))
     on.exit(grDevices::dev.off()); sg_draw(r)
   }
   output$dl_sg_png <- downloadHandler("forest_plot_subgroups.png", sg_save("png"))

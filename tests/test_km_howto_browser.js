@@ -1,15 +1,16 @@
+const H = require('./browser_helpers');
 // Browser test: hover hints on the Survival curves options and the "How to read this" panels of its result tabs.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const URL = process.argv[2] || 'http://127.0.0.1:4747', SHOTS = process.argv[3] || '';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-  const pg = await b.newPage({ viewport: { width: 1440, height: 1000 } }); pg.setDefaultTimeout(8000);
+  const pg = await b.newPage({ viewport: { width: 1440, height: 1000 } }); await H.setup(pg); pg.setDefaultTimeout(8000);
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.addInitScript(() => { setInterval(() => { const r = document.querySelector('input[name=mode]:checked'); const v = r && r.value; if (v !== window.__lm) { window.__lm = v; setTimeout(() => document.querySelectorAll('.step.collapsed .step-head').forEach(h => h.click()), 250); } }, 150); });
   await pg.goto(URL); await pg.waitForTimeout(2500);
-  await pg.click('.mode-bar span:has-text("Survival curves")'); await pg.waitForTimeout(800);
-  await pg.click('.subnav-btn[data-mode="km"]'); await pg.waitForTimeout(1200);
+  await H.goMode(pg, 'dig'); await pg.waitForTimeout(800);
+  await H.goMode(pg, 'km'); await pg.waitForTimeout(1200);
   const card = async () => ((await pg.textContent('.hint-card.on').catch(() => '')) || '').replace(/\s+/g, ' ');
   const settle = async sel => { await pg.locator(sel).first().scrollIntoViewIfNeeded(); await pg.mouse.move(5, 5); await pg.waitForTimeout(500); };
   const hoverLabel = async (id) => { const sel = `label[for="${id}"]`; await settle(sel); await pg.hover(sel); await pg.waitForTimeout(1100); };
@@ -29,7 +30,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); 
   await settle('#km_conf'); await pg.hover('#km_conf'); await pg.waitForTimeout(1100); ok(/confidence bands/.test(await card()), 'check box hint');
   // radio
   await pg.mouse.move(5, 5); await pg.waitForTimeout(300);
-  await pg.click('.results a[data-value="hr"]'); await pg.waitForTimeout(1500);
+  await pg.click('#km_tabs a[data-value="hr"]'); await pg.waitForTimeout(1500);
   await settle('.radio:has(input[value="published_first"])'); await pg.hover('.radio:has(input[value="published_first"])'); await pg.waitForTimeout(1100);
   ok(/Published first/.test(await card()), 'radio option hint');
   // selectize option
@@ -49,7 +50,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); 
     if (SHOTS) await pg.screenshot({ path: `${SHOTS}/km_howto_${v}.png`, fullPage: true });
   }
   // digitizer
-  await pg.click('.subnav-btn[data-mode="dig"]').catch(() => {}); await pg.waitForTimeout(1200);
+  await H.goMode(pg, 'dig'); await pg.waitForTimeout(1200);
   const dl = await pg.locator('label[for="dig_nr"]').count();
   if (dl) { await hoverLabel('dig_nr'); ok(/Numbers at risk/.test(await card()), 'digitizer label hint'); }
   ok(errs.length === 0, 'no page errors ' + errs.join('|'));
