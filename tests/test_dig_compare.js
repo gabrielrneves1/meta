@@ -1,12 +1,12 @@
 // Browser test of the library flow: save each curve once with all its details, then build comparisons from the saved curves
 // (no digitizing again), check the hazard ratios, the names, the time multiplier and the project file.
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/npm-tools/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs = require('fs');
 const url = process.argv[2] || 'http://127.0.0.1:4747';
 const cal = JSON.parse(fs.readFileSync('tests/out/valfig_cal.json')).A;
 const ok = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else console.log('OK  ', m); };
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || process.env.CHROMIUM_PATH || undefined });
   const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1600, height: 1500 } });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.addInitScript(() => { setInterval(() => { const r = document.querySelector('input[name=mode]:checked'); const v = r && r.value; if (v !== window.__lm) { window.__lm = v; setTimeout(() => document.querySelectorAll('.step.collapsed .step-head').forEach(h => h.click()), 250); } }, 150); });

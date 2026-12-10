@@ -14,7 +14,7 @@ km_ref_list <- c(
 
 # ---- small formatting helpers ---------------------------------------------------------
 .rp_num <- function(x, d = 2) formatC(x, format = "f", digits = d)
-.rp_p <- function(p) if (is.na(p)) "P not available" else if (p < 0.001) "P < 0.001" else sprintf("P = %.3f", p)
+.rp_p <- function(p) { p <- as.numeric(p)[1]; if (is.na(p)) "P not available" else if (p < 0.001) "P < 0.001" else sprintf("P = %.3f", p) }
 .rp_hr <- function(h, lo, hi, label = "HR") sprintf("%s %.2f, 95%% CI %.2f to %.2f", label, h, lo, hi)
 .rp_join <- function(x) {
   x <- x[nzchar(x)]

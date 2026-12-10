@@ -65,7 +65,8 @@ guide_metareg <- function() howto_list(
 # ---- Readings of the user's own numbers ----------------------------------------
 
 .hw_n <- function(x, d = 2) formatC(x, digits = d, format = "f")
-.hw_p <- function(p) if (is.na(p)) "n/a" else if (p < 0.001) "< 0.001" else paste("=", formatC(p, digits = 3, format = "f"))
+# a GLMM (metaprop, logit) gives two Q tests (Wald and likelihood ratio): the first one, Wald, is reported, as in write_helpers.R
+.hw_p <- function(p) { p <- as.numeric(p)[1]; if (length(p) != 1 || is.na(p)) "n/a" else if (p < 0.001) "< 0.001" else paste("=", formatC(p, digits = 3, format = "f")) }
 .hw_bt <- function(m, v) tryCatch(meta::backtransf(v, sm = m$sm, n = m$n.harmonic.mean), error = function(e) v)
 
 reading_forest <- function(m, p) {

@@ -28,6 +28,10 @@ for (type in c("dich", "cont", "gen", "prop")) {
     stopifnot(grepl("pooled", as.character(output$results_txt$html)) && grepl("Heterogeneity", as.character(output$results_txt$html)))
     p <- output$forest_plot; stopifnot(!is.null(p$src))
     cat("   headline + methods + forest plot rendered\n")
+    # the result card above the controls (it stopped with "subscript out of bounds" for every proportion: audit 2026-12)
+    rc <- tryCatch(as.character(output$fp_result$html), error = function(e) paste("ERROR", conditionMessage(e)))
+    stopifnot(!grepl("^ERROR", rc), grepl("ra2-v", rc, fixed = TRUE))
+    cat("   result card rendered\n")
   })
 }
 cat("APP TESTS PASSED\n")

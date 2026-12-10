@@ -165,7 +165,7 @@ wr_b_rob <- function(F) {
 wr_b_stats <- function(F) {
   P <- F$pool
   if (is.null(P)) return(list(ok = FALSE, why = "Run the analysis in Forest plot first.", html = wr_par("Statistical analysis: ", wr_ph("run the analysis in the Forest plot mode"))))
-  p <- F$fit$p; sm <- P$sm; eff <- WR_SM[[sm]] %||% "effect size"
+  p <- F$fit$p; sm <- P$sm; eff <- unname(WR_SM[sm %||% ""]); if (length(eff) != 1 || is.na(eff)) eff <- "effect size"   # `[[` stops on a measure not in the list ("Other" has sm "")
   eff_txt <- sprintf("Effects were pooled as %s (%s) with 95%% confidence intervals (CIs).", eff, sm)
   if (p$model == "common") mod <- "A common-effect model was used."
   else {

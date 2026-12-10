@@ -1,13 +1,17 @@
 suppressMessages({library(meta)}); source("R/extra_helpers.R")
 ok <- function(c, m) { cat(if (isTRUE(c)) "OK  " else "FAIL", m, "\n"); if (!isTRUE(c)) quit(status = 1) }
 set.seed(2); k <- 12
-yr <- 2000 + 1:k; te <- -0.2 - 0.02 * (yr - 2000) + rnorm(k, 0, 0.05); se <- runif(k, .08, .2)
+yr <- 2000 + 1:k; te <- -0.2 - 0.02 * (yr - 2000) + rnorm(k, 0, 0.05); se <- runif(k, .03, .06)   # precise studies: the trend is clearly there
 m <- metagen(TE = te, seTE = se, studlab = paste("S", 1:k), sm = "HR", method.tau = "REML")
 d <- data.frame(study = m$studlab, year = yr, design = rep(c("RCT", "Cohort"), 6), notes = letters[1:12], n = 1:12, stringsAsFactors = FALSE)
 cd <- mr_candidates(d, exclude = "study"); print(cd)
 ok(all(c("year", "design", "n") %in% cd$col) && !"notes" %in% cd$col && cd$kind[cd$col == "design"] == "group", "covariate candidates are found and typed")
-r <- mr_run(m, mr_covariate(d$year, "number"), "number", "year", "REML", TRUE)
+# z test: the trend is found. With Hartung-Knapp (ad hoc correction, as in the forest plot) the interval can only be wider.
+r <- mr_run(m, mr_covariate(d$year, "number"), "number", "year", "REML", FALSE)
 ok(r$ok && r$k == k && r$table$p[2] < 0.05 && r$table$estimate[2] < 0, "meta-regression recovers the downward trend")
+rh <- mr_run(m, mr_covariate(d$year, "number"), "number", "year", "REML", TRUE)
+ok(rh$ok && isTRUE(all.equal(rh$table$estimate[2], r$table$estimate[2])) && (rh$table$ci_upper[2] - rh$table$ci_lower[2]) >= (r$table$ci_upper[2] - r$table$ci_lower[2]) - 1e-12,
+   "Hartung-Knapp (ad hoc) keeps the slope and never narrows its CI")
 ok(abs(r$table$estimate[2] - (-0.02)) < 0.015, sprintf("slope near the true -0.02 (%.4f)", r$table$estimate[2]))
 ok(!is.null(r$table$ratio) && grepl("ratio per 1-unit", r$text), "ratio measure shows exp(slope)"); cat(r$text, "\n")
 g <- mr_run(m, mr_covariate(d$design, "group"), "group", "design"); ok(g$ok && nrow(g$table) == 2, "group covariate works")

@@ -1,6 +1,6 @@
 // Digitizer on a black-and-white figure (solid curve and dashed curve that cross, grey grid lines).
 // Usage: start the app on port 4760, then: node tests/test_dig_black.js http://127.0.0.1:4760
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/npm-tools/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs = require('fs');
 const AXIS_IN = Number(process.env.AXIS_IN || 0);   // put the y = 0 calibration this many pixels below the x axis, so the axis line lies inside the traced area
 const url = process.argv[2] || 'http://127.0.0.1:4760';
@@ -10,7 +10,7 @@ const truth = fs.readFileSync('tests/out/valfig_' + FIG + '_truth.csv', 'utf8').
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 const interp = (x, col) => { for (let i = 1; i < truth.length; i++) if (truth[i][0] >= x) { const a = truth[i - 1], b = truth[i]; return a[col] + (b[col] - a[col]) * (x - a[0]) / (b[0] - a[0] || 1); } return truth[truth.length - 1][col]; };
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || process.env.CHROMIUM_PATH || undefined });
   const pg = await b.newPage({ viewport: { width: 1600, height: 1500 } });
   await pg.addInitScript(() => { setInterval(() => { const r = document.querySelector('input[name=mode]:checked'); const v = r && r.value; if (v !== window.__lm) { window.__lm = v; setTimeout(() => document.querySelectorAll('.step.collapsed .step-head').forEach(h => h.click()), 250); } }, 150); });
   await pg.goto(url); await pg.waitForTimeout(2000);

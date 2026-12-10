@@ -22,7 +22,10 @@ for (a in names(G)) {
                           subgroup = c(MM = "male recipient", FM = "male recipient", FF = "female recipient", MF = "female recipient")[[a]])
 }
 curve <- do.call(rbind, curve); risk <- do.call(rbind, risk); arms <- do.call(rbind, arms); rownames(curve) <- rownames(risk) <- rownames(arms) <- NULL
-stopifnot(identical(DIG_COLS$curve, KM_COLS$curve), identical(DIG_COLS$risk, KM_COLS$risk), identical(DIG_COLS$arms[1:8], KM_COLS$arms), identical(names(arms), DIG_COLS$arms), identical(names(dig_empty("arms")), DIG_COLS$arms))
+# the library keeps the Kaplan-Meier columns first, then its own (subgroup, and the outcome each curve belongs to)
+stopifnot(identical(DIG_COLS$curve[seq_along(KM_COLS$curve)], KM_COLS$curve), identical(DIG_COLS$risk[seq_along(KM_COLS$risk)], KM_COLS$risk),
+          identical(DIG_COLS$arms[seq_along(KM_COLS$arms)], KM_COLS$arms), all(vapply(DIG_COLS, function(x) "outcome" %in% x, TRUE)),
+          identical(names(arms), setdiff(DIG_COLS$arms, "outcome")), identical(names(dig_empty("arms")), DIG_COLS$arms))
 ok("the library has the subgroup column")
 
 cmp <- function(rows) { d <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE); names(d) <- c("unit", "group", "arm"); cbind(comparison = "C", d[, 1:2], study_id = "Kemna 2016", arm = d$arm) }

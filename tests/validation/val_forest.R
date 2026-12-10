@@ -64,7 +64,14 @@ add("Pre-calculated HR (from BCG)", "pooled log HR", m$TE.random, as.numeric(r3$
 # ---- 6. Single proportion, logit
 d4 <- data.frame(study = paste(b$author, b$year), events = b$tpos, n = b$tpos + b$tneg)
 m <- app_fit(d4, "prop", list(sm = "PLOGIT", model = "random", tau = "REML", hk = FALSE))
-e4 <- escalc("PLO", xi = events, ni = n, data = d4); r4 <- rma(yi, vi, data = e4, method = "REML")
-add("Single proportion, logit", "pooled logit proportion", m$TE.random, as.numeric(r4$beta), 1e-3, "metafor, same data")
+# the app uses a GLMM (random-intercept logistic regression) when lme4 is installed, inverse variance otherwise:
+# each is compared with the same method in metafor (comparing a GLMM with an inverse-variance fit differs by about 0.05)
+if (identical(m$method, "GLMM")) {
+  r4 <- suppressWarnings(rma.glmm(measure = "PLO", xi = events, ni = n, data = d4, method = "ML"))
+  add("Single proportion, logit (GLMM)", "pooled logit proportion", m$TE.random, as.numeric(r4$beta), 1e-3, "metafor rma.glmm, same data")
+} else {
+  e4 <- escalc("PLO", xi = events, ni = n, data = d4); r4 <- rma(yi, vi, data = e4, method = "REML")
+  add("Single proportion, logit", "pooled logit proportion", m$TE.random, as.numeric(r4$beta), 1e-3, "metafor, same data")
+}
 
 forest_validation <- do.call(rbind, res)

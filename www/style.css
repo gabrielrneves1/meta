@@ -1134,6 +1134,8 @@ html[data-stage="project"] .top-acct .crumb { display: flex; align-items: center
 .lc-or { display: flex; align-items: center; gap: .7rem; margin: 1rem 0 .8rem; color: #7A8896; font-size: var(--fs-small); }
 .lc-or::before, .lc-or::after { content: ""; flex: 1; height: 1px; background: #D9E0E7; }
 .lc-guest { width: 100%; border: 1px solid #C5CED6 !important; background: #fff !important; color: #0F1B27 !important; font-weight: 600; }
+.lc-err { margin-top: .7rem; font-size: var(--fs-small); color: #B23A48; line-height: 1.4; }
+.lc-err:empty { display: none; }
 .lc-note { margin-top: .9rem; font-size: var(--fs-small); color: #6B7B8A; line-height: 1.4; }
 @media (max-width: 900px) { .login-card { margin: 0 auto; } }
 

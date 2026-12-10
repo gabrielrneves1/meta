@@ -557,7 +557,7 @@ server <- function(input, output, session) {
     # the outcome, when the numbers come from Data collection
     oc <- if (!is.null(d$oid)) sub("\\.csv$", "", d$name %||% "") else if (nzchar(p$title %||% "")) p$title else ""
     nn <- tryCatch({ if (!is.null(m$n.e) && !is.null(m$n.c)) sum(m$n.e + m$n.c, na.rm = TRUE) else if (!is.null(m$n)) sum(m$n, na.rm = TRUE) else NA_real_ }, error = function(e) NA_real_)
-    meas <- c(RR = "Risk ratio", OR = "Odds ratio", HR = "Hazard ratio", RD = "Risk difference", MD = "Mean difference", SMD = "Std. mean difference", IRR = "Incidence rate ratio")[[m$sm]] %||% m$sm
+    meas <- measure_label(m$sm)
     # what it means, in the words of the plot: no clear difference when the interval crosses the line of no effect
     verdict <- if (prop) "" else if (is.finite(L) && is.finite(H) && L <= nul && H >= nul) "No clear difference" else if (is.finite(est)) (if (est < nul) p$left else p$right) else ""
     pt <- if (is.na(pv)) "p = n/a" else if (pv < 0.001) "p < 0.001" else paste("p =", formatC(pv, digits = 2, format = "f"))
@@ -582,7 +582,7 @@ server <- function(input, output, session) {
       if (p$model == "both") div(class = "ra2-second", sprintf("Common effect %s (95%% CI %s to %s)", num(bt(m$TE.common)), num(bt(m$lower.common)), num(bt(m$upper.common)))),
       div(class = "ra2-row",
         if (nzchar(verdict)) span(class = paste("pill", if (verdict == "No clear difference") "n" else "fv"), paste(verdict, "·", pt)) else span(class = "pill n", pt),
-        if (!is.na(i2) && m$k > 1) span(class = paste("pill", if (i2 >= 50) "am" else "n"), title = paste("Q test", if (is.na(m$pval.Q)) "p = n/a" else if (m$pval.Q < 0.0001) "p < 0.0001" else sprintf("p = %.4f", m$pval.Q)), sprintf("I² %.0f%% · %s", i2, hw)),
+        if (!is.na(i2) && m$k > 1) span(class = paste("pill", if (i2 >= 50) "am" else "n"), title = paste("Q test", if (is.na(pq1(m))) "p = n/a" else if (pq1(m) < 0.0001) "p < 0.0001" else sprintf("p = %.4f", pq1(m))), sprintf("I² %.0f%% · %s", i2, hw)),
         if (m$k > 1) span(class = "pill n", sprintf("τ² %.3f", m$tau2))))
   })
   outputOptions(output, "fp_result", suspendWhenHidden = FALSE)
@@ -626,7 +626,7 @@ server <- function(input, output, session) {
         span(sprintf("%d studies", m$k)),
         span(sprintf("I\u00b2 = %.0f%%", 100 * m$I2)),
         span(sprintf("\u03c4\u00b2 = %.3f", m$tau2)),
-        span(paste("Q test p", if (is.na(m$pval.Q)) "= n/a" else if (m$pval.Q < 0.0001) "< 0.0001" else sprintf("= %.4f", m$pval.Q))))
+        span(paste("Q test p", if (is.na(pq1(m))) "= n/a" else if (pq1(m) < 0.0001) "< 0.0001" else sprintf("= %.4f", pq1(m)))))
     )
   })
 

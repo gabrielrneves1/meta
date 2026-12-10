@@ -24,6 +24,7 @@ conv_check <- function(n, min = NA, q1 = NA, med = NA, q3 = NA, max = NA) {
   v <- c(min, q1, med, q3, max); v <- v[is.finite(v)]
   if (is.unsorted(v)) return("The values must be in order: minimum <= Q1 <= median <= Q3 <= maximum.")
   if (s != "S1" && !(q3 > q1)) return("Q3 must be larger than Q1.")
+  if (s != "S2" && !(max > min)) return("The maximum must be larger than the minimum.")   # equal extremes would give an SD of 0
   NULL
 }
 

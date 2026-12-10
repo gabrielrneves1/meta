@@ -153,7 +153,9 @@ scr_server <- function(input, output, session, raw = NULL, detect_msg = NULL, ai
   pdf_prefix <- paste0("scrpdf", gsub("[^A-Za-z0-9]", "", session$token)); shiny::addResourcePath(pdf_prefix, pdf_dir)
   session$onSessionEnded(function() {
     # Save what is on screen before the PDFs are removed, so closing the tab right after a decision loses nothing
-    try(shiny::isolate(if (identical(stage(), "project") && !is.null(cur_file())) write_project()), silent = TRUE)
+    # nobody is left to see a notification here, so a failure goes to the server log
+    shiny::isolate(if (identical(stage(), "project") && !is.null(cur_file()))
+      tryCatch(write_project(), error = function(e) save_log("closing the tab", conditionMessage(e))))
     unlink(pdf_dir, recursive = TRUE)
   })
   pdf_path <- function(id) file.path(pdf_dir, paste0(id, ".pdf"))
@@ -687,8 +689,8 @@ scr_server <- function(input, output, session, raw = NULL, detect_msg = NULL, ai
   # ---------------------------------------------------------------- site -> Basecamp (hub) -> project
   PROJ_ROOT <- file.path(getwd(), "projects")
   user <- reactiveVal(NULL); stage <- reactiveVal("site"); cur_file <- reactiveVal(NULL); hub_ver <- reactiveVal(0L); loaded_at <- reactiveVal(Sys.time())
-  slug <- function(x) { x <- gsub("[^a-z0-9]+", "-", tolower(x %||% "")); x <- gsub("^-|-$", "", x); if (nzchar(x)) x else "user" }
-  user_dir <- function() { d <- file.path(PROJ_ROOT, slug(user()$email)); dir.create(d, recursive = TRUE, showWarnings = FALSE); d }
+  # the folder of the account (R/auth.R); the guest has the shared "guest" folder of the example
+  user_dir <- function() { u <- user(); d <- file.path(PROJ_ROOT, u$dir %||% auth_slug(u$email)); dir.create(d, recursive = TRUE, showWarnings = FALSE); d }
   stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%S", tz = "UTC")
   output$stage <- reactive(stage()); outputOptions(output, "stage", suspendWhenHidden = FALSE)
   observe({ session$sendCustomMessage("stage", list(stage = stage(), user = user()$name %||% "", project = S$name)) })
@@ -709,42 +711,72 @@ scr_server <- function(input, output, session, raw = NULL, detect_msg = NULL, ai
     # written to a temporary file first and then put in place, so a stop in the middle of a save never leaves a broken project
     in_dir <- isTRUE(input$scr_pdfs %||% TRUE) && isTRUE(tryCatch(pdfs_sync(f), error = function(e) FALSE))
     tmp <- paste0(f, ".tmp"); writeLines(as.character(scr_project_to_json(as_list(with_pdfs = !in_dir))), tmp, useBytes = TRUE)
-    if (!file.rename(tmp, f)) { file.copy(tmp, f, overwrite = TRUE); unlink(tmp) }
+    if (!file.rename(tmp, f)) { copied <- file.copy(tmp, f, overwrite = TRUE); unlink(tmp); if (!isTRUE(copied)) stop("the project file could not be replaced (disk full, or no permission to write in ", dirname(f), ")") }
     a <- active(); md <- my_dec(); md <- md[names(md) %in% a$id]
     meta <- list(id = S$project_id, name = S$name, desc = S$desc, updated = stamp(), records = nrow(a), decided = length(md),
                  included = sum(md == "include"), outcomes = nrow(S$outcomes), ft = sum(S$dec$stage == "ft" & S$dec$decision == "include"))
     writeLines(as.character(jsonlite::toJSON(meta, auto_unbox = TRUE)), sub("\\.json$", ".meta.json", f), useBytes = TRUE)
   }
   # other modes (Writing's Save button) can write the project to disk at once
-  session$userData$save_project <- function() { if (is.null(cur_file())) stop("no project open"); write_project(); TRUE }
+  # Every save goes through save_now(). A failed save used to be dropped (tryCatch(..., error = function(e) NULL)), so the
+  # person could keep working for hours on a review that was no longer written to disk. Now the error goes to the server
+  # log and to a notification that stays until a later save works, and the Save button shows "Not saved".
+  save_err <- reactiveVal(NULL)
+  save_log <- function(where, msg) message(sprintf("[%s] Ponderis: saving the review failed (%s), file %s: %s",
+    format(Sys.time(), "%Y-%m-%d %H:%M:%S"), where, basename(isolate(cur_file()) %||% "?"), msg))
+  save_now <- function(where) {
+    r <- tryCatch({ write_project(); TRUE }, error = function(e) e)
+    if (isTRUE(r)) {
+      if (!is.null(isolate(save_err()))) { save_err(NULL); removeNotification("save_err", session)
+        showNotification("Your review is saved again.", type = "message", duration = 5, session = session) }
+      return(TRUE)
+    }
+    msg <- conditionMessage(r); save_log(where, msg); save_err(msg)
+    showNotification(id = "save_err", duration = NULL, type = "error", session = session,
+      tagList(tags$b("Your review could not be saved."), " The server could not write the file (the disk may be full or read-only). ",
+              "Your work is still on screen: do not close this tab. Press Save to try again, or download the project file (Screening, Save project).",
+              tags$div(class = "aside", paste("Details:", msg))))
+    session$sendCustomMessage("ph_saved", list(ok = FALSE, t = format(Sys.time(), "%H:%M")))
+    FALSE
+  }
+  # read-only view of the account and save state, for tests/test_auth.R (testServer cannot see inside this function)
+  session$userData$scr_state <- function() isolate(list(user = user(), stage = stage(), file = cur_file(), save_err = save_err()))
+  # other modes (Writing's Save button) can write the project to disk at once
+  session$userData$save_project <- function() { if (is.null(cur_file())) stop("no project open"); if (!save_now("Writing")) stop(isolate(save_err())); TRUE }
   # the Save of the head line of every page (Writing sends its text first and answers itself)
-  observeEvent(input$ph_save, { ok <- isTRUE(tryCatch(session$userData$save_project(), error = function(e) FALSE))
+  observeEvent(input$ph_save, { ok <- !is.null(cur_file()) && save_now("Save button")
     session$sendCustomMessage("ph_saved", list(ok = ok, t = format(Sys.time(), "%H:%M"))) })
   snap <- debounce(reactive({ list(S$records, S$sources, S$dec, S$ft, S$outcomes, S$data, S$chars, S$tcols, S$tags, S$reasons, S$hl, S$q, S$name, S$desc, S$reviewers, S$goal, S$last, S$tasks, S$deadline, S$prospero, S$sdates, S$smeta, S$ev_st, S$ev_notes, S$ev_cells, S$ev_draft, S$ev_ai, S$ftai, S$taai, S$mk, S$rb, S$wr, S$wrs, S$fp, S$cfig, S$grade, S$proto, S$srch); runif(1) }), 2000)
   observeEvent(snap(), {
-    if (identical(stage(), "project") && !is.null(cur_file()) && as.numeric(difftime(Sys.time(), loaded_at(), units = "secs")) > 4) tryCatch(write_project(), error = function(e) NULL)
+    if (identical(stage(), "project") && !is.null(cur_file()) && as.numeric(difftime(Sys.time(), loaded_at(), units = "secs")) > 4) save_now("autosave")
   }, ignoreInit = TRUE)
 
   to_stage <- function(st, mode) { stage(st); updateRadioButtons(session, "mode", selected = mode) }
-  go_hub <- function() { tryCatch(write_project(), error = function(e) NULL); cur_file(NULL); hub_ver(hub_ver() + 1L); to_stage("hub", "hub") }
+  # a failed save keeps the person in the review (leaving would lose what is on screen); the notification says why
+  go_hub <- function() { if (!is.null(cur_file()) && !save_now("leaving the review")) return(invisible(FALSE)); cur_file(NULL); hub_ver(hub_ver() + 1L); to_stage("hub", "hub") }
 
   observeEvent(input$login_go, {
-    x <- input$login_go; em <- trimws(x$email %||% ""); nm <- trimws(x$name %||% "")
-    if (!grepl("^[^@ ]+@[^@ ]+$", em)) { showNotification("Enter a valid email.", type = "warning"); return() }
-    if (!nzchar(nm)) nm <- tools::toTitleCase(gsub("[._-]+", " ", sub("@.*", "", em)))
-    user(list(name = nm, email = tolower(em))); hub_ver(hub_ver() + 1L); to_stage("hub", "hub")
+    x <- input$login_go; em <- auth_norm_email(x$email)
+    fail <- function(msg) { showNotification(msg, type = "warning", session = session); session$sendCustomMessage("login_fail", list(msg = msg)) }
+    if (auth_locked(em)) return(fail("Too many attempts with this email. Wait a minute and try again."))
+    r <- tryCatch(if (identical(x$kind, "up")) auth_signup(PROJ_ROOT, em, x$name, x$pass) else auth_login(PROJ_ROOT, em, x$pass),
+                  error = function(e) { message("[", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "] Ponderis: login error: ", conditionMessage(e))
+                    list(ok = FALSE, error = "The login could not be completed on the server. Try again in a moment.") })
+    if (!identical(x$kind, "up")) auth_note(em, isTRUE(r$ok))
+    if (!isTRUE(r$ok)) return(fail(r$error))
+    user(r$user); hub_ver(hub_ver() + 1L); to_stage("hub", "hub")
   })
   observeEvent(c(input$home_example, input$home_example2), {
-    user(list(name = "Guest", email = "guest"))
+    user(list(name = "Guest", email = "guest", dir = "guest"))
     if (!length(list.files(user_dir(), pattern = "\\.meta\\.json$"))) {
       new_project("Example review (made-up data)", "Invented records to try the screening, the data collection and the forest plot.")
       ex <- scr_example_ris()
       for (nm in names(ex)) { f <- tempfile(fileext = ".ris"); writeLines(ex[[nm]], f); add_records(scr_read_file(f, "example.ris"), c(A = "Example database A", B = "Example database B")[[nm]], "Database", "example.ris") }
-      dedup_run(); write_project()
+      dedup_run(); save_now("creating the example review")
     }
     go_hub()
   }, ignoreInit = TRUE)
-  observeEvent(input$logout, { tryCatch(write_project(), error = function(e) NULL); cur_file(NULL); user(NULL); to_stage("site", "home") })
+  observeEvent(input$logout, { if (!is.null(cur_file()) && !save_now("log out")) return(); cur_file(NULL); user(NULL); to_stage("site", "home") })
   observeEvent(input$to_hub, { if (identical(stage(), "project")) go_hub() })
 
   new_project <- function(name, desc, q = list()) {
@@ -752,7 +784,7 @@ scr_server <- function(input, output, session, raw = NULL, detect_msg = NULL, ai
     p$project_id <- paste0(format(Sys.time(), "%Y%m%d%H%M%S"), "-", sample(1000:9999, 1)); p$name <- name; p$desc <- desc
     for (k in names(q)) if (k %in% names(QFIELDS)) p$q[[k]] <- trimws(as.character(q[[k]] %||% ""))
     apply_project(p); loaded_at(Sys.time())
-    cur_file(file.path(user_dir(), paste0(p$project_id, ".json"))); write_project()
+    cur_file(file.path(user_dir(), paste0(p$project_id, ".json"))); save_now("creating the review")
   }
   observeEvent(input$hub_create, {
     nm <- trimws(input$hub_create$name %||% ""); if (!nzchar(nm)) nm <- "Untitled review"
@@ -936,7 +968,7 @@ scr_server <- function(input, output, session, raw = NULL, detect_msg = NULL, ai
     ds <- suppressWarnings(as.Date(unlist(st[c("d_screen", "d_data", "d_analysis", "d_write")]))); ds <- ds[!is.na(ds)]
     if (length(ds)) S$deadline <- format(max(ds))
     g <- suppressWarnings(as.integer(x$goal)); if (!is.na(g) && g > 0 && g <= 100000) { S$goal <- g; updateNumericInput(session, "scr_goal", value = g) }
-    write_project(); to_stage("project", "overview")
+    save_now("saving the set-up of the review"); to_stage("project", "overview")
   })
 
   # the five steps with what is done in each (the strip and the drop-down in the header)
@@ -1058,7 +1090,8 @@ scr_server <- function(input, output, session, raw = NULL, detect_msg = NULL, ai
     if (nzchar(tg)) { d <- S$dec[S$dec$stage == "ta" & S$dec$reviewer == me() & grepl(tg, S$dec$tags, fixed = TRUE), ]; keep <- keep & a$id %in% d$id }
     keep <- keep | (a$id %in% pin())
     out <- a[keep, , drop = FALSE]
-    if (input$scr_sort %in% c("rel", "rel_low")) { sc <- rel_score(); sg <- if (identical(input$scr_sort, "rel")) -1 else 1; out <- out[order(sg * sc[as.character(out$id)], out$id), , drop = FALSE] } else out <- scr_sorted(out, input$scr_sort)
+    srt <- input$scr_sort %||% "orig"   # NULL until the browser sends the select (and in testServer)
+    if (srt %in% c("rel", "rel_low")) { sc <- rel_score(); sg <- if (identical(srt, "rel")) -1 else 1; out <- out[order(sg * sc[as.character(out$id)], out$id), , drop = FALSE] } else out <- scr_sorted(out, srt)
     out$id
   })
 

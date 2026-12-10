@@ -59,14 +59,18 @@ stopifnot(isTRUE(all.equal(ai_cost(list(input_tokens = 1e6, output_tokens = 1e6)
 ok("cost")
 
 stopifnot(is.null(ai_pdf_check(f)))
+# a file that is not a PDF (33 MB of zeros) is refused as unreadable before any size rule
 big <- tempfile(fileext = ".pdf"); writeBin(raw(33 * 1024^2), big)
 r <- ai_pdf_check(big)
-stopifnot(identical(r$ok, FALSE), r$error == "too_large")
-ok("pdf check")
-# base64 makes a PDF a third larger and the API takes requests up to 32 MB, so 25 MB is already too large
-big25 <- tempfile(fileext = ".pdf"); writeBin(raw(25 * 1024^2), big25)
-r <- ai_pdf_check(big25)
+stopifnot(identical(r$ok, FALSE), r$error == "bad_pdf")
+ok("pdf check: not a PDF")
+# over the page limit: too large, whatever the size in bytes
+many <- tempfile(fileext = ".pdf"); grDevices::pdf(many); for (i in seq_len(AI_MAX_PDF_PAGES + 1)) plot.new(); grDevices::dev.off()
+r <- ai_pdf_check(many)
 stopifnot(identical(r$ok, FALSE), r$error == "too_large", grepl("24 MB", r$message), !grepl("32 MB", r$message))
+ok("pdf check: page limit")
+# a PDF over 24 MB is no longer refused: its text (or page images) is sent instead (ai_pdf_blocks)
+stopifnot(AI_MAX_PDF_BYTES * 4 / 3 <= 32 * 1024^2)
 ok("pdf check: limit leaves room for base64")
 
 seen <- NULL
@@ -149,8 +153,11 @@ stopifnot(isTRUE(r$ok), nrow(r$cells) == 0, grepl("Review article", r$ambiguitie
 ok("extract one zero rows")
 
 tr <- fake(200, fx("ok_dich.json"))
-r <- ai_extract_one(big, "big.pdf", "dich", "", "", "", key, "claude-opus-5-5", transport = tr)
+# refused before any call: a PDF over the page limit, and a file that is not a PDF
+r <- ai_extract_one(many, "big.pdf", "dich", "", "", "", key, "claude-opus-5-5", transport = tr)
 stopifnot(identical(r$ok, FALSE), r$error == "too_large", calls(tr) == 0, r$name == "big.pdf")
+r <- ai_extract_one(big, "junk.pdf", "dich", "", "", "", key, "claude-opus-5-5", transport = tr)
+stopifnot(identical(r$ok, FALSE), r$error == "bad_pdf", calls(tr) == 0)
 r <- ai_extract_one(pdf1, "x.pdf", "dich", "", "", "", key, "claude-opus-5-5", transport = fake(529))
 stopifnot(identical(r$ok, FALSE), r$error == "overloaded", nzchar(r$message))
 ok("extract one errors")

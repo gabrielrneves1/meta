@@ -6,7 +6,9 @@ if (is.na(here)) {
   here <- if (length(a)) dirname(normalizePath(sub("^--file=", "", a[1]))) else getwd()
 }
 setwd(here)
-need <- c("shiny", "bslib", "DT", "meta", "metafor", "metadat", "survival", "jsonlite", "ragg", "IPDfromKM", "estmeansd", "officer", "openxlsx")
+# the same list as install_packages.R
+need <- c("shiny", "bslib", "DT", "htmltools", "meta", "metafor", "metadat", "svglite", "ragg", "survival", "IPDfromKM", "estmeansd", "lme4",
+          "officer", "openxlsx", "xml2", "zip", "robvis", "ggplot2", "openssl", "httr2", "jsonlite", "curl", "mirai", "promises", "pdftools", "jpeg")
 missing_pkgs <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing_pkgs)) {
   message("Installing missing packages: ", paste(missing_pkgs, collapse = ", "))

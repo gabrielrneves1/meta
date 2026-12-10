@@ -11,7 +11,7 @@ f <- tempfile(fileext = ".json"); proj_write(f, dig, kf, list(scale = "percent",
 r <- proj_read(f); ok(isTRUE(r$ok), "project reads back")
 d2 <- r$project$digitizer
 ok(identical(d2$curve$study_id, dig$curve$study_id) && identical(d2$curve$survival, dig$curve$survival), "digitized curve survives, including quotes, commas and accents")
-ok(nrow(d2$risk) == 0 && identical(names(d2$risk), KM_COLS$risk), "empty table stays empty with the right columns")
+ok(nrow(d2$risk) == 0 && identical(names(d2$risk), DIG_COLS$risk), "empty table stays empty with the right columns (the library ones, with outcome)")
 ok(is.na(d2$arms$total_events) && d2$arms$n_total == "100" && d2$scale == "percent", "missing values and scale survive")
 ok(identical(r$project$km_files$curve$data$survival, std$curve$survival) && r$project$km_files$curve$sep == ";", "Kaplan-Meier tables and separator survive")
 ok(isTRUE(r$project$settings$conf == FALSE) && r$project$settings$xmax == 60 && r$project$settings$time_unit == "months", "settings survive")
