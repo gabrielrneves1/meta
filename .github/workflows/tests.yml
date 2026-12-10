@@ -63,7 +63,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser tests
         env:
-          BROWSER_TEST_TIMEOUT: "400"
+          BROWSER_TEST_TIMEOUT: "600"   # the curve battery digitizes nine figures (about 4 minutes)
         run: bash tests/run_browser.sh
       - name: Screenshots and app log on failure
         if: failure()

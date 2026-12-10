@@ -44,3 +44,21 @@ app log are uploaded as the `browser-test-out` artifact.
 
 `tests/browser_helpers.js` holds the steps every browser test shares: `setup` (shows every step of the side panels,
 which became tabs), `goMode` (switches the area of the app), `digStudy`, `pick` (a Shiny select) and `digPair`.
+
+## Curve battery (digitizer + reconstruction, end to end)
+
+`tests/validation/make_curve_battery.R` simulates nine trials (200 patients per arm, known hazard ratio) and draws each
+as a published Kaplan-Meier figure: **colour** (clean; `+` censor marks; open circles vs filled squares; the same as a
+JPEG at quality 55) and **neutral black and white** (solid vs dashed; with `|` ticks; two solid black curves told apart
+only by circles vs squares; solid vs dotted with markers and crossing curves; black vs grey). `val_curve_battery.js`
+digitizes each one in the app as a person would (calibrate, name the study, click the curve, trace, type the patients,
+events and risk table, save with its role; "Ignore curves already saved" for the second neutral curve) and reads the
+hazard ratio of the app's pooled analysis. `val_curve_battery.R` measures every stage against the simulated patients:
+
+| Stage | Measure | Rule |
+|---|---|---|
+| Digitizing | distance of each traced point to the true step curve of its arm (2 px allowed in x) | 95% of points within 0.02; 95% of the time axis covered; under 20% of points nearer the other arm |
+| Reconstruction | Guyot (the app's code) from the traced points, and from perfect points ("oracle") | log HR within 0.10 of the true Cox HR; medians within 2.5 months |
+| App | hazard ratio shown by the pooled analysis | within 0.11 of the true log HR; no page errors |
+
+It runs in `tests/run_browser.sh` (and so in CI); `tests/out/cb_report.csv` has the numbers.

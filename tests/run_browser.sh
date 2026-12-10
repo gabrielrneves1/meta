@@ -16,7 +16,7 @@ mkdir -p tests/out
 
 echo "Making the test figures..."
 (cd tests && Rscript make_fig.R >/dev/null) || { echo "make_fig.R failed"; exit 1; }
-(cd tests/validation && Rscript make_figs.R >/dev/null && Rscript make_black_fig.R >/dev/null) || { echo "test figures failed"; exit 1; }
+(cd tests/validation && Rscript make_figs.R >/dev/null && Rscript make_black_fig.R >/dev/null && Rscript make_curve_battery.R >/dev/null) || { echo "test figures failed"; exit 1; }
 
 # the app runs in a temporary copy, so the accounts and reviews the tests make never land in ./projects
 APPDIR="$(mktemp -d)"; for f in app.R R www; do ln -s "$PWD/$f" "$APPDIR/$f"; done
@@ -29,7 +29,7 @@ for i in $(seq 1 120); do curl -s -o /dev/null "$URL" && break; sleep 1; done
 curl -s -o /dev/null "$URL" || { echo "The app did not start:"; tail -30 "$LOG"; exit 1; }
 echo "App running at $URL"
 
-files=($(ls tests/test_*browser*.js tests/test_dig_*.js tests/validation/val_digitizer.js | sort -u))
+files=($(ls tests/test_*browser*.js tests/test_dig_*.js tests/validation/val_digitizer.js tests/validation/val_curve_battery.js | sort -u))
 if [ "$#" -gt 0 ]; then
   sel=(); for f in "${files[@]}"; do for p in "$@"; do [[ "$(basename "$f")" == *"$p"* ]] && { sel+=("$f"); break; }; done; done
   files=("${sel[@]}")
@@ -45,5 +45,13 @@ for f in "${files[@]}"; do
   printf "%-8s %-40s %5ss\n" "$st" "$(basename "$f")" "$secs"
   if [ "$st" != PASS ]; then grep -E "^FAIL|Error|waiting for" <<<"$out" | head -8 | sed 's/^/    | /'; fi
 done
+# the curve battery: its browser part wrote tests/out/cb_digitized.json; the R part measures every stage against the truth
+if [[ " ${files[*]} " == *"val_curve_battery.js"* ]] && [ -f tests/out/cb_digitized.json ]; then
+  out=$(Rscript tests/validation/val_curve_battery.R 2>&1); rc=$?
+  if [ $rc -eq 0 ]; then st=PASS; pass=$((pass + 1)); else st=FAIL; fail=$((fail + 1)); fi
+  printf "%-8s %-40s %5s\n" "$st" "val_curve_battery.R (analysis)" "-"
+  grep -E "figures pass" <<<"$out" | sed 's/^/    | /'
+  [ "$st" = FAIL ] && grep -E "FALSE" <<<"$out" | head -10 | sed 's/^/    | /'
+fi
 echo; echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

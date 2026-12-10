@@ -180,3 +180,33 @@ Verificado também no navegador: cadastro, senha errada, login, falha de disco a
 - Validar: `test_downloads_browser.js` (21 downloads, todos com arquivo real) e `test_audit.R`.
 
 Resultado: 8 de 8 arquivos de navegador passam (cerca de 85 verificações), além dos 18 arquivos R.
+
+## 10. Quarta rodada: bateria de curvas ponta a ponta (cores e preto e branco com marcadores)
+
+Nove ensaios simulados (200 pacientes por braço, verdade conhecida), desenhados como figuras publicadas e digitalizados
+no próprio app como um usuário faria; o erro é medido em cada etapa (`tests/validation/*curve_battery*`).
+
+| Figura | Estilo | HR verdadeiro | HR do app | Erro do traçado (p95) |
+|---|---|---|---|---|
+| C1 | colorida, limpa | 0,460 | 0,46 | 0,003 |
+| C2 | colorida, censura "+" | 0,624 | 0,62 | 0,003 |
+| C3 | colorida, círculos vs quadrados | 0,490 | 0,51 | 0,003 |
+| C4 | colorida, círculos e quadrados, JPEG 55 | 0,616 | 0,60 | 0,003 |
+| N1 | preta, sólida vs tracejada | 0,582 | 0,62 | 0,006 |
+| N2 | preta, sólida vs tracejada, censura "\|" | 0,702 | 0,70 | 0,004 |
+| N3 | **preta, as duas sólidas, só círculos vs quadrados** | 0,603 | **1,66 → 0,61** | **0,22 → 0,003** |
+| N4 | preta, sólida vs pontilhada, curvas que se cruzam | 1,029 | 1,03 | 0,006 |
+| G1 | cinza, preta vs cinza, círculos vs quadrados | 0,649 | 0,64 | 0,005 |
+
+A reconstrução a partir de pontos perfeitos ("oráculo") fica a até 0,05 do log HR verdadeiro em todas: o erro que
+sobra é o do próprio método de Guyot, não do traçado. Medianas a até 0,6 mês da verdade.
+
+**Bug B9 — duas curvas da mesma cor e estilo eram trocadas (Alto)** · `www/digitizer.js`
+- Causa: o traçado automático sempre começa no canto superior esquerdo (onde toda curva de sobrevivência começa) e
+  segue a linha mais próxima; o clique do usuário só definia a cor. Duas curvas pretas sólidas nascem juntas em (0, 1),
+  e o traçado seguia a do outro braço — o segundo braço, com "ignorar curvas salvas", pegava a que sobrou.
+- Impacto: **o HR saía invertido** (1,66 em vez de 0,60) sem nenhum aviso — figuras em preto e branco em que os grupos
+  se distinguem só pelo marcador de censura são comuns em artigos.
+- Correção: depois de traçar, o app confere se o traçado passou onde o usuário clicou; se não passou, traça de novo
+  ancorado no clique (para a direita e para a esquerda) e avisa. Nas outras 8 figuras o resultado ficou idêntico.
+- Validar: `bash tests/run_browser.sh curve_battery` (sem a correção, N3 falha: 98% dos pontos na curva errada).
