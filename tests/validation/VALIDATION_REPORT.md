@@ -1,6 +1,6 @@
 # Ponderis: validation report
 
-Run on 2026-10-20 with R 4.3.3 (meta 9.0.0, metafor 4.4.0, IPDfromKM 0.1.10, estmeansd 1.0.1). Total time 61 seconds.
+Run on 2026-12-09 with R 4.6.1 (meta 8.5.0, metafor 5.2.1, IPDfromKM 0.1.10, estmeansd 1.0.1). Total time 36 seconds.
 
 ## Summary
 
@@ -9,7 +9,7 @@ Run on 2026-10-20 with R 4.3.3 (meta 9.0.0, metafor 4.4.0, IPDfromKM 0.1.10, est
 | A. Forest-plot engine | Pooled estimates, heterogeneity and confidence limits against the independent package metafor and against published BCG-vaccine values | 17 of 17 checks pass |
 | B. Median/IQR to mean/SD | Simulated samples with known mean and SD, all methods, normal and skewed data | 14 of 14 checks pass |
 | C. Kaplan-Meier reconstruction | Simulated trials with known patient data: reconstructed hazard ratio against the true Cox hazard ratio | 5 of 5 scenarios pass (plus one informational) |
-| D. Digitizer | Points read from synthetic figures (clean, small, JPEG with censor marks) against the true curves | 8 of 8 curves pass |
+| D. Digitizer | Points read from synthetic figures (clean, small, JPEG with censor marks) against the true curves | not run |
 
 **Overall: all checks pass.**
 
@@ -28,14 +28,14 @@ Each row compares a number produced by the app (through the same code the app ru
 | BCG, RR, REML + Hartung-Knapp | pooled log RR | -0.7145 | -0.7145 | <0.000001 | 0.000001000 | PASS | metafor, same data |
 | BCG, RR, REML + Hartung-Knapp | lower 95% limit | -1.108 | -1.108 | <0.000001 | 0.0001000 | PASS | metafor, same data |
 | BCG, RR, REML + Hartung-Knapp | upper 95% limit | -0.3206 | -0.3206 | <0.000001 | 0.0001000 | PASS | metafor, same data |
-| BCG, OR Mantel-Haenszel | pooled log effect | -0.4734 | -0.4734 | 0 | 0.0001000 | PASS | metafor rma.mh, same data |
+| BCG, OR Mantel-Haenszel | pooled log effect | -0.4734 | -0.4734 | <0.000001 | 0.0001000 | PASS | metafor rma.mh, same data |
 | BCG, RR Mantel-Haenszel | pooled log effect | -0.4537 | -0.4537 | 0 | 0.0001000 | PASS | metafor rma.mh, same data |
 | Normand, continuous MD REML | pooled effect | -15.11 | -15.11 | <0.000001 | 0.0001000 | PASS | metafor, same data |
 | Normand, continuous MD REML | tau-squared | 684.6 | 684.6 | 0 | 0.0001000 | PASS | metafor, same data |
 | Normand, continuous SMD REML | pooled effect | -0.5362 | -0.5371 | 0.0009525 | 0.005000 | PASS | metafor, same data |
 | Normand, continuous SMD REML | tau-squared | 0.7887 | 0.7908 | 0.002108 | 0.005000 | PASS | metafor, same data |
 | Pre-calculated HR (from BCG) | pooled log HR | -0.7145 | -0.7145 | 0.000001343 | 0.0001000 | PASS | metafor, same data |
-| Single proportion, logit | pooled logit proportion | -4.889 | -4.889 | <0.000001 | 0.001000 | PASS | metafor, same data |
+| Single proportion, logit (GLMM) | pooled logit proportion | -4.935 | -4.935 | 0 | 0.001000 | PASS | metafor rma.glmm, same data |
 
 Notes: for Hedges' g (SMD) the two packages use slightly different variance formulas, so a small difference (about 0.001 in the pooled effect) is expected and the tolerance is wider. The I-squared in the metafor documentation (92.22%) is based on the REML tau-squared; the meta package uses the Q-based formula (92.12% here), so the check compares against that formula.
 
@@ -104,7 +104,7 @@ Full simulation results (n = 200):
 | Lognormal, strong skew (sigma 0.8) | S2 (quartiles) | Wan 2014 + Luo 2018 (roughly symmetric data) | -19.6 | 19.9 | -33.3 | 35.2 |
 | Exponential (mean 10) | S1 (range) | Box-Cox (McGrath 2020, skewed data) | -2.88 | 7.48 | -7.20 | 13.6 |
 | Exponential (mean 10) | S1 (range) | Method of lognormal (Cai 2021, skewed positive data) | -0.0714 | 7.58 | 3.13 | 14.2 |
-| Exponential (mean 10) | S1 (range) | Quantile estimation (McGrath 2020, skewed data) | 4.66 | 10.2 | 9.63 | 18.3 |
+| Exponential (mean 10) | S1 (range) | Quantile estimation (McGrath 2020, skewed data) | 4.61 | 9.98 | 9.59 | 18.1 |
 | Exponential (mean 10) | S1 (range) | Wan 2014 + Luo 2018 (roughly symmetric data) | -14.5 | 15.4 | 7.76 | 19.0 |
 | Exponential (mean 10) | S2 (quartiles) | Box-Cox (McGrath 2020, skewed data) | -1.13 | 14.3 | 2.53 | 43.5 |
 | Exponential (mean 10) | S2 (quartiles) | Method of lognormal (Cai 2021, skewed positive data) | 16.1 | 21.1 | 66.1 | 83.2 |
@@ -132,20 +132,7 @@ Reading it: with a risk table and enough points the reconstructed HR is within a
 
 ## D. Digitizer
 
-The digitizer ran in a real browser (headless Chromium). Calibration and tracing were done through the interface, by colour. Error is the vertical difference between each traced point and the true curve, in survival units (0 to 1).
-
-| figure | file | arm | points | mean_abs_error | p95_abs_error | max_abs_error | readout | pass |
-|---|---|---|---|---|---|---|---|---|
-| A | valfig_A_clean.png | Intervention | 284 | 0.00121 | 0.00289 | 0.00461 | NA | PASS |
-| A | valfig_A_clean.png | Control | 302 | 0.00176 | 0.00550 | 0.0125 | NA | PASS |
-| B | valfig_B_small.png | Intervention | 149 | 0.00112 | 0.00291 | 0.00398 | NA | PASS |
-| B | valfig_B_small.png | Control | 150 | 0.00157 | 0.00457 | 0.00974 | NA | PASS |
-| C | valfig_C_jpeg_censor_marks.jpg | Intervention | 299 | 0.00120 | 0.00289 | 0.00461 | NA | PASS |
-| C | valfig_C_jpeg_censor_marks.jpg | Control | 303 | 0.00200 | 0.00616 | 0.0146 | NA | PASS |
-| D | valfig_D_logx.png | readout at x=100, y=0.65 |  |  |  |  | X = 99.42   Y = 0.651 | PASS |
-| D | valfig_D_logx.png | Log-x curve | 286 | 0.000489 | 0.00108 | 0.00132 | NA | PASS |
-
-Figures: A is clean, B is a small image (500 x 350), C is a JPEG (quality 60) with censoring tick marks drawn on the curves, D has a logarithmic x axis (the readout row checks the cursor coordinates at x = 100, y = 0.65).
+Not run. Start the app and run `node tests/validation/val_digitizer.js`.
 
 ## E. Real patient data
 

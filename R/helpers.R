@@ -331,6 +331,20 @@ validate_data <- function(d, type, map, p) {
 
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 
+# p-value of the Q test as one number. A GLMM (metaprop with the logit) gives two, Wald and likelihood ratio:
+# the Wald one is used everywhere (as in the Writing results), so `if (p < ...)` never sees a vector.
+# Short name of the effect measure for the result card. `[[` on a named vector stops with "subscript out of bounds"
+# for a name that is not there (every proportion, and "Other", whose sm is ""), so the lookup uses `[`.
+MEASURE_LABELS <- c(RR = "Risk ratio", OR = "Odds ratio", HR = "Hazard ratio", RD = "Risk difference", MD = "Mean difference",
+                    SMD = "Std. mean difference", IRR = "Incidence rate ratio",
+                    PLOGIT = "Proportion", PFT = "Proportion", PAS = "Proportion", PRAW = "Proportion", PLN = "Proportion")
+measure_label <- function(sm) {
+  sm <- as.character(sm %||% "")[1]; if (is.na(sm)) sm <- ""
+  l <- unname(MEASURE_LABELS[sm]); if (!is.na(l)) l else if (nzchar(sm)) sm else "Effect estimate"
+}
+
+pq1 <- function(m) { p <- suppressWarnings(as.numeric(m$pval.Q)); if (length(p)) p[1] else NA_real_ }
+
 # ---- Code generation -------------------------------------------------------
 
 # map: named list of the user's column names (study, year, group + required keys)

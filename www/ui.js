@@ -213,8 +213,18 @@ document.addEventListener("click", function (e) {
     var pass = document.getElementById(kind === "up" ? "su_pass" : "lg_pass").value;
     var name = kind === "up" ? document.getElementById("su_name").value.trim() : "";
     if (!email || !pass) { if (window.Shiny) Shiny.notifications && Shiny.notifications.show({ html: "Enter your email and password.", type: "warning" }); return; }
-    Shiny.setInputValue("login_go", { email: email, name: name, r: Math.random() }, { priority: "event" }); // the password is not sent anywhere in the demo
+    var err = document.getElementById("lc_err"); if (err) err.textContent = "";
+    // the password goes to the server once, to be checked against its hash (R/auth.R), and the field is emptied
+    Shiny.setInputValue("login_go", { kind: kind === "up" ? "up" : "in", email: email, name: name, pass: pass, r: Math.random() }, { priority: "event" });
+    document.getElementById(kind === "up" ? "su_pass" : "lg_pass").value = "";
   }
+  function onLoginFail(m) {
+    if (window.ponderisHideLoader) window.ponderisHideLoader();
+    var err = document.getElementById("lc_err"); if (err) err.textContent = (m && m.msg) || "";
+    focusLogin();
+  }
+  if (window.Shiny && Shiny.addCustomMessageHandler) Shiny.addCustomMessageHandler("login_fail", onLoginFail);
+  else document.addEventListener("shiny:connected", function () { Shiny.addCustomMessageHandler("login_fail", onLoginFail); });
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("*"); if (!t) return;
     var tab = e.target.closest(".lc-tab");

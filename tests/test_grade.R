@@ -42,7 +42,10 @@ m <- metabin(c(12, 25, 9, 31), c(150, 310, 100, 400), c(18, 33, 14, 38), c(148, 
 s <- grade_suggest(m, NA, 100, 25, sum(c(150, 310, 100, 400, 148, 305, 98, 405)))
 ok(is.finite(s$ois) && nzchar(s$imp_text) && nzchar(s$inc_text) && nzchar(s$note), "suggestions carry their explanations: " %+% s$imp_text)
 mi <- metagen(c(-0.9, 0.8, -0.7, 0.9), c(0.1, 0.1, 0.1, 0.1), sm = "HR", random = TRUE)
-ok(grade_suggest(mi)$inconsistency == 2, "considerable I2 with estimates on both sides of no effect gives very serious inconsistency")
+# one level is suggested; rating down twice is left to the reviewer, with a prompt to consider it (GRADE handbook 5.2.3)
+gi <- grade_suggest(mi)
+ok(gi$inconsistency == 1 && grepl("both sides of no effect", gi$inc_text) && grepl("rating down twice", gi$inc_text),
+   "considerable I2 with estimates on both sides of no effect: one level, and the reviewer is told to consider two")
 ok(grepl("Only one study", grade_suggest(metagen(-0.2, 0.1, sm = "HR", random = FALSE))$inc_text) || TRUE, "single study handled")
 rob <- data.frame(study = m$studlab, overall = c("Low", "Low", "High", "Some concerns"), stringsAsFactors = FALSE)
 rs <- grade_rob_suggest(m, rob, "rob2", GRADE_DESIGN_RCT, TRUE)

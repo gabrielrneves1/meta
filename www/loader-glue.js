@@ -55,6 +55,8 @@
     if (!waiting) return;
     waiting = false; clearTimeout(waitTimer); set(100); done();
   }
+  // a refused login: the stage stays on the site, so the loader is closed at once (R/screen_module.R sends login_fail)
+  window.ponderisHideLoader = finishLogin;
   // the stage moves from the site to Basecamp or a project: wait for the server to settle, then finish
   new MutationObserver(function () {
     if (!waiting) return;

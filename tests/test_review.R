@@ -18,7 +18,7 @@ ok(identical(rob_overall(d2, "robins"), c("No information", "Moderate")), "ROBIN
 d2$D1[2] <- "Critical"; ok(rob_overall(d2, "robins")[2] == "Critical", "ROBINS-I worst domain")
 n <- rob_template("nos", c("P", "Q")); n$Sel <- c(4, 1); n$Comp <- c(2, 0); n$Out <- c(3, 1); ok(identical(rob_overall(n, "nos"), c("Good", "Poor")), "NOS quality category")
 png(tempfile(), 900, 700); rob_traffic_plot(d, "rob2"); rob_summary_plot(d, "rob2"); rob_traffic_plot(d2, "robins"); rob_traffic_plot(n, "nos"); rob_summary_plot(n, "nos"); rob_traffic_plot(d[0, ], "rob2"); dev.off()
-ok(all(c("Overall") %in% names(rob_table(d, "rob2"))) && "Randomisation process" %in% names(rob_table(d, "rob2")), "readable table")
+ok(all(c("Overall") %in% names(rob_table(d, "rob2"))) && "Randomization process" %in% names(rob_table(d, "rob2")), "readable table")
 # GRADE
 ok(grade_certainty("Randomized trials") == "High", "RCTs start high")
 ok(grade_certainty("Randomized trials", rob = 1, imprecision = 1) == "Low", "two downgrades from high give low")

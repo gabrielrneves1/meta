@@ -1,9 +1,9 @@
 // Browser test: navigation, meta-regression, influence, PRISMA, risk of bias, GRADE, digitizer tabs.
-const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const URL = process.argv[2] || 'http://127.0.0.1:4747', SHOTS = process.argv[3] || '';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const pg = await b.newPage({ viewport: { width: 1440, height: 1000 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.addInitScript(() => { setInterval(() => { const r = document.querySelector('input[name=mode]:checked'); const v = r && r.value; if (v !== window.__lm) { window.__lm = v; setTimeout(() => document.querySelectorAll('.step.collapsed .step-head').forEach(h => h.click()), 250); } }, 150); });

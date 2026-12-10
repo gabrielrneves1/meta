@@ -114,8 +114,9 @@ code_page_server <- function(input, output, session, fit, raw) {
     s <- study_tbl(); m <- s$m
     fmt <- function(x) ifelse(is.na(x), "", formatC(x, digits = 2, format = "f"))
     tb <- rbind(s$studies, s$pooled); for (j in 2:ncol(tb)) tb[[j]] <- fmt(tb[[j]])
-    het <- sprintf("Heterogeneity: I² = %.0f%%, τ² = %s, Q = %.2f (df = %d), p %s", 100 * m$I2, formatC(m$tau2, digits = 3, format = "f"), m$Q, as.integer(m$df.Q),
-                   if (is.na(m$pval.Q)) "n/a" else if (m$pval.Q < 0.001) "< 0.001" else paste("=", formatC(m$pval.Q, digits = 3, format = "f")))
+    pq <- pq1(m)
+    het <- sprintf("Heterogeneity: I² = %.0f%%, τ² = %s, Q = %.2f (df = %d), p %s", 100 * m$I2, formatC(m$tau2, digits = 3, format = "f"), as.numeric(m$Q)[1], as.integer(m$df.Q)[1],
+                   if (is.na(pq)) "n/a" else if (pq < 0.001) "< 0.001" else paste("=", formatC(pq, digits = 3, format = "f")))
     tagList(
       tags$table(class = "table table-sm km-table", tags$thead(tags$tr(lapply(names(tb), tags$th))),
         tags$tbody(lapply(seq_len(nrow(tb)), function(i) tags$tr(class = if (i > nrow(s$studies)) "cd-pool", lapply(tb[i, , drop = FALSE], function(x) tags$td(as.character(x))))))),

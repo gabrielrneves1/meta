@@ -38,7 +38,7 @@ prisma_flow <- function(db, other = 0, dup = 0, auto = 0, other_removed = 0, exc
   included <- assessed - excl_full
   err <- character(0)
   chk <- c(screened = screened, sought = sought, assessed = assessed, included = included)
-  for (nm in names(chk)) if (chk[[nm]] < 0) err <- c(err, sprintf("The numbers do not add up: %s would be negative (%d). Check what was removed or excluded at the step before.", nm, chk[[nm]]))
+  for (nm in names(chk)) if (chk[[nm]] < 0) err <- c(err, sprintf("The numbers do not add up: %s would be negative (%s). Check what was removed or excluded at the step before.", nm, format(chk[[nm]], trim = TRUE)))   # %s: a typed count can be a decimal
   if (identified <= 0) err <- c(err, "Enter the databases searched and how many records each gave.")
   ma <- num(in_ma)
   wrn <- character(0)

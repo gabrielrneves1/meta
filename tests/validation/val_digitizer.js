@@ -1,11 +1,11 @@
 // Validation D: the in-browser digitizer, end to end, on synthetic figures with known curves.
 // Usage: start the app (shiny::runApp(".", port = 4760)), then: node tests/validation/val_digitizer.js http://127.0.0.1:4760
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/npm-tools/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs = require('fs');
 const url = process.argv[2] || 'http://127.0.0.1:4760';
 const cal = JSON.parse(fs.readFileSync('tests/out/valfig_cal.json'));
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || process.env.CHROMIUM_PATH || undefined });
   const out = [];
   for (const k of Object.keys(cal)) {
     const c = cal[k];

@@ -1,6 +1,6 @@
 # Site entrance, Basecamp (the project hub) and the project Overview.
 # Stages: "site" (not logged in) -> "hub" (Basecamp: your projects) -> "project" (Overview, Screening, Data collection...).
-# The login is a demo for now: any e-mail opens a Basecamp. Projects are saved as files in the "projects" folder, one folder per user.
+# Accounts have an e-mail and a password (R/auth.R). Projects are saved as files in the "projects" folder, one folder per account.
 
 login_card_ui <- function() {
   div(class = "login-card", id = "login_card",
@@ -18,7 +18,8 @@ login_card_ui <- function() {
       tags$button(type = "button", class = "btn btn-primary lc-go", `data-lcgo` = "up", "Create account")),
     div(class = "lc-or", span("or")),
     actionButton("home_example", "Explore without an account", class = "btn-outline lc-guest"),
-    div(class = "lc-note", "Demo version: any email opens your Basecamp. Real accounts arrive with the online release."))
+    div(class = "lc-err", id = "lc_err", role = "alert", `aria-live` = "polite"),
+    div(class = "lc-note", "Your password is kept on this server only as a salted hash. The example is shared by everyone who explores without an account."))
 }
 
 # Basecamp is built in R/basecamp.R: the side menu, the reviews, my tasks, team, plans and the set-up of a new review

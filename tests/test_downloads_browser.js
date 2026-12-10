@@ -1,9 +1,9 @@
 // Browser test: every figure of the forest-plot area has its download buttons, they deliver real files, and "How to read this" sits between the figure and the buttons.
-const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const URL = process.argv[2] || 'http://127.0.0.1:4747';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
   const pg = await ctx.newPage(); pg.setDefaultTimeout(10000);
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
